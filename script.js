@@ -31,7 +31,7 @@ function runLoader(onDone){
     '<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev',
     '<span class="term-dim">Connecting...</span>',
     '<span class="term-ok">Access granted.</span>',
-    '<span class="term-header-box">All systems operational. Welcome, Mobin Shakeri.</span>',
+    '<span class="term-header-box">All systems operational. Welcome To, Mobin Shakeri Portfolio.</span>',
   ];
 
   // ── Show terminal lines with simple stagger ──
