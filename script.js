@@ -78,7 +78,7 @@ var T = {
       tag:'system.online' },
     stack: { eyebrow:'تکنولوژی‌ها', title:'چیزایی که توی جنگ واقعی جواب دادن.' },
     skills: { eyebrow:'مهارت‌ها', title:'بر اساس لایه، نه ترند روز.',
-      english:'زبان انگلیسی', eng_sub:'سطح Intermediate — CEFR', eng_items:['B2 — Intermediate'],
+      english:'زبان انگلیسی', eng_sub:'سطح Upper Intermediate — CEFR', eng_items:['B2 — Upper Intermediate'],
       cat_lang:'زبان‌های برنامه‌نویسی', cat_be:'فریم‌ورک‌های بک‌اند', cat_db:'دیتابیس‌ها', cat_devops:'دواپس و زیرساخت', cat_sys:'طراحی سیستم', cat_vc:'کنترل نسخه', cat_tools:'ابزارها', cat_design:'طراحی',
       lang_items:['Python','JavaScript','TypeScript','C#','Java'],
       be_items:['Django','Django REST Framework','Express.js','NestJS','Node.js'],
