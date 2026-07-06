@@ -218,11 +218,15 @@ function initBackgroundParticles(){
   resize();
   window.addEventListener('resize', resize);
 
+  ctx.font = '14px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
   const COUNT = prefersReducedMotion ? 0 : Math.min(70, Math.floor(w / 22));
   for (let i = 0; i < COUNT; i++){
     particles.push({
       x: Math.random()*w, y: Math.random()*h,
-      r: Math.random()*1.6 + 0.4,
+      ch: Math.random() < 0.5 ? '0' : '1',
       vx: (Math.random()-0.5)*0.15,
       vy: (Math.random()-0.5)*0.15,
       a: Math.random()*0.5 + 0.15,
@@ -236,10 +240,8 @@ function initBackgroundParticles(){
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
       if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
       ctx.fillStyle = `rgba(${ACCENT_RGB},${p.a})`;
-      ctx.fill();
+      ctx.fillText(p.ch, p.x, p.y);
     });
     requestAnimationFrame(draw);
   }
