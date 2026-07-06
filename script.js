@@ -751,6 +751,7 @@ const SKILLS = [
   { title: 'Frontend', icon: '▣', items: ['HTML5','CSS3'] },
   { title: 'Databases', icon: '◈', items: ['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'] },
   { title: 'DevOps & Infrastructure', icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
+  { title: 'System Design & Architecture', icon: '⬡', items: ['Microservices','Monolithic','Event-Driven','Serverless','Hexagonal Architecture','CQRS & Event Sourcing','RESTful API Design','GraphQL','Message Queues (Pub/Sub)','Load Balancing','Database Sharding','Caching Strategies','Domain-Driven Design','Circuit Breaker Pattern'] },
   { title: 'Version Control', icon: '⎇', items: ['Git','GitHub','GitLab'] },
   { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','WordPress'] },
   { title: 'Design', icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
