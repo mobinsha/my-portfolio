@@ -584,7 +584,7 @@ function initFooterScene(){
 const ICON = (label) => {
   // consistent monogram-style icon used across the tech stack grid
   const initials = label.replace(/[^A-Za-z0-9. ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  return `<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">${initials}</text></svg>`;
+  return `<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${initials}</text></svg>`;
 };
 
 const STACK = [
