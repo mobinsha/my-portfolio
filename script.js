@@ -325,7 +325,7 @@ function initHeroScene(){
       phaseX: Math.random() * Math.PI * 2,
       phaseY: Math.random() * Math.PI * 2,
       driftSpeed: 0.0003 + Math.random() * 0.0007,
-      driftAmp: 3 + Math.random() * 8
+      driftAmp: 2 + Math.random() * 5
     });
   }
   resize();
