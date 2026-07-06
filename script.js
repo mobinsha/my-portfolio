@@ -692,10 +692,11 @@ const SKILLS = [
   { title: 'Frontend', icon: '▣', items: ['HTML5','CSS3'] },
   { title: 'Databases', icon: '◈', items: ['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'] },
   { title: 'DevOps & Infrastructure', icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
-  { title: 'System Design & Architecture', icon: '⬡', items: ['Microservices','Monolithic','Event-Driven','Serverless','Hexagonal Architecture','CQRS & Event Sourcing','RESTful API Design','GraphQL','Message Queues (Pub/Sub)','Load Balancing','Database Sharding','Caching Strategies','Domain-Driven Design','Circuit Breaker Pattern'] },
+  { title: 'System Design', icon: '⬡', items: ['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'] },
   { title: 'Version Control', icon: '⎇', items: ['Git','GitHub','GitLab'] },
   { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','WordPress'] },
   { title: 'Design', icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
+  { title: 'English', icon: '🌐', items: ['B2 — Upper Intermediate'], lang: true },
 ];
 
 const PROJECTS = [
@@ -766,10 +767,10 @@ function injectStack(){
 function injectSkills(){
   const grid = document.getElementById('skillsGrid');
   grid.innerHTML = SKILLS.map(cat => `
-    <div class="skill-card reveal-up">
-      <div class="skill-card-head">
-        <div class="skill-card-icon">${cat.icon}</div>
-        <div class="skill-card-title">${cat.title}</div>
+    <div class="skill-card reveal-up${cat.lang ? ' skill-lang' : ''}">
+      <div class="skill-card-top">
+        <span class="skill-icon">${cat.icon}</span>
+        <span class="skill-title">${cat.title}</span>
       </div>
       <div class="skill-tags">
         ${cat.items.map(i => `<span class="skill-tag">${i}</span>`).join('')}
