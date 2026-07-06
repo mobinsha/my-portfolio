@@ -322,7 +322,7 @@ function initHeroScene(){
   var nodes = [
     { id: 'readme',  label: 'README.md', target: 'about',    x: DESK_X,        y: 0.35,  z: 0.6,  w: 1.1, h: 0.15, d: 0.7, dominant: true },
     { id: 'src',     label: 'src/',       target: 'projects', x: DESK_X + 2.4,  y: 0.05,  z: -0.5, w: 0.9, h: 0.18, d: 0.65, dominant: true },
-    { id: 'docs',    label: 'docs/',      target: 'about',    x: DESK_X - 2.1,  y: 0.35,  z: 0,    w: 0.8, h: 0.13, d: 0.6, dominant: false },
+    { id: 'docs',    label: 'docs/',      target: 'experience',    x: DESK_X - 2.1,  y: 0.35,  z: 0,    w: 0.8, h: 0.13, d: 0.6, dominant: false },
     { id: 'tools',   label: 'tools/',     target: 'skills',   x: DESK_X + 3.8,  y: 0,     z: 0.4,  w: 0.75, h: 0.12, d: 0.55, dominant: false },
   ];
 
@@ -469,6 +469,16 @@ function initHeroScene(){
     var target = nd.userData.target;
     var el = document.getElementById(target);
     if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+
+    // camera transition toward active node
+    camTargetX = nd.position.x;
+    camTargetY = nd.position.y;
+    camTrans = 0.3;
+
+    // dim inactive nodes — just kill their glow
+    nodeGroups.forEach(function(g){
+      if (g !== nd) g.userData.glowMat.opacity = 0;
+    });
   });
 
   function resize(){
@@ -483,6 +493,10 @@ function initHeroScene(){
   document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
 
   var clock = new THREE.Clock();
+  /* ---- camera target for click transition ---- */
+  var camTargetX = DESK_X, camTargetY = 0, camTargetZ = 0;
+  var camTrans = 0;
+
   var smX = 0, smY = 0;
 
   function animate(){
@@ -492,8 +506,18 @@ function initHeroScene(){
 
     smX += (targetMX - smX) * 0.025;
     smY += (targetMY - smY) * 0.025;
-    camera.position.x = (DESK_X - 0.8) + smX * 0.4;
-    camera.position.y = 1.2 + smY * 0.5;
+
+    // lerp camera toward active node target
+    if (camTrans > 0.001){
+      camTrans *= 0.93;
+      var lx = (DESK_X - 0.8) + smX * 0.4;
+      var ly = 1.2 + smY * 0.5;
+      camera.position.x = lx + (camTargetX - lx) * camTrans;
+      camera.position.y = ly + (camTargetY - ly) * camTrans;
+    } else {
+      camera.position.x = (DESK_X - 0.8) + smX * 0.4;
+      camera.position.y = 1.2 + smY * 0.5;
+    }
     camera.lookAt(DESK_X + smX * 0.15, smY * 0.12, 0);
 
     if (!prefersReducedMotion){
