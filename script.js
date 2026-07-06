@@ -583,12 +583,6 @@ const EXPERIENCE = [
   { date: '2020 — 2021', role: 'Junior Full-Stack Developer', company: 'Early-Stage Startup', desc: 'Built REST APIs and internal tools, then moved deeper into backend work as the team specialized — the point where infrastructure became my focus.' },
 ];
 
-const CERTIFICATES = [
-  { title: 'Backend Development Specialization', issuer: 'Self-Directed / Coursework', date: '2023' },
-  { title: 'Database Design & Optimization', issuer: 'Professional Training', date: '2022' },
-  { title: 'Docker & Container Orchestration', issuer: 'Professional Training', date: '2022' },
-  { title: 'System Design Fundamentals', issuer: 'Self-Directed Study', date: '2021' },
-];
 
 const CONTACT_LINKS = [
   { label: 'Email', value: 'mobinshakeri.dev@gmail.com', href: 'mailto:mobinshakeri.dev@gmail.com', icon: 'mail' },
@@ -690,17 +684,6 @@ function injectTimeline(){
   `).join('');
 }
 
-function injectCertificates(){
-  const grid = document.getElementById('certGrid');
-  grid.innerHTML = CERTIFICATES.map(c => `
-    <div class="cert-card reveal-up" data-cursor="hover">
-      <div class="cert-icon">◆</div>
-      <div class="cert-title">${c.title}</div>
-      <div class="cert-issuer">${c.issuer}</div>
-      <div class="cert-date">${c.date}</div>
-    </div>
-  `).join('');
-}
 
 function injectContactLinks(){
   const el = document.getElementById('contactLinks');
@@ -762,7 +745,6 @@ document.addEventListener('DOMContentLoaded', () => {
   injectSkills();
   injectProjects();
   injectTimeline();
-  injectCertificates();
   injectContactLinks();
   initContactForm();
   initCursor();
