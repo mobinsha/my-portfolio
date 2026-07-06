@@ -255,7 +255,7 @@ function initBackgroundParticles(){
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
-  if (!window.THREE) return;
+  if (!canvas || !window.THREE) return;
   const isMobile = window.innerWidth < 900;
 
   /* ---- setup ---- */
@@ -295,7 +295,7 @@ function initHeroScene(){
     const c = document.createElement('canvas');
     c.width = 64; c.height = 64;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#09090B'; ctx.fillRect(0,0,64,64);
+    ctx.clearRect(0,0,64,64);
     ctx.font = 'bold 48px "JetBrains Mono", monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#D4AF37';
@@ -303,6 +303,7 @@ function initHeroScene(){
     const tex = new THREE.CanvasTexture(c);
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
+    tex.premultiplyAlpha = true;
     return tex;
   }
 
