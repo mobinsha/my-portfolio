@@ -372,14 +372,15 @@ function initHeroScene(){
   /* ---- request beams (arcs between surface points) ---- */
   var BEAM_COUNT = isMobile ? 8 : 16;
   var beams = [];
-  var beamMat = new THREE.LineBasicMaterial({ color: accentC, transparent: true, opacity: 0.22, linewidth: 1 });
+  var beamMat = new THREE.LineBasicMaterial({ color: accentC, transparent: true, opacity: 0.22 });
 
   function makeArc(a, b, arcHeight){
     var midX = (a.x + b.x) / 2;
     var midY = (a.y + b.y) / 2;
     var midZ = (a.z + b.z) / 2;
     var dist = Math.sqrt((midX*midX + midY*midY + midZ*midZ));
-    var normX = midX / dist || 0, normY = midY / dist || 0, normZ = midZ / dist || 0;
+    if (dist < 0.01) { dist = 0.01; midX = 0; midY = 1; midZ = 0; }
+    var normX = midX / dist, normY = midY / dist, normZ = midZ / dist;
     var ctrlX = midX + normX * arcHeight;
     var ctrlY = midY + normY * arcHeight;
     var ctrlZ = midZ + normZ * arcHeight;
