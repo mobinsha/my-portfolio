@@ -353,7 +353,7 @@ p{margin:0;}
   color:rgba(var(--accent-rgb), 0.1);
   pointer-events:none;user-select:none;
 }
-.about-bg-top,.about-bg-bot{
+.about-bg-top{
   display:flex;align-items:center;justify-content:center;
   gap:clamp(14px, 4vw, 40px);
 }
