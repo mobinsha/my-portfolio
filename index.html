@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mobin Shakeri — Backend Developer</title>
+<meta name="description" content="Mobin Shakeri — Backend Developer specializing in scalable APIs, distributed systems and infrastructure." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-logo" id="loaderLogo">
+      <span class="bracket">&lt;</span>M<span class="dot">.</span>S<span class="bracket">/&gt;</span>
+    </div>
+    <div class="loader-terminal">
+      <p class="loader-line" data-line="0">Initializing Portfolio<span class="cursor">_</span></p>
+      <p class="loader-line" data-line="1">Loading Components<span class="cursor">_</span></p>
+      <p class="loader-line" data-line="2">Connecting Services<span class="cursor">_</span></p>
+      <p class="loader-line" data-line="3">Loading Projects<span class="cursor">_</span></p>
+      <p class="loader-line" data-line="4">Done<span class="cursor">_</span></p>
+    </div>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill" id="loaderBarFill"></div>
+    </div>
+    <div class="loader-percent" id="loaderPercent">0%</div>
+  </div>
+</div>
+
+<!-- ============ BACKGROUND LAYERS ============ -->
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+<div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+<canvas id="bg-particles" aria-hidden="true"></canvas>
+
+<!-- custom cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ============ NAVBAR ============ -->
+<nav id="navbar" class="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo" id="navLogo" data-cursor="hover">
+      <span class="bracket">&lt;</span>M<span class="dot">.</span>S<span class="bracket">/&gt;</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about" data-nav="about" data-cursor="hover">About</a></li>
+      <li><a href="#stack" data-nav="stack" data-cursor="hover">Stack</a></li>
+      <li><a href="#skills" data-nav="skills" data-cursor="hover">Skills</a></li>
+      <li><a href="#projects" data-nav="projects" data-cursor="hover">Projects</a></li>
+      <li><a href="#experience" data-nav="experience" data-cursor="hover">Experience</a></li>
+      <li><a href="#certificates" data-nav="certificates" data-cursor="hover">Certificates</a></li>
+      <li><a href="#contact" data-nav="contact" data-cursor="hover">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta" data-cursor="hover">Let's talk</a>
+    <button class="nav-burger" id="navBurger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" data-nav="about">About</a>
+  <a href="#stack" data-nav="stack">Stack</a>
+  <a href="#skills" data-nav="skills">Skills</a>
+  <a href="#projects" data-nav="projects">Projects</a>
+  <a href="#experience" data-nav="experience">Experience</a>
+  <a href="#certificates" data-nav="certificates">Certificates</a>
+  <a href="#contact" data-nav="contact">Contact</a>
+</div>
+
+<main id="app" class="app-hidden">
+
+  <!-- ============ HERO ============ -->
+  <section id="hero" class="section hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> AVAILABLE FOR BACKEND ENGINEERING ROLES</p>
+      <h1 class="hero-title reveal-up">
+        <span class="line">Mobin Shakeri</span>
+        <span class="line hero-title-accent">builds backend systems<br/>that don't fall over.</span>
+      </h1>
+      <p class="hero-sub reveal-up">
+        Backend Developer engineering scalable APIs, resilient services and
+        clean data pipelines — from the request at the edge to the row in the database.
+      </p>
+      <div class="hero-cta reveal-up">
+        <a href="#projects" class="btn btn-primary magnetic" data-cursor="hover"><span>View Projects</span></a>
+        <a href="#" class="btn btn-ghost magnetic" data-cursor="hover" download><span>Download CV</span></a>
+      </div>
+      <div class="hero-stats reveal-up">
+        <div class="hero-stat"><span class="stat-num" data-count="4">0</span><span class="stat-label">Years Experience</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="30">0</span><span class="stat-label">Projects Shipped</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="99">0</span><span class="stat-label">% Uptime Mindset</span></div>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span></span> Scroll</div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about" class="section about">
+    <canvas id="morph-canvas"></canvas>
+    <div class="container about-grid">
+      <div class="about-visual">
+        <div class="about-frame">
+          <div class="about-photo" id="aboutPhoto" data-cursor="hover"></div>
+          <div class="about-frame-tag">backend_dev.jpg</div>
+        </div>
+      </div>
+      <div class="about-copy">
+        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> ABOUT</p>
+        <h2 class="section-title reveal-up">The engine behind the interface.</h2>
+        <p class="about-text reveal-up">
+          I'm a backend developer who thinks in systems: queues, caches, contracts,
+          and failure modes. For the past several years I've designed and shipped
+          APIs and services that handle real traffic, real data, and real deadlines —
+          for startups that needed to move fast without breaking their own foundation.
+        </p>
+        <p class="about-text reveal-up">
+          My work sits underneath the product — authentication that just works,
+          endpoints that respond in milliseconds, databases that stay consistent
+          under load. I care less about the demo and more about what happens at 3am
+          when traffic spikes and nothing should go wrong.
+        </p>
+        <blockquote class="about-philosophy reveal-up">
+          "Good backend code is invisible. You only notice it when it's missing."
+        </blockquote>
+        <div class="about-meta reveal-up">
+          <div class="meta-item"><span class="meta-label">Based in</span><span class="meta-value">Remote / Worldwide</span></div>
+          <div class="meta-item"><span class="meta-label">Focus</span><span class="meta-value">APIs · Databases · Infra</span></div>
+          <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value"><i class="status-dot"></i> Open to work</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TECH STACK ============ -->
+  <section id="stack" class="section stack">
+    <div class="container">
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> TECH STACK</p>
+      <h2 class="section-title reveal-up center">Tools that run in production.</h2>
+      <div class="stack-grid" id="stackGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills" class="section skills">
+    <div class="container">
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> SKILLS</p>
+      <h2 class="section-title reveal-up center">Organized by layer, not by hype.</h2>
+      <div class="skills-grid" id="skillsGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURED PROJECTS ============ -->
+  <section id="projects" class="section projects">
+    <div class="container">
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> FEATURED PROJECTS</p>
+      <h2 class="section-title reveal-up center">Systems, not just screens.</h2>
+      <div class="projects-list" id="projectsList"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience" class="section experience">
+    <div class="container">
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> EXPERIENCE</p>
+      <h2 class="section-title reveal-up center">A timeline of shipped systems.</h2>
+      <div class="timeline" id="timeline"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATES ============ -->
+  <section id="certificates" class="section certificates">
+    <div class="container">
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> CERTIFICATES</p>
+      <h2 class="section-title reveal-up center">Proof of the fundamentals.</h2>
+      <div class="cert-grid" id="certGrid"><!-- injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact" class="section contact">
+    <div class="container">
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> CONTACT</p>
+      <h2 class="section-title reveal-up center">Let's build something that scales.</h2>
+      <p class="contact-sub reveal-up center">Have a backend problem, an API that needs rescuing, or a system to design from zero? My inbox is open.</p>
+
+      <div class="contact-grid">
+        <form class="contact-form reveal-up" id="contactForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cf-name">Name</label>
+              <input type="text" id="cf-name" name="name" placeholder="Your name" required />
+            </div>
+            <div class="form-group">
+              <label for="cf-email">Email</label>
+              <input type="email" id="cf-email" name="email" placeholder="you@email.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="cf-subject">Subject</label>
+            <input type="text" id="cf-subject" name="subject" placeholder="What's this about?" required />
+          </div>
+          <div class="form-group">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" rows="5" placeholder="Tell me about your project..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary magnetic" data-cursor="hover"><span>Send Message</span></button>
+          <p class="form-status" id="formStatus" aria-live="polite"></p>
+        </form>
+
+        <div class="contact-links" id="contactLinks"><!-- injected by JS --></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <canvas id="footer-canvas"></canvas>
+    <div class="container footer-inner">
+      <a href="#hero" class="footer-logo"><span class="bracket">&lt;</span>M<span class="dot">.</span>S<span class="bracket">/&gt;</span></a>
+      <p class="footer-text">Designed &amp; Developed by <strong>Mobin</strong></p>
+      <p class="footer-copy">© <span id="footerYear"></span> Mobin Shakeri. All systems operational.</p>
+    </div>
+  </footer>
+
+</main>
+
+<button class="back-to-top" id="backToTop" aria-label="Back to top" data-cursor="hover">↑</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

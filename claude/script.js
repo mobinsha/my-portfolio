@@ -1,0 +1,808 @@
+/* ==========================================================================
+   MOBIN SHAKERI — BACKEND DEVELOPER PORTFOLIO
+   script.js — vanilla ES6+, Three.js r128
+   ========================================================================== */
+
+'use strict';
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CSS_VARS = getComputedStyle(document.documentElement);
+const getVar = (name) => CSS_VARS.getPropertyValue(name).trim();
+
+const COLORS = {
+  accent: getVar('--accent') || '#22D3EE',
+  accentHover: getVar('--accent-hover') || '#67E8F9',
+  accentPressed: getVar('--accent-pressed') || '#06B6D4',
+  info: getVar('--info') || '#38BDF8',
+  border: getVar('--border') || '#334155',
+};
+
+/* ==========================================================================
+   1. LOADING SCREEN
+   ========================================================================== */
+function runLoader(onDone){
+  const loader = document.getElementById('loader');
+  const bar = document.getElementById('loaderBarFill');
+  const percentEl = document.getElementById('loaderPercent');
+  const lines = Array.from(document.querySelectorAll('.loader-line'));
+  const totalDuration = 2000;
+  const stepCount = lines.length;
+  const stepDuration = totalDuration / stepCount;
+
+  let currentStep = -1;
+  const startTime = performance.now();
+
+  function activateStep(i){
+    lines.forEach((l, idx) => {
+      if (idx < i) l.classList.add('done');
+      if (idx === i) l.classList.add('active');
+    });
+  }
+
+  function tick(now){
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / totalDuration, 1);
+    bar.style.width = (progress * 100).toFixed(0) + '%';
+    percentEl.textContent = Math.round(progress * 100) + '%';
+
+    const step = Math.min(Math.floor(elapsed / stepDuration), stepCount - 1);
+    if (step !== currentStep){
+      currentStep = step;
+      activateStep(step);
+    }
+
+    if (progress < 1){
+      requestAnimationFrame(tick);
+    } else {
+      lines.forEach(l => l.classList.add('done'));
+      setTimeout(() => {
+        loader.classList.add('loader-hidden');
+        onDone();
+      }, 260);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ==========================================================================
+   2. CUSTOM CURSOR
+   ========================================================================== */
+function initCursor(){
+  if (window.matchMedia('(hover: none)').matches) return;
+  const dot = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+  let mx = window.innerWidth/2, my = window.innerHeight/2;
+  let rx = mx, ry = my;
+
+  window.addEventListener('mousemove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+  });
+
+  function raf(){
+    rx += (mx - rx) * 0.16;
+    ry += (my - ry) * 0.16;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(raf);
+  }
+  raf();
+
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest('[data-cursor="hover"]')) ring.classList.add('hover');
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest('[data-cursor="hover"]')) ring.classList.remove('hover');
+  });
+}
+
+/* ==========================================================================
+   3. NAVBAR
+   ========================================================================== */
+function initNavbar(){
+  const navbar = document.getElementById('navbar');
+  const burger = document.getElementById('navBurger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const backToTop = document.getElementById('backToTop');
+
+  function onScroll(){
+    const y = window.scrollY;
+    navbar.classList.toggle('scrolled', y > 40);
+    backToTop.classList.toggle('visible', y > 800);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  burger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  });
+
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  });
+
+  // active section indicator
+  const navLinks = document.querySelectorAll('.nav-links a[data-nav]');
+  const sections = Array.from(navLinks).map(a => document.getElementById(a.dataset.nav)).filter(Boolean);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.id;
+      const link = document.querySelector(`.nav-links a[data-nav="${id}"]`);
+      if (!link) return;
+      if (entry.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+  sections.forEach(s => io.observe(s));
+}
+
+/* ==========================================================================
+   4. MAGNETIC BUTTONS
+   ========================================================================== */
+function initMagneticButtons(){
+  if (prefersReducedMotion) return;
+  document.querySelectorAll('.magnetic').forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width/2;
+      const y = e.clientY - rect.top - rect.height/2;
+      btn.style.transform = `translate(${x*0.18}px, ${y*0.35}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+}
+
+/* ==========================================================================
+   5. SCROLL REVEAL
+   ========================================================================== */
+function initScrollReveal(){
+  const items = document.querySelectorAll('.reveal-up');
+  if (prefersReducedMotion){
+    items.forEach(i => i.classList.add('in-view'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry, idx) => {
+      if (entry.isIntersecting){
+        setTimeout(() => entry.target.classList.add('in-view'), (idx % 6) * 70);
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(i => io.observe(i));
+}
+
+/* ==========================================================================
+   6. STAT COUNTERS
+   ========================================================================== */
+function initCounters(){
+  const nums = document.querySelectorAll('.stat-num');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      const target = parseInt(el.dataset.count, 10);
+      const duration = 1400;
+      const start = performance.now();
+      function step(now){
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(eased * target);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+      io.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+  nums.forEach(n => io.observe(n));
+}
+
+/* ==========================================================================
+   7. AMBIENT BACKGROUND PARTICLES (2D canvas, whole page)
+   ========================================================================== */
+function initBackgroundParticles(){
+  const canvas = document.getElementById('bg-particles');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+  let running = true;
+
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COUNT = prefersReducedMotion ? 0 : Math.min(70, Math.floor(w / 22));
+  for (let i = 0; i < COUNT; i++){
+    particles.push({
+      x: Math.random()*w, y: Math.random()*h,
+      r: Math.random()*1.6 + 0.4,
+      vx: (Math.random()-0.5)*0.15,
+      vy: (Math.random()-0.5)*0.15,
+      a: Math.random()*0.5 + 0.15,
+    });
+  }
+
+  function draw(){
+    if (!running) { requestAnimationFrame(draw); return; }
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(34,211,238,${p.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+  requestAnimationFrame(draw);
+}
+
+/* ==========================================================================
+   8. HERO — THREE.JS BACKEND ENGINE VISUALIZATION
+   ========================================================================== */
+function initHeroScene(){
+  const canvas = document.getElementById('hero-canvas');
+  if (!window.THREE) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 13);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+  // ---- node layout: Request -> Gateway -> Authentication -> API -> Redis -> Database -> Response
+  const labels = ['Request','Gateway','Authentication','API','Redis','Database','Response'];
+  const nodeCount = labels.length;
+  const nodes = [];
+  const isMobile = window.innerWidth < 900;
+  const spread = isMobile ? 3.6 : 4.6;
+
+  for (let i = 0; i < nodeCount; i++){
+    // zig-zag layout so it reads like an infra diagram, not a straight ladder
+    const t = i / (nodeCount - 1);
+    const x = (t - 0.5) * spread * 2.15;
+    const y = Math.sin(i * 1.4) * 1.1 - (isMobile ? 0.2 : 0);
+    const z = Math.cos(i * 0.9) * 0.6;
+    nodes.push({ pos: new THREE.Vector3(x, y, z), label: labels[i] });
+  }
+
+  const nodeGroup = new THREE.Group();
+  scene.add(nodeGroup);
+
+  const accentColor = new THREE.Color(COLORS.accent);
+  const infoColor = new THREE.Color(COLORS.info);
+
+  // node meshes: outer ring (wireframe) + inner glow core
+  const nodeMeshes = [];
+  nodes.forEach((n, i) => {
+    const group = new THREE.Group();
+    group.position.copy(n.pos);
+
+    const coreGeo = new THREE.IcosahedronGeometry(0.22, 1);
+    const coreMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.9, wireframe: false });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    group.add(core);
+
+    const ringGeo = new THREE.TorusGeometry(0.42, 0.008, 8, 40);
+    const ringMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.35 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI/2 + (i * 0.3);
+    group.add(ring);
+
+    const outerGeo = new THREE.IcosahedronGeometry(0.55, 0);
+    const outerMat = new THREE.MeshBasicMaterial({ color: infoColor, wireframe: true, transparent:true, opacity: 0.18 });
+    const outer = new THREE.Mesh(outerGeo, outerMat);
+    group.add(outer);
+
+    nodeGroup.add(group);
+    nodeMeshes.push({ group, core, ring, outer, basePos: n.pos.clone(), phase: i * 0.7 });
+  });
+
+  // connections (lines between consecutive nodes)
+  const lineMat = new THREE.LineBasicMaterial({ color: accentColor, transparent: true, opacity: 0.28 });
+  const curves = [];
+  for (let i = 0; i < nodeCount - 1; i++){
+    const a = nodes[i].pos, b = nodes[i+1].pos;
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    mid.y += (i % 2 === 0 ? 0.5 : -0.5);
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    curves.push(curve);
+    const points = curve.getPoints(40);
+    const geo = new THREE.BufferGeometry().setFromPoints(points);
+    const line = new THREE.Line(geo, lineMat);
+    nodeGroup.add(line);
+  }
+
+  // traveling request particles along the path
+  const PARTICLE_COUNT = isMobile ? 10 : 18;
+  const particleGeo = new THREE.SphereGeometry(0.05, 8, 8);
+  const particleMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.95 });
+  const travelers = [];
+  for (let i = 0; i < PARTICLE_COUNT; i++){
+    const mesh = new THREE.Mesh(particleGeo, particleMat.clone());
+    const glowGeo = new THREE.SphereGeometry(0.11, 8, 8);
+    const glowMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.18 });
+    const glow = new THREE.Mesh(glowGeo, glowMat);
+    mesh.add(glow);
+    nodeGroup.add(mesh);
+    travelers.push({
+      mesh,
+      curveIndex: Math.floor(Math.random() * curves.length),
+      t: Math.random(),
+      speed: 0.15 + Math.random() * 0.18,
+    });
+  }
+
+  // floating ambient dust particles behind the diagram
+  const DUST_COUNT = isMobile ? 120 : 260;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(DUST_COUNT * 3);
+  for (let i = 0; i < DUST_COUNT; i++){
+    dustPos[i*3] = (Math.random()-0.5) * 16;
+    dustPos[i*3+1] = (Math.random()-0.5) * 9;
+    dustPos[i*3+2] = (Math.random()-0.5) * 8 - 2;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({ color: infoColor, size: 0.025, transparent: true, opacity: 0.4 });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  scene.add(dust);
+
+  // subtle ambient + point light for a touch of dimension (materials are basic so mainly cosmetic via emissive-like feel)
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+  // interaction: mouse parallax
+  let targetRotX = 0, targetRotY = 0;
+  window.addEventListener('mousemove', (e) => {
+    const nx = (e.clientX / window.innerWidth) - 0.5;
+    const ny = (e.clientY / window.innerHeight) - 0.5;
+    targetRotY = nx * 0.35;
+    targetRotX = ny * 0.2;
+  });
+
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let running = true;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    if (!running) return;
+    const t = clock.getElapsedTime();
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    // gentle floating for nodes
+    nodeMeshes.forEach((n) => {
+      n.group.position.y = n.basePos.y + Math.sin(t * 0.8 + n.phase) * 0.08;
+      n.core.rotation.y += 0.01;
+      n.ring.rotation.z += 0.004;
+      n.outer.rotation.x += 0.003;
+      n.outer.rotation.y += 0.002;
+    });
+
+    // traveling particles along bezier curves
+    if (!prefersReducedMotion){
+      travelers.forEach((p) => {
+        p.t += dt * p.speed;
+        if (p.t >= 1){
+          p.t = 0;
+          p.curveIndex = Math.floor(Math.random() * curves.length);
+        }
+        const pos = curves[p.curveIndex].getPoint(p.t);
+        p.mesh.position.copy(pos);
+      });
+      dust.rotation.y += dt * 0.01;
+    }
+
+    nodeGroup.rotation.y += (targetRotY - nodeGroup.rotation.y) * 0.04;
+    nodeGroup.rotation.x += (targetRotX - nodeGroup.rotation.x) * 0.04;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+/* ==========================================================================
+   9. ABOUT — PARTICLE MORPH (engine particles -> portrait silhouette)
+   ========================================================================== */
+function initMorphScene(){
+  const canvas = document.getElementById('morph-canvas');
+  const section = document.getElementById('about');
+  if (!window.THREE || !canvas || !section) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 100);
+  camera.position.z = 10;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+  const COUNT = window.innerWidth < 900 ? 700 : 1400;
+
+  // Shape A: scattered "engine" cloud (echoes the hero's diagram energy)
+  const engine = new Float32Array(COUNT * 3);
+  for (let i = 0; i < COUNT; i++){
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 2.5 + Math.random() * 4.5;
+    engine[i*3] = Math.cos(angle) * radius;
+    engine[i*3+1] = (Math.random() - 0.5) * 7;
+    engine[i*3+2] = (Math.random() - 0.5) * 3;
+  }
+
+  // Shape B: a bust silhouette (head + shoulders) built via rejection sampling
+  function inBust(x, y){
+    // head: ellipse centered (0, 1.5)
+    const headX = x / 1.15, headY = (y - 1.55) / 1.35;
+    if (headX*headX + headY*headY <= 1) return true;
+    // shoulders: trapezoid below y ~ 0.4
+    if (y < 0.45 && y > -2.6){
+      const widthAtY = 1.6 + (0.45 - y) * 0.55;
+      if (Math.abs(x) <= widthAtY) return true;
+    }
+    return false;
+  }
+  const portrait = new Float32Array(COUNT * 3);
+  for (let i = 0; i < COUNT; i++){
+    let x, y, tries = 0;
+    do {
+      x = (Math.random() - 0.5) * 4.4;
+      y = (Math.random() - 0.5) * 6 + 0.2;
+      tries++;
+    } while (!inBust(x, y) && tries < 30);
+    portrait[i*3] = x;
+    portrait[i*3+1] = y;
+    portrait[i*3+2] = (Math.random() - 0.5) * 0.6;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  const current = new Float32Array(engine); // start at engine shape
+  geo.setAttribute('position', new THREE.BufferAttribute(current, 3));
+
+  const accentColor = new THREE.Color(COLORS.accent);
+  const mat = new THREE.PointsMaterial({ color: accentColor, size: 0.045, transparent: true, opacity: 0.75 });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let running = true;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+
+  // scroll-driven morph progress: 0 at section top entering, 1 once well into view
+  let morphProgress = 0;
+  function updateProgress(){
+    const rect = section.getBoundingClientRect();
+    const vh = window.innerHeight;
+    // progress 0 when section top at bottom of viewport, 1 when section top reaches 25% viewport height
+    const raw = (vh - rect.top) / (vh * 0.9);
+    morphProgress = Math.max(0, Math.min(1, raw));
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  const posAttr = geo.attributes.position;
+  const clock = new THREE.Clock();
+  function animate(){
+    requestAnimationFrame(animate);
+    if (!running) return;
+    const t = clock.getElapsedTime();
+    const ease = prefersReducedMotion ? morphProgress : (morphProgress * morphProgress * (3 - 2 * morphProgress));
+
+    for (let i = 0; i < COUNT; i++){
+      const ix = i*3, iy = i*3+1, iz = i*3+2;
+      const ex = engine[ix] + Math.sin(t*0.6 + i) * 0.05;
+      const ey = engine[iy] + Math.cos(t*0.5 + i) * 0.05;
+      const ez = engine[iz];
+      const px = portrait[ix], py = portrait[iy], pz = portrait[iz];
+      posAttr.array[ix] = ex + (px - ex) * ease;
+      posAttr.array[iy] = ey + (py - ey) * ease;
+      posAttr.array[iz] = ez + (pz - ez) * ease;
+    }
+    posAttr.needsUpdate = true;
+    points.rotation.y = (1 - ease) * 0.3 + Math.sin(t*0.2) * 0.05;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+/* ==========================================================================
+   10. FOOTER — subtle particle field
+   ========================================================================== */
+function initFooterScene(){
+  const canvas = document.getElementById('footer-canvas');
+  if (!window.THREE || !canvas) return;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 50);
+  camera.position.z = 8;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+  const COUNT = 90;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(COUNT*3);
+  for (let i=0;i<COUNT;i++){
+    pos[i*3] = (Math.random()-0.5)*14;
+    pos[i*3+1] = (Math.random()-0.5)*5;
+    pos[i*3+2] = (Math.random()-0.5)*4;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({ color: new THREE.Color(COLORS.accent), size: 0.03, transparent:true, opacity:0.35 });
+  const points = new THREE.Points(geo, mat);
+  scene.add(points);
+
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    camera.aspect = w/h; camera.updateProjectionMatrix();
+    renderer.setSize(w,h,false);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let running = true;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+  function animate(){
+    requestAnimationFrame(animate);
+    if (!running || prefersReducedMotion) return;
+    points.rotation.y += 0.0006;
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+/* ==========================================================================
+   11. CONTENT DATA + INJECTION
+   ========================================================================== */
+const ICON = (label) => {
+  // consistent monogram-style icon used across the tech stack grid
+  const initials = label.replace(/[^A-Za-z0-9. ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  return `<svg viewBox="0 0 24 24"><text x="12" y="16" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">${initials}</text></svg>`;
+};
+
+const STACK = [
+  'Python','JavaScript','TypeScript','C#','Java','Django','DRF','Express.js','NestJS','Node.js',
+  'HTML5','CSS3','PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch','Docker','Linux','RabbitMQ',
+  'Git','GitHub','GitLab','npm','Yarn','Socket.IO','WordPress'
+];
+
+const SKILLS = [
+  { title: 'Languages', icon: '⌘', items: ['Python','JavaScript','TypeScript','C#','Java'] },
+  { title: 'Backend Frameworks', icon: '⚙', items: ['Django','Django REST Framework','Express.js','NestJS','Node.js'] },
+  { title: 'Frontend', icon: '▣', items: ['HTML5','CSS3'] },
+  { title: 'Databases', icon: '◈', items: ['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'] },
+  { title: 'DevOps & Infrastructure', icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
+  { title: 'Version Control', icon: '⎇', items: ['Git','GitHub','GitLab'] },
+  { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','WordPress'] },
+  { title: 'Design', icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
+];
+
+const PROJECTS = [
+  {
+    title: 'Distributed Task Queue Platform',
+    desc: 'A horizontally-scalable job processing system built on RabbitMQ and Redis, handling asynchronous workloads with retries, dead-letter queues and real-time monitoring dashboards.',
+    tech: ['Node.js','NestJS','RabbitMQ','Redis','Docker'],
+    github: '#', demo: '#',
+  },
+  {
+    title: 'Multi-Tenant SaaS API',
+    desc: 'REST + WebSocket API serving isolated tenant data at scale, with row-level security, rate limiting, and an authentication layer supporting SSO and API keys.',
+    tech: ['Django','Django REST Framework','PostgreSQL','Socket.IO'],
+    github: '#', demo: '#',
+  },
+  {
+    title: 'Real-Time Analytics Pipeline',
+    desc: 'Event ingestion service processing millions of events per day into Elasticsearch, with a caching layer that keeps dashboard queries under 50ms.',
+    tech: ['Express.js','Elasticsearch','Redis','Docker','Linux'],
+    github: '#', demo: '#',
+  },
+];
+
+const EXPERIENCE = [
+  { date: '2023 — Present', role: 'Senior Backend Developer', company: 'Independent / Freelance', desc: 'Designing and shipping backend architecture for startups — API design, database modeling, and infrastructure decisions from day one.' },
+  { date: '2021 — 2023', role: 'Backend Developer', company: 'Product Team, Remote', desc: 'Owned core services for a growing platform: authentication, payments integration, and a queue-based notification system handling spikes in traffic.' },
+  { date: '2020 — 2021', role: 'Junior Full-Stack Developer', company: 'Early-Stage Startup', desc: 'Built REST APIs and internal tools, then moved deeper into backend work as the team specialized — the point where infrastructure became my focus.' },
+];
+
+const CERTIFICATES = [
+  { title: 'Backend Development Specialization', issuer: 'Self-Directed / Coursework', date: '2023' },
+  { title: 'Database Design & Optimization', issuer: 'Professional Training', date: '2022' },
+  { title: 'Docker & Container Orchestration', issuer: 'Professional Training', date: '2022' },
+  { title: 'System Design Fundamentals', issuer: 'Self-Directed Study', date: '2021' },
+];
+
+const CONTACT_LINKS = [
+  { label: 'Email', value: 'mobinshakeri.dev@gmail.com', href: 'mailto:mobinshakeri.dev@gmail.com', icon: 'mail' },
+  { label: 'LinkedIn', value: 'linkedin.com/in/mobinshakeri', href: 'https://www.linkedin.com/in/mobinshakeri', icon: 'linkedin' },
+  { label: 'GitLab', value: 'gitlab.com/mobin.skr', href: 'https://gitlab.com/mobin.skr', icon: 'gitlab' },
+  { label: 'Telegram', value: 't.me/Onelittleboy', href: 'https://t.me/Onelittleboy', icon: 'telegram' },
+  { label: 'Discord', value: 'discord.gg/mMCy8yVz', href: 'https://discord.gg/mMCy8yVz', icon: 'discord' },
+  { label: 'Instagram', value: 'instagram.com/mobin.skr', href: 'https://www.instagram.com/mobin.skr', icon: 'instagram' },
+  { label: 'Facebook', value: 'facebook.com/mobin.skr', href: 'https://www.facebook.com/mobin.skr', icon: 'facebook' },
+];
+
+const CONTACT_ICONS = {
+  mail: '<path d="M2 5.5A1.5 1.5 0 013.5 4h17A1.5 1.5 0 0122 5.5v13a1.5 1.5 0 01-1.5 1.5h-17A1.5 1.5 0 012 18.5v-13zm2.2.5l7.8 5.6L19.8 6H4.2zM20 8.2l-7.4 5.3a1 1 0 01-1.2 0L4 8.2V18h16V8.2z"/>',
+  linkedin: '<path d="M6.5 8.5H3V21h3.5V8.5zM4.75 3A2 2 0 103 5a2 2 0 001.75-2zM21 21h-3.5v-6.2c0-1.5-.55-2.5-1.9-2.5-1 0-1.6.68-1.87 1.34-.1.23-.12.55-.12.87V21H10.1s.05-11.3 0-12.5h3.5v1.77c.47-.72 1.3-1.75 3.16-1.75 2.3 0 4.03 1.5 4.03 4.73V21z"/>',
+  gitlab: '<path d="M12 21.5l3.6-11.1H8.4L12 21.5zM4.3 10.4L2.5 15.9a.9.9 0 00.32 1L12 21.5l-7.7-11.1zm0 0h4.1L6 3.6a.42.42 0 00-.8 0L4.3 10.4zm15.4 0L21.5 15.9a.9.9 0 01-.33 1L12 21.5l7.7-11.1zm0 0h-4.1L18 3.6a.42.42 0 01.8 0l1.9 6.8z"/>',
+  telegram: '<path d="M21.5 4.5L2.7 11.9c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14c.3-1.2-.5-1.8-1.4-1.4zM8.7 14.4l9.6-6c.5-.3.9-.1.5.2l-8 7.6-.3 3.3-1.8-5.1z"/>',
+  discord: '<path d="M20.3 5.4A17.5 17.5 0 0015.7 4l-.3.5c1.9.5 2.9 1.2 3.9 1.9-1.7-.8-3.4-1.5-6.3-1.5s-4.6.7-6.3 1.5c1-.7 2.2-1.5 3.9-1.9L10 4a17.5 17.5 0 00-4.6 1.4C3 9.6 2.3 13.6 2.6 17.6c1.9 1.4 3.8 2.2 5.6 2.8l.7-1.3c-1-.4-1.9-.9-2.7-1.4l.5-.4c2.3 1 4.8 1.6 7.3 1.6s5-.6 7.3-1.6l.5.4c-.8.5-1.7 1-2.7 1.4l.7 1.3c1.8-.6 3.7-1.4 5.6-2.8.4-4.7-.8-8.6-2.1-12.2zM9.3 15.3c-.9 0-1.6-.9-1.6-1.9s.7-1.9 1.6-1.9 1.6.9 1.6 1.9-.7 1.9-1.6 1.9zm5.4 0c-.9 0-1.6-.9-1.6-1.9s.7-1.9 1.6-1.9 1.6.9 1.6 1.9-.7 1.9-1.6 1.9z"/>',
+  instagram: '<path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.06 2 .25 2.6.5.7.28 1.2.6 1.7 1.15.5.5.85 1 1.13 1.7.25.6.44 1.4.5 2.6.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.06 1.2-.25 2-.5 2.6a4.6 4.6 0 01-1.14 1.7 4.6 4.6 0 01-1.7 1.13c-.6.25-1.4.44-2.6.5-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.06-2-.25-2.6-.5a4.6 4.6 0 01-1.7-1.14 4.6 4.6 0 01-1.13-1.7c-.25-.6-.44-1.4-.5-2.6C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.06-1.2.25-2 .5-2.6.27-.7.6-1.2 1.14-1.7A4.6 4.6 0 015.6 1.67c.6-.25 1.4-.44 2.6-.5C9.4 1.1 9.8 1.1 12 1.1zm0 1.8c-3.15 0-3.5 0-4.75.07-1.02.05-1.6.22-1.97.37-.5.19-.85.42-1.22.79-.37.37-.6.72-.79 1.22-.15.37-.32.95-.37 1.97C2.8 9.4 2.8 9.75 2.8 12.9s0 3.5.07 4.75c.05 1.02.22 1.6.37 1.97.19.5.42.85.79 1.22.37.37.72.6 1.22.79.37.15.95.32 1.97.37 1.25.06 1.6.07 4.75.07s3.5 0 4.75-.07c1.02-.05 1.6-.22 1.97-.37.5-.19.85-.42 1.22-.79.37-.37.6-.72.79-1.22.15-.37.32-.95.37-1.97.06-1.25.07-1.6.07-4.75s0-3.5-.07-4.75c-.05-1.02-.22-1.6-.37-1.97a3.4 3.4 0 00-.79-1.22 3.4 3.4 0 00-1.22-.79c-.37-.15-.95-.32-1.97-.37C15.5 3.8 15.15 3.8 12 3.8zm0 4.1a4.1 4.1 0 110 8.2 4.1 4.1 0 010-8.2zm0 1.8a2.3 2.3 0 100 4.6 2.3 2.3 0 000-4.6zm5.2-2a1 1 0 110 2 1 1 0 010-2z"/>',
+  facebook: '<path d="M13.5 21v-8.1h2.7l.4-3.1h-3.1V7.8c0-.9.25-1.5 1.55-1.5H16.7V3.5c-.27-.04-1.2-.12-2.28-.12-2.26 0-3.8 1.38-3.8 3.9v2.5H8v3.1h2.62V21h2.88z"/>',
+};
+
+function injectStack(){
+  const grid = document.getElementById('stackGrid');
+  grid.innerHTML = STACK.map(name => `
+    <div class="stack-card" data-cursor="hover">
+      <div class="stack-icon">${ICON(name)}</div>
+      <div class="stack-name">${name}</div>
+    </div>
+  `).join('');
+}
+
+function injectSkills(){
+  const grid = document.getElementById('skillsGrid');
+  grid.innerHTML = SKILLS.map(cat => `
+    <div class="skill-card reveal-up">
+      <div class="skill-card-head">
+        <div class="skill-card-icon">${cat.icon}</div>
+        <div class="skill-card-title">${cat.title}</div>
+      </div>
+      <div class="skill-tags">
+        ${cat.items.map(i => `<span class="skill-tag">${i}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function injectProjects(){
+  const list = document.getElementById('projectsList');
+  list.innerHTML = PROJECTS.map((p, idx) => `
+    <div class="project-card reveal-up">
+      <div class="project-media">
+        <div class="project-media-inner">// ${p.title.toLowerCase().replace(/\s+/g,'_')}.preview</div>
+      </div>
+      <div class="project-body">
+        <div class="project-index">0${idx+1} / Featured Project</div>
+        <h3 class="project-title">${p.title}</h3>
+        <p class="project-desc">${p.desc}</p>
+        <div class="project-tech">${p.tech.map(t => `<span>${t}</span>`).join('')}</div>
+        <div class="project-links">
+          <a href="${p.github}" data-cursor="hover" target="_blank" rel="noopener">GitHub →</a>
+          ${p.demo ? `<a href="${p.demo}" class="demo" data-cursor="hover" target="_blank" rel="noopener">Live Demo</a>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function injectTimeline(){
+  const el = document.getElementById('timeline');
+  el.innerHTML = EXPERIENCE.map(e => `
+    <div class="timeline-item reveal-up">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">${e.date}</div>
+      <div class="timeline-role">${e.role}</div>
+      <div class="timeline-company">${e.company}</div>
+      <p class="timeline-desc">${e.desc}</p>
+    </div>
+  `).join('');
+}
+
+function injectCertificates(){
+  const grid = document.getElementById('certGrid');
+  grid.innerHTML = CERTIFICATES.map(c => `
+    <div class="cert-card reveal-up" data-cursor="hover">
+      <div class="cert-icon">◆</div>
+      <div class="cert-title">${c.title}</div>
+      <div class="cert-issuer">${c.issuer}</div>
+      <div class="cert-date">${c.date}</div>
+    </div>
+  `).join('');
+}
+
+function injectContactLinks(){
+  const el = document.getElementById('contactLinks');
+  el.innerHTML = CONTACT_LINKS.map(c => `
+    <a class="contact-link-card reveal-up" href="${c.href}" target="_blank" rel="noopener" data-cursor="hover">
+      <div class="contact-link-icon"><svg viewBox="0 0 24 24">${CONTACT_ICONS[c.icon]}</svg></div>
+      <div class="contact-link-text">
+        <span class="contact-link-label">${c.label}</span>
+        <span class="contact-link-value">${c.value}</span>
+      </div>
+    </a>
+  `).join('');
+}
+
+function initContactForm(){
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    status.textContent = 'Sending…';
+    status.style.color = getVar('--text-muted');
+    setTimeout(() => {
+      status.textContent = 'Message sent — I\'ll get back to you soon.';
+      status.style.color = getVar('--success');
+      form.reset();
+    }, 900);
+  });
+}
+
+/* ==========================================================================
+   12. FOOTER YEAR
+   ========================================================================== */
+function initFooterYear(){
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+}
+
+/* ==========================================================================
+   13. NAV LOGO FLY-IN FROM LOADER
+   ========================================================================== */
+function flyLoaderLogoIntoNav(){
+  const loaderLogo = document.getElementById('loaderLogo');
+  const navLogo = document.getElementById('navLogo');
+  if (!loaderLogo || !navLogo || prefersReducedMotion) return;
+  const loaderRect = loaderLogo.getBoundingClientRect();
+  const navRect = navLogo.getBoundingClientRect();
+  const dx = navRect.left - loaderRect.left;
+  const dy = navRect.top - loaderRect.top;
+  const scale = navRect.width / loaderRect.width;
+  loaderLogo.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+  loaderLogo.style.opacity = '0';
+}
+
+/* ==========================================================================
+   INIT
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  initFooterYear();
+  injectStack();
+  injectSkills();
+  injectProjects();
+  injectTimeline();
+  injectCertificates();
+  injectContactLinks();
+  initContactForm();
+  initCursor();
+  initNavbar();
+  initMagneticButtons();
+  initBackgroundParticles();
+  initHeroScene();
+  initMorphScene();
+  initFooterScene();
+
+  runLoader(() => {
+    flyLoaderLogoIntoNav();
+    document.getElementById('app').classList.add('app-visible');
+    initScrollReveal();
+    initCounters();
+  });
+});
