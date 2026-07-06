@@ -635,7 +635,7 @@ function initAboutBgText(){
     progress = Math.max(0, Math.min(1, raw));
 
     chars.forEach(function(ch, i){
-      var threshold = 0.1 + i * 0.1; // 0.10, 0.20, 0.30, 0.40, 0.50
+      var threshold = 0.04 + i * 0.03; // 0.04, 0.07, 0.10, 0.13, 0.16 — all in place early
       if (progress > threshold){
         ch.classList.add('in-place');
       } else {
