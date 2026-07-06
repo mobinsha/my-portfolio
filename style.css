@@ -898,6 +898,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* ── about bg text font for Farsi ── */
 [dir="rtl"] .about-bg-text{font-family:'Tahoma',var(--font-display);}
+[dir="rtl"] .about-bg-top{gap:clamp(4px,1.2vw,12px);}
+[dir="rtl"] .about-bg-text{font-size:clamp(3.5rem,9vw,10rem);}
 
 /* ── nav ── */
 [dir="rtl"] .nav-links{flex-direction:row;}
