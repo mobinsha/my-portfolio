@@ -248,10 +248,9 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — FLAT WORLD MAP
-   A flat rectangular world map made of 0s and 1s, positioned on the right.
-   Tech words emerge outward from different points on the map.
-   Metaphor: the digital world mapped in binary.
+   8. HERO — CODE AS CRAFT ROOM
+   A warm 3D workshop: wooden desk, CRT monitor, books, papers, coffee mug.
+   Metaphor: code is a craft, not a tool for rapid production.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
@@ -260,255 +259,301 @@ function initHeroScene(){
 
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x09090B, 0.0002);
+  scene.background = new THREE.Color(0x0d0a07);
+  scene.fog = new THREE.Fog(0x1a1410, 4, 18);
 
-  const MAP_W = isMobile ? 5 : 7.5;
-  const MAP_H = MAP_W / 2; // 2:1 world map ratio
-  const MAP_X = isMobile ? 1.5 : 3.5; // shift to right side
+  const DESK_X = isMobile ? 1.5 : 3.5; // desk shifts right on desktop
+  const DESK_W = isMobile ? 6 : 8;
+  const DESK_D = isMobile ? 3.2 : 4;
 
-  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 60);
-  camera.position.set(MAP_X * 0.6, 0.3, 14);
-  camera.lookAt(MAP_X, 0, 0);
+  const camera = new THREE.PerspectiveCamera(isMobile ? 55 : 45, canvas.clientWidth/canvas.clientHeight, 0.1, 30);
+  camera.position.set(DESK_X - 1, 1.6, isMobile ? 8 : 7.5);
+  camera.lookAt(DESK_X, -0.4, 0);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  renderer.shadowMap.enabled = !isMobile;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const accentC = new THREE.Color(COLORS.accent);
-  const dimC = new THREE.Color('#52525B');
+  /* ---- warm workshop lighting ---- */
+  scene.add(new THREE.AmbientLight(0x3a2818, 0.55));
 
-  /* ---- texture atlas: "0" and "1" ---- */
-  function makeBinaryAtlas(){
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 128;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#09090B'; ctx.fillRect(0,0,256,128);
-    ctx.font = 'bold 80px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#D4AF37';
-    ctx.fillText('0', 64, 64);
-    ctx.fillText('1', 192, 64);
-    const tex = new THREE.CanvasTexture(c);
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    return tex;
+  const lampLight = new THREE.PointLight(0xffc97a, 1.6, 10, 1.5);
+  lampLight.position.set(DESK_X + 1.8, 2.2, -1);
+  lampLight.castShadow = !isMobile;
+  if (!isMobile){ lampLight.shadow.mapSize.set(512,512); lampLight.shadow.bias = -0.002; }
+  scene.add(lampLight);
+
+  const fillLight = new THREE.PointLight(0xffb866, 0.7, 7, 2);
+  fillLight.position.set(DESK_X - 2.5, 3, 2.5);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.PointLight(0xffcc88, 0.45, 6, 2);
+  rimLight.position.set(DESK_X + 0.5, 0.8, 3);
+  scene.add(rimLight);
+
+  /* ---- materials ---- */
+  const matWood    = new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.85, metalness: 0.05 });
+  const matWoodTop = new THREE.MeshStandardMaterial({ color: 0x5c3d2a, roughness: 0.7,  metalness: 0.05 });
+  const matBeige   = new THREE.MeshStandardMaterial({ color: 0xd4c8b0, roughness: 0.55, metalness: 0.02 });
+  const matDark    = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5,  metalness: 0.1 });
+  const matScreen  = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.3,  metalness: 0.2, emissive: 0x0a1a0a, emissiveIntensity: 0.5 });
+  const matPaper   = new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.9,  metalness: 0 });
+  const matMug     = new THREE.MeshStandardMaterial({ color: 0x3d3025, roughness: 0.55, metalness: 0.05 });
+  const matLamp    = new THREE.MeshStandardMaterial({ color: 0x8a7a60, roughness: 0.5,  metalness: 0.4 });
+  const matBookR   = new THREE.MeshStandardMaterial({ color: 0x6b2d2d, roughness: 0.6,  metalness: 0.02 });
+  const matBookB   = new THREE.MeshStandardMaterial({ color: 0x1e3a5c, roughness: 0.6,  metalness: 0.02 });
+  const matBookG   = new THREE.MeshStandardMaterial({ color: 0x2d5230, roughness: 0.6,  metalness: 0.02 });
+  const matPages   = new THREE.MeshStandardMaterial({ color: 0xfaf5e8, roughness: 0.8,  metalness: 0 });
+
+  /* ---- helper to create box ---- */
+  function box(w, h, d, material, x, y, z){
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
   }
 
-  function makeCharTex(ch){
-    const c = document.createElement('canvas');
-    c.width = 64; c.height = 64;
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0,0,64,64);
-    ctx.font = 'bold 48px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#D4AF37';
-    ctx.fillText(ch, 32, 34);
-    const tex = new THREE.CanvasTexture(c);
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.premultiplyAlpha = true;
-    return tex;
-  }
-
-  /* ---- Earth land/ocean mask (procedural 256x128) ---- */
-  function makeEarthMask(){
-    var c = document.createElement('canvas');
-    c.width = 256; c.height = 128;
-    var ctx = c.getContext('2d');
-    ctx.fillStyle = '#000000'; ctx.fillRect(0,0,256,128);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath(); ctx.ellipse(56,34,26,22,-0.1,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(54,54,6,8,0.1,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(62,68,10,20,0.05,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(126,32,16,12,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(128,64,16,34,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(170,34,38,18,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(166,50,8,10,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(190,56,10,6,0.5,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(200,82,12,10,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(86,14,10,8,0,0,Math.PI*2); ctx.fill();
-    ctx.fillRect(0,114,256,14);
-    ctx.beginPath(); ctx.ellipse(116,28,4,5,0,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(212,36,4,8,0.3,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(142,80,3,6,0.2,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(228,90,3,5,-0.3,0,Math.PI*2); ctx.fill();
-    return c;
-  }
-
-  var earthMaskCanvas = makeEarthMask();
-  var earthMaskData = earthMaskCanvas.getContext('2d').getImageData(0,0,256,128).data;
-
-  function sampleMask(u, v){
-    var px = Math.max(0, Math.min(255, Math.round(u * 255)));
-    var py = Math.max(0, Math.min(127, Math.round(v * 127)));
-    return earthMaskData[(py * 256 + px) * 4] > 100;
-  }
-
-  /* ---- flat map grid: place particles only on land ---- */
-  const BG_COUNT = isMobile ? 1000 : 2600;
-  const atlasTex = makeBinaryAtlas();
-  const gridRes = Math.ceil(Math.sqrt(BG_COUNT * 3)); // oversample grid
-
-  const bgGeo = new THREE.BufferGeometry();
-  const bgPos = new Float32Array(BG_COUNT * 3);
-  const bgFlag = new Float32Array(BG_COUNT);
-  const bgSizes = new Float32Array(BG_COUNT);
-
-  var placed = 0, attempts = 0, maxAttempts = BG_COUNT * 10;
-  while (placed < BG_COUNT && attempts < maxAttempts){
-    var u = Math.random();
-    var v = Math.random();
-    if (sampleMask(u, v)){
-      var px = (u - 0.5) * MAP_W + MAP_X;
-      var py = (0.5 - v) * MAP_H;
-      var pz = (Math.random() - 0.5) * 0.3; // slight depth variation
-      bgPos[placed*3]   = px;
-      bgPos[placed*3+1] = py;
-      bgPos[placed*3+2] = pz;
-      bgFlag[placed]    = Math.random() < 0.5 ? 0 : 1;
-      bgSizes[placed]   = 0.18 + Math.random() * 0.45;
-      placed++;
-    }
-    attempts++;
-  }
-  // fill remaining with random land-like positions if sampling fails
-  while (placed < BG_COUNT){
-    bgPos[placed*3]   = (Math.random() - 0.5) * MAP_W + MAP_X;
-    bgPos[placed*3+1] = (Math.random() - 0.5) * MAP_H;
-    bgPos[placed*3+2] = (Math.random() - 0.5) * 0.3;
-    bgFlag[placed]    = Math.random() < 0.5 ? 0 : 1;
-    bgSizes[placed]   = 0.15 + Math.random() * 0.3;
-    placed++;
-  }
-
-  bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
-  bgGeo.setAttribute('binaryFlag', new THREE.BufferAttribute(bgFlag, 1));
-  bgGeo.setAttribute('size', new THREE.BufferAttribute(bgSizes, 1));
-
-  const bgMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uAtlas: { value: atlasTex },
-      uAccent: { value: accentC },
-      uDim: { value: dimC },
-      uFogDensity: { value: 0.0002 },
-    },
-    vertexShader: [
-      'attribute float binaryFlag;',
-      'attribute float size;',
-      'varying float vFlag;',
-      'varying float vDepth;',
-      'void main() {',
-      '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
-      '  vFlag = binaryFlag;',
-      '  vDepth = -mvPosition.z;',
-      '  gl_PointSize = size * (260.0 / -mvPosition.z);',
-      '  gl_Position = projectionMatrix * mvPosition;',
-      '}'
-    ].join('\n'),
-    fragmentShader: [
-      'varying float vFlag;',
-      'varying float vDepth;',
-      'uniform sampler2D uAtlas;',
-      'uniform vec3 uAccent;',
-      'uniform vec3 uDim;',
-      'uniform float uFogDensity;',
-      'void main() {',
-      '  vec2 uv = gl_PointCoord;',
-      '  uv.x = uv.x * 0.5 + (vFlag < 0.5 ? 0.0 : 0.5);',
-      '  float alpha = texture2D(uAtlas, uv).r;',
-      '  if (alpha < 0.1) discard;',
-      '  float fog = exp(-uFogDensity * vDepth * vDepth);',
-      '  vec3 color = mix(uDim, uAccent, alpha);',
-      '  gl_FragColor = vec4(color, alpha * fog * 0.85);',
-      '}'
-    ].join('\n'),
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-
-  var bgPoints = new THREE.Points(bgGeo, bgMat);
-  // slight tilt on X axis for perspective
-  bgPoints.rotation.x = -0.25;
-  scene.add(bgPoints);
-
-  /* ---- word data & sprite pool ---- */
-  const WORDS = [
-    { text: 'JavaScript',    chars: 'JavaScript'.split('') },
-    { text: 'Python',        chars: 'Python'.split('') },
-    { text: 'Node.js',       chars: 'Node.js'.split('') },
-    { text: 'NestJS',        chars: 'NestJS'.split('') },
-    { text: 'Django',        chars: 'Django'.split('') },
-    { text: 'Elasticsearch', chars: 'Elasticsearch'.split('') },
-    { text: 'PostgreSQL',    chars: 'PostgreSQL'.split('') },
-    { text: 'MySQL',         chars: 'MySQL'.split('') },
+  /* ---- desk ---- */
+  // legs
+  var legGeo = new THREE.BoxGeometry(0.2, 1.6, 0.2);
+  var legPositions = [
+    [DESK_X - DESK_W/2 + 0.3, -2.3, -DESK_D/2 + 0.3],
+    [DESK_X + DESK_W/2 - 0.3, -2.3, -DESK_D/2 + 0.3],
+    [DESK_X - DESK_W/2 + 0.3, -2.3,  DESK_D/2 - 0.3],
+    [DESK_X + DESK_W/2 - 0.3, -2.3,  DESK_D/2 - 0.3],
   ];
+  legPositions.forEach(function(p){
+    var leg = new THREE.Mesh(legGeo, matWood);
+    leg.position.set(p[0], p[1], p[2]);
+    leg.castShadow = true; leg.receiveShadow = true;
+    scene.add(leg);
+  });
+  // top
+  box(DESK_W + 0.4, 0.22, DESK_D + 0.3, matWoodTop, DESK_X, -1.4, 0);
 
-  const MAX_LEN = 14;
-  const charTexCache = {};
-  function getCharTex(ch){
-    if (!charTexCache[ch]) charTexCache[ch] = makeCharTex(ch);
-    return charTexCache[ch];
-  }
-  WORDS.forEach(function(w){ w.chars.forEach(function(c){ getCharTex(c); }); });
-  getCharTex('0'); getCharTex('1');
+  /* ---- CRT monitor ---- */
+  var crtGroup = new THREE.Group();
+  crtGroup.position.set(DESK_X - 0.3, -0.55, -1.2);
+  // casing
+  var casingGeo = new THREE.BoxGeometry(1.6, 1.2, 1.35);
+  var casing = new THREE.Mesh(casingGeo, matBeige);
+  casing.castShadow = true; casing.receiveShadow = true;
+  crtGroup.add(casing);
+  // back bulge (tube)
+  var tubeGeo = new THREE.SphereGeometry(0.7, 16, 12, 0, Math.PI*2, 0, Math.PI/2.5);
+  var tube = new THREE.Mesh(tubeGeo, matBeige);
+  tube.position.z = 0.75;
+  tube.rotation.x = Math.PI;
+  tube.scale.set(1, 0.7, 0.8);
+  tube.castShadow = true;
+  crtGroup.add(tube);
+  // screen bezel
+  box(1.25, 1.0, 0.06, matDark, 0, 0.02, -0.68);
+  // screen
+  var screenGeo = new THREE.PlaneGeometry(1.05, 0.82);
+  var screen = new THREE.Mesh(screenGeo, matScreen);
+  screen.position.set(0, 0.02, -0.71);
+  crtGroup.add(screen);
+  scene.add(crtGroup);
 
-  const sprites = [];
-  const spriteMats = [];
-  for (let i = 0; i < MAX_LEN; i++){
-    const mat = new THREE.SpriteMaterial({
-      map: getCharTex('0'),
-      transparent: true, opacity: 0,
-      blending: THREE.NormalBlending,
-      depthTest: false, depthWrite: false,
-    });
-    const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(0.7, 0.7, 1);
-    sprite.visible = false;
-    scene.add(sprite);
-    sprites.push(sprite);
-    spriteMats.push(mat);
-  }
+  // CRT screen text canvas (for typing animation)
+  var crtCanvas = document.createElement('canvas');
+  crtCanvas.width = 256; crtCanvas.height = 192;
+  var crtCtx = crtCanvas.getContext('2d');
+  var crtTex = new THREE.CanvasTexture(crtCanvas);
+  crtTex.minFilter = THREE.LinearFilter;
+  var crtScreenMat = new THREE.MeshBasicMaterial({ map: crtTex });
+  var crtScreenPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.82), crtScreenMat);
+  crtScreenPlane.position.set(0, 0.02, -0.715);
+  crtGroup.add(crtScreenPlane);
 
-  /* ---- find land positions on the map for word emergence ---- */
-  var emergePoints = [];
-  var epAttempts = 0;
-  while (emergePoints.length < WORDS.length && epAttempts < 500){
-    var eu = Math.random(), ev = Math.random();
-    if (sampleMask(eu, ev)){
-      var epx = (eu - 0.5) * MAP_W + MAP_X;
-      var epy = (0.5 - ev) * MAP_H;
-      // ensure points are spread out
-      var tooClose = false;
-      for (var epi = 0; epi < emergePoints.length; epi++){
-        var dx = epx - emergePoints[epi].x, dy = epy - emergePoints[epi].y;
-        if (Math.sqrt(dx*dx + dy*dy) < MAP_W * 0.2){ tooClose = true; break; }
+  function updateCrtText(elapsed){
+    crtCtx.fillStyle = '#0a1a0a'; crtCtx.fillRect(0,0,256,192);
+    crtCtx.fillStyle = '#33cc33'; crtCtx.font = '14px "JetBrains Mono", monospace';
+    var lines = [
+      '~/workspace $ whoami',
+      'mobin.shakeri',
+      '',
+      '~/workspace $ cat craft.txt',
+      '',
+      '"I see code as a craft,',
+      'not just a tool for',
+      'rapid production."',
+      '',
+      '~/workspace $ _'
+    ];
+    var visLines = Math.min(lines.length, Math.floor(elapsed * 0.4) + 1);
+    for (var li = 0; li < visLines; li++){
+      var ly = 24 + li * 16;
+      var ltxt = lines[li];
+      if (li === visLines - 1 && li === lines.length - 1){
+        var blink = Math.floor(elapsed * 2) % 2 === 0;
+        ltxt = blink ? '~/workspace $ _' : '~/workspace $';
       }
-      if (!tooClose) emergePoints.push({x: epx, y: epy});
+      crtCtx.fillText(ltxt, 14, ly);
     }
-    epAttempts++;
+    crtTex.needsUpdate = true;
   }
 
-  // fallback: fill any remaining slots
-  while (emergePoints.length < WORDS.length){
-    emergePoints.push({x: (Math.random()-0.5)*MAP_W + MAP_X, y: (Math.random()-0.5)*MAP_H});
+  /* ---- keyboard ---- */
+  var kbGroup = new THREE.Group();
+  kbGroup.position.set(DESK_X + 0.6, -1.28, -0.2);
+  box(1.7, 0.1, 0.65, matDark, 0, 0, 0);
+  // key rows
+  var keyW = 0.11, keyH = 0.04, keyD = 0.08, keyGap = 0.13;
+  for (var row = 0; row < 4; row++){
+    var rowZ = -0.2 + row * 0.12;
+    var rowCount = row === 3 ? 9 : 12;
+    for (var k = 0; k < rowCount; k++){
+      var kx = -0.75 + k * keyGap + (row * 0.03);
+      var keyGeo = new THREE.BoxGeometry(keyW, keyH, keyD);
+      var key = new THREE.Mesh(keyGeo, matDark);
+      key.position.set(kx, 0.07, rowZ);
+      key.castShadow = true;
+      kbGroup.add(key);
+    }
   }
-  const CYCLE_TOTAL   = 32;
-  const WORD_DURATION = CYCLE_TOTAL / WORDS.length;
-  const GATHER_DUR    = 1.2;
-  const HOLD_DUR      = 1.6;
-  const DISSOLVE_DUR  = 1.2;
+  scene.add(kbGroup);
 
-  function easeInOutCubic(t){
-    return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  /* ---- books on desk ---- */
+  var bookGroup = new THREE.Group();
+  bookGroup.position.set(DESK_X + 2.5, -1.28, 1);
+  // closed book 1 (red - Algorithms)
+  var bk1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.65), matBookR);
+  bk1.position.set(0, 0.05, 0);
+  bk1.rotation.z = 0.15;
+  bookGroup.add(bk1);
+  // closed book 2 (blue - OS)
+  var bk2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.62), matBookB);
+  bk2.position.set(0.48, 0.04, 0.05);
+  bookGroup.add(bk2);
+  // closed book 3 (green - Networks)
+  var bk3 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.58), matBookG);
+  bk3.position.set(0.92, 0.035, 0.08);
+  bookGroup.add(bk3);
+  // open book (V-shape)
+  var opGroup = new THREE.Group();
+  opGroup.position.set(-0.7, 0.12, -0.3);
+  var pgGeo = new THREE.BoxGeometry(0.32, 0.02, 0.5);
+  var leftPage = new THREE.Mesh(pgGeo, matPages);
+  leftPage.position.set(0.08, 0.04, 0);
+  leftPage.rotation.z = -0.35;
+  opGroup.add(leftPage);
+  var rightPage = new THREE.Mesh(pgGeo, matPages);
+  rightPage.position.set(-0.08, 0.04, 0);
+  rightPage.rotation.z = 0.35;
+  opGroup.add(rightPage);
+  bookGroup.add(opGroup);
+  bookGroup.userData = { name: 'books' };
+  scene.add(bookGroup);
+
+  /* ---- papers on desk ---- */
+  var paperCanvas = document.createElement('canvas');
+  paperCanvas.width = 128; paperCanvas.height = 96;
+  var pctx = paperCanvas.getContext('2d');
+  pctx.fillStyle = '#f5f0e8'; pctx.fillRect(0,0,128,96);
+  pctx.fillStyle = '#2a2a3a'; pctx.font = '8px "JetBrains Mono", monospace';
+  var algoLines = ['function sort(arr) {', '  for(let i=0;', '    i<arr.len;', '    i++) {', '    // partition', '  }', '}'];
+  algoLines.forEach(function(l, i){ pctx.fillText(l, 6, 14 + i*10); });
+  var paperTex = new THREE.CanvasTexture(paperCanvas);
+  paperTex.minFilter = THREE.LinearFilter;
+  var paperMat = new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.9, metalness: 0 });
+  var paper1 = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.45), paperMat);
+  paper1.position.set(DESK_X + 1.5, -1.28, 0.8);
+  paper1.rotation.set(-Math.PI/2, 0, 0.2);
+  paper1.receiveShadow = true;
+  scene.add(paper1);
+
+  var paper2Geo = new THREE.PlaneGeometry(0.5, 0.38);
+  var paper2 = new THREE.Mesh(paper2Geo, paperMat);
+  paper2.position.set(DESK_X - 1.8, -1.28, -0.9);
+  paper2.rotation.set(-Math.PI/2, 0, -0.15);
+  paper2.receiveShadow = true;
+  scene.add(paper2);
+
+  /* ---- coffee mug ---- */
+  var mugGroup = new THREE.Group();
+  mugGroup.position.set(DESK_X + 3.2, -1.28, -1.3);
+  var mugCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.36, 20), matMug);
+  mugCyl.position.y = 0.18;
+  mugCyl.castShadow = true;
+  mugGroup.add(mugCyl);
+  var handleGeo = new THREE.TorusGeometry(0.1, 0.035, 8, 12, Math.PI);
+  var handle = new THREE.Mesh(handleGeo, matMug);
+  handle.position.set(0.16, 0.22, 0);
+  handle.rotation.set(0, 0, Math.PI/2);
+  mugGroup.add(handle);
+  scene.add(mugGroup);
+
+  /* ---- desk lamp ---- */
+  var lampGroup = new THREE.Group();
+  lampGroup.position.set(DESK_X + 3.5, -1.28, 0.1);
+  var stemGeo = new THREE.CylinderGeometry(0.06, 0.08, 1.6, 12);
+  var stem = new THREE.Mesh(stemGeo, matLamp);
+  stem.position.y = 0.8;
+  stem.castShadow = true;
+  lampGroup.add(stem);
+  var shadeGeo = new THREE.ConeGeometry(0.4, 0.55, 16);
+  var shade = new THREE.Mesh(shadeGeo, matLamp);
+  shade.position.y = 1.75;
+  shade.castShadow = true;
+  lampGroup.add(shade);
+  scene.add(lampGroup);
+
+  /* ---- pen ---- */
+  var penGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.6, 8);
+  var pen = new THREE.Mesh(penGeo, matDark);
+  pen.position.set(DESK_X + 1.8, -1.27, 0.5);
+  pen.rotation.z = Math.PI/2 + 0.3;
+  pen.rotation.y = 0.4;
+  scene.add(pen);
+
+  /* ---- wall / ambient elements ---- */
+  // subtle back wall texture (procedural)
+  var wallCanvas = document.createElement('canvas');
+  wallCanvas.width = 128; wallCanvas.height = 128;
+  var wctx = wallCanvas.getContext('2d');
+  wctx.fillStyle = '#1a1612';
+  wctx.fillRect(0,0,128,128);
+  for (var wi = 0; wi < 80; wi++){
+    wctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.02) + ')';
+    wctx.fillRect(Math.random()*128, Math.random()*128, 1, 1);
   }
+  var wallTex = new THREE.CanvasTexture(wallCanvas);
+  wallTex.wrapS = THREE.RepeatWrapping;
+  wallTex.wrapT = THREE.RepeatWrapping;
+  wallTex.repeat.set(4, 3);
+  var wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.95, metalness: 0 });
+  var wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), wallMat);
+  wall.position.set(0, 0.8, -4);
+  wall.receiveShadow = true;
+  scene.add(wall);
 
   /* ---- mouse parallax ---- */
-  let targetMX = 0, targetMY = 0;
+  var targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.2;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.8;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.4;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.9;
   });
+
+  /* ---- raycaster for book clicks ---- */
+  var raycaster = new THREE.Raycaster();
+  var mouse = new THREE.Vector2();
+  canvas.addEventListener('click', function(e){
+    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+    var intersects = raycaster.intersectObjects(bookGroup.children, true);
+    if (intersects.length > 0){
+      var projectSection = document.getElementById('projects');
+      if (projectSection) projectSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+  });
+  canvas.style.cursor = 'pointer';
 
   function resize(){
     var w = canvas.clientWidth, h = canvas.clientHeight;
@@ -530,79 +575,15 @@ function initHeroScene(){
     var t = clock.getElapsedTime();
     var dt = Math.min(clock.getDelta(), 0.05);
 
-    smX += (targetMX - smX) * 0.02;
-    smY += (targetMY - smY) * 0.02;
-    camera.position.x = MAP_X * 0.6 + smX * 1.5;
-    camera.position.y = 0.3 + smY * 1.2;
-    camera.lookAt(MAP_X + smX * 0.5, smY * 0.5, 0);
+    smX += (targetMX - smX) * 0.025;
+    smY += (targetMY - smY) * 0.025;
+    camera.position.x = (DESK_X - 1) + smX * 0.5;
+    camera.position.y = 1.6 + smY * 0.6;
+    camera.lookAt(DESK_X + smX * 0.2, -0.4 + smY * 0.15, 0);
 
-    // gentle floating of the map
+    // screen typing animation
     if (!prefersReducedMotion){
-      bgPoints.rotation.z += dt * 0.015;
-      bgPoints.position.y = Math.sin(t * 0.3) * 0.15;
-    }
-
-    if (prefersReducedMotion){ renderer.render(scene, camera); return; }
-
-    /* ---- word cycle ---- */
-    var cycleT = t % CYCLE_TOTAL;
-
-    for (var w = 0; w < WORDS.length; w++){
-      var word      = WORDS[w];
-      var wordStart = w * WORD_DURATION;
-      var localT    = cycleT - wordStart;
-      var len       = word.chars.length;
-      if (localT < 0 || localT >= WORD_DURATION) continue;
-      if (!emergePoints[w]) continue;
-
-      var ep = emergePoints[w];
-
-      var gatherP = 0, holdP = 0;
-      if (localT < GATHER_DUR){
-        gatherP = easeInOutCubic(localT / GATHER_DUR);
-      } else if (localT < GATHER_DUR + HOLD_DUR){
-        gatherP = 1;
-        holdP = (localT - GATHER_DUR) / HOLD_DUR;
-      } else if (localT < GATHER_DUR + HOLD_DUR + DISSOLVE_DUR){
-        gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
-      }
-
-      // target: horizontal line just above the map surface
-      var ty = ep.y;
-      var tz = 1.0;
-
-      for (var i = 0; i < MAX_LEN; i++){
-        var sprite = sprites[i];
-        var mat    = spriteMats[i];
-
-        if (i < len){
-          mat.map = getCharTex(word.chars[i]);
-          mat.needsUpdate = true;
-
-          var charW = 0.7;
-          var tx = ep.x + (i - (len-1)/2) * charW;
-
-          // scattered origin
-          var seed = w * 113 + i * 37;
-          var sx = tx + Math.cos(seed) * 3;
-          var sy = ty + Math.sin(seed * 1.3) * 2.5;
-          var sz = 2.5 + Math.sin(seed * 0.7) * 1.5;
-
-          sprite.position.set(
-            sx + (tx - sx) * gatherP,
-            sy + (ty - sy) * gatherP,
-            sz + (tz - sz) * gatherP
-          );
-
-          var glowAlpha = gatherP * (0.75 + holdP * 0.25);
-          mat.opacity = glowAlpha;
-          sprite.visible = glowAlpha > 0.02;
-          sprite.scale.setScalar(0.5 + gatherP * 0.3 + holdP * 0.1);
-        } else {
-          mat.opacity = 0;
-          sprite.visible = false;
-        }
-      }
+      updateCrtText(t);
     }
 
     renderer.render(scene, camera);
