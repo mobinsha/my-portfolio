@@ -166,18 +166,13 @@ function initScrollReveal(){
     items.forEach(i => i.classList.add('in-view'));
     return;
   }
-  var timeoutIdCounter = 0;
 
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(function(entry){
+    entries.forEach(function(entry, idx){
       if (!entry.isIntersecting) return;
-      var id = ++timeoutIdCounter;
-      entry.target._revealInId = id;
       setTimeout(function(){
-        if (entry.target._revealInId === id){
-          entry.target.classList.add('in-view');
-        }
-      }, (id % 6) * 100);
+        entry.target.classList.add('in-view');
+      }, idx * 150);
       io.unobserve(entry.target);
     });
   }, { threshold: 0.15 });
