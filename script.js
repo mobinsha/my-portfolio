@@ -728,8 +728,7 @@ function initContactForm(){
 
     setTimeout(function() {
       status.textContent = '';
-      form.reset();
-    }, 1200);
+    }, 2000);
   });
 }
 
