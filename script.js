@@ -647,7 +647,6 @@ function injectStack(){
 
 function injectSkills(){
   const grid = document.getElementById('skillsGrid');
-  var nonLangIdx = 0;
   grid.innerHTML = SKILLS.map(cat => {
     if (cat.lang && cat.scores){
       // English — large feature card with score bars
@@ -669,9 +668,7 @@ function injectSkills(){
         '<div class="lang-bars">' + scoreBars + '</div>' +
       '</div>';
     }
-    var dirClass = (nonLangIdx % 2 === 0) ? 'reveal-right' : 'reveal-left';
-    nonLangIdx++;
-    return '<div class="skill-card ' + dirClass + '">' +
+    return '<div class="skill-card reveal-up">' +
       '<div class="skill-card-top">' +
         '<span class="skill-icon">' + cat.icon + '</span>' +
         '<span class="skill-title">' + cat.title + '</span>' +
