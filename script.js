@@ -386,23 +386,24 @@ function initHeroScene(){
 
   /* ---- word data & sprite pool ---- */
   const WORDS = [
-    { text: 'API',      chars: ['A','P','I'] },
-    { text: 'REST',     chars: ['R','E','S','T'] },
-    { text: 'Docker',   chars: ['D','o','c','k','e','r'] },
-    { text: 'Redis',    chars: ['R','e','d','i','s'] },
-    { text: 'Linux',    chars: ['L','i','n','u','x'] },
-    { text: 'Node',     chars: ['N','o','d','e'] },
-    { text: 'Postgres', chars: ['P','o','s','t','g','r','e','s'] },
+    { text: 'JavaScript',    chars: 'JavaScript'.split('') },
+    { text: 'Python',        chars: 'Python'.split('') },
+    { text: 'Node.js',       chars: 'Node.js'.split('') },
+    { text: 'NestJS',        chars: 'NestJS'.split('') },
+    { text: 'Django',        chars: 'Django'.split('') },
+    { text: 'Elasticsearch', chars: 'Elasticsearch'.split('') },
+    { text: 'PostgreSQL',    chars: 'PostgreSQL'.split('') },
+    { text: 'MySQL',         chars: 'MySQL'.split('') },
   ];
 
-  const MAX_LEN = 8; // longest word = "Postgres"
+  const MAX_LEN = 14; // longest word = "Elasticsearch"
   const charTexCache = {};
   function getCharTex(ch){
     if (!charTexCache[ch]) charTexCache[ch] = makeCharTex(ch);
     return charTexCache[ch];
   }
   // pre-bake all needed char textures
-  '01APIRESTDockerdisLinuxNodePostgres'.split('').forEach(function(c){ getCharTex(c); });
+  WORDS.forEach(function(w){ w.chars.forEach(function(c){ getCharTex(c); }); });
 
   const sprites = [];
   const spriteMats = [];
@@ -432,11 +433,12 @@ function initHeroScene(){
     new THREE.Vector3( 4,   -2,  0),
     new THREE.Vector3( 5,    1, -1),
     new THREE.Vector3( 3.5, -1,  1),
+    new THREE.Vector3( 5,    0,  0.5),
   ];
 
   /* ---- timing: modulo state machine ---- */
-  const CYCLE_TOTAL   = 28;  // seconds for all 7 words
-  const WORD_DURATION = CYCLE_TOTAL / WORDS.length; // 4s each
+  const CYCLE_TOTAL   = 32;  // seconds for all 8 words (4s each)
+  const WORD_DURATION = CYCLE_TOTAL / WORDS.length;
   const GATHER_DUR    = 1.2;
   const HOLD_DUR      = 1.6;
   const DISSOLVE_DUR  = 1.2;
@@ -482,9 +484,8 @@ function initHeroScene(){
     camera.position.y = 0.5 + smY * 1.8;
     camera.lookAt(0, 0, 0);
 
-    // gradual dispersal: 0→1 over 30s — cluster spreads across full screen
-    var spread = Math.min(t / 30, 1);
-    bgMat.uniforms.uSpread.value = spread;
+    // keep particles clustered on the right — no full-screen spread
+    bgMat.uniforms.uSpread.value = 0;
 
     // gentle rotation of binary field
     bgPoints.rotation.y += dt * 0.015;
