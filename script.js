@@ -613,16 +613,15 @@ function initMorphScene(){
 
   function loadPhotoAndFillPortrait(){
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = function(){
       // draw to small canvas to sample pixels
       const sampleW = 110, sampleH = 147; // ~3:4
       const c = document.createElement('canvas');
       c.width = sampleW; c.height = sampleH;
       const ctx = c.getContext('2d');
-      // fit image into sample canvas maintaining aspect ratio
+      // crop-fill image into sample canvas (cover, not fit) so no letterboxing
       var iw = img.width, ih = img.height;
-      var scale = Math.min(sampleW / iw, sampleH / ih);
+      var scale = Math.max(sampleW / iw, sampleH / ih);
       var sw = iw * scale, sh = ih * scale;
       var sx = (sampleW - sw) / 2, sy = (sampleH - sh) / 2;
       ctx.drawImage(img, sx, sy, sw, sh);
@@ -682,7 +681,7 @@ function initMorphScene(){
       }
       photoLoaded = true;
     };
-    img.src = 'img/me.jpg?' + Date.now(); // cache-bust
+    img.src = 'img/me.jpg';
   }
   loadPhotoAndFillPortrait();
 
