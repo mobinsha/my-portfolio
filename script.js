@@ -280,7 +280,7 @@ function initHeroScene(){
   scene.add(new THREE.AmbientLight(0x3a2818, 0.55));
 
   const lampLight = new THREE.PointLight(0xffc97a, 1.6, 10, 1.5);
-  lampLight.position.set(DESK_X + 1.8, 2.2, -1);
+  lampLight.position.set(DESK_X + 3.5, 0.5, 0.1);
   lampLight.castShadow = !isMobile;
   if (!isMobile){ lampLight.shadow.mapSize.set(512,512); lampLight.shadow.bias = -0.002; }
   scene.add(lampLight);
@@ -353,10 +353,10 @@ function initHeroScene(){
   crtGroup.add(tube);
   // screen bezel
   box(1.25, 1.0, 0.06, matDark, 0, 0.02, -0.68);
-  // screen
+  // screen background (behind the CRT texture)
   var screenGeo = new THREE.PlaneGeometry(1.05, 0.82);
   var screen = new THREE.Mesh(screenGeo, matScreen);
-  screen.position.set(0, 0.02, -0.71);
+  screen.position.set(0, 0.02, -0.7);
   crtGroup.add(screen);
   scene.add(crtGroup);
 
@@ -368,7 +368,7 @@ function initHeroScene(){
   crtTex.minFilter = THREE.LinearFilter;
   var crtScreenMat = new THREE.MeshBasicMaterial({ map: crtTex });
   var crtScreenPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.82), crtScreenMat);
-  crtScreenPlane.position.set(0, 0.02, -0.715);
+  crtScreenPlane.position.set(0, 0.02, -0.705);
   crtGroup.add(crtScreenPlane);
 
   function updateCrtText(elapsed){
@@ -419,20 +419,36 @@ function initHeroScene(){
   }
   scene.add(kbGroup);
 
-  /* ---- books on desk ---- */
+  /* ---- books on desk (with spine titles) ---- */
+  function makeBookSpine(color, title){
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = color; ctx.fillRect(0,0,64,256);
+    ctx.fillStyle = '#f0e8d0'; ctx.font = 'bold 11px "Inter", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.translate(32, 130);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillText(title, 0, 0);
+    ctx.setTransform(1,0,0,1,0,0);
+    var tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0.02 });
+  }
+  var matSpineR = makeBookSpine('#6b2d2d', 'ALGORITHMS');
+  var matSpineB = makeBookSpine('#1e3a5c', 'OPERATING');
+  var matSpineG = makeBookSpine('#2d5230', 'NETWORKS');
+
   var bookGroup = new THREE.Group();
   bookGroup.position.set(DESK_X + 2.5, -1.28, 1);
-  // closed book 1 (red - Algorithms)
-  var bk1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.65), matBookR);
+  var bk1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.65), [matSpineR, matSpineR, matSpineR, matBookR, matSpineR, matBookR]);
   bk1.position.set(0, 0.05, 0);
   bk1.rotation.z = 0.15;
   bookGroup.add(bk1);
-  // closed book 2 (blue - OS)
-  var bk2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.62), matBookB);
+  var bk2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.62), [matSpineB, matSpineB, matSpineB, matBookB, matSpineB, matBookB]);
   bk2.position.set(0.48, 0.04, 0.05);
   bookGroup.add(bk2);
-  // closed book 3 (green - Networks)
-  var bk3 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.58), matBookG);
+  var bk3 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.58), [matSpineG, matSpineG, matSpineG, matBookG, matSpineG, matBookG]);
   bk3.position.set(0.92, 0.035, 0.08);
   bookGroup.add(bk3);
   // open book (V-shape)
