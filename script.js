@@ -288,7 +288,7 @@ function initHeroScene(){
   const ctx = canvas.getContext('2d');
 
   const isMobile = window.innerWidth < 900;
-  const CHAR_COUNT = isMobile ? 30 : 50;
+  const CHAR_COUNT = isMobile ? 45 : 80;
   const REPEL_RADIUS = isMobile ? 100 : 160;
   const REPEL_FORCE = isMobile ? 2.5 : 3.5;
   const SPRING = 0.015;
@@ -298,11 +298,11 @@ function initHeroScene(){
   var chars = [];
   var mouseX = -999, mouseY = -999;
   var running = true;
+  var time = 0;
 
   function resize(){
     w = canvas.width = canvas.clientWidth;
     h = canvas.height = canvas.clientHeight;
-    // reposition characters that are now off-screen
     for (var i = 0; i < chars.length; i++){
       var c = chars[i];
       if (c.baseX > w || c.baseY > h){
@@ -313,7 +313,6 @@ function initHeroScene(){
     }
   }
 
-  // init characters — spread across the whole viewport, sparse
   for (var i = 0; i < CHAR_COUNT; i++){
     chars.push({
       baseX: 0, baseY: 0,
@@ -321,11 +320,15 @@ function initHeroScene(){
       vx: 0, vy: 0,
       ch: Math.random() < 0.5 ? '0' : '1',
       size: 13 + Math.random() * 10,
-      opacity: 0.08 + Math.random() * 0.12
+      opacity: 0.08 + Math.random() * 0.12,
+      // slow autonomous drift — each char gently floats
+      phaseX: Math.random() * Math.PI * 2,
+      phaseY: Math.random() * Math.PI * 2,
+      driftSpeed: 0.0003 + Math.random() * 0.0007,
+      driftAmp: 3 + Math.random() * 8
     });
   }
   resize();
-  // now set base positions after resize gives w,h
   for (var i = 0; i < chars.length; i++){
     chars[i].baseX = Math.random() * w * 0.9 + w * 0.05;
     chars[i].baseY = Math.random() * h * 0.85 + h * 0.08;
@@ -335,7 +338,6 @@ function initHeroScene(){
 
   window.addEventListener('resize', resize);
 
-  // track mouse on the hero section
   var heroEl = document.getElementById('hero');
   heroEl.addEventListener('mousemove', function(e){
     mouseX = e.clientX;
@@ -351,16 +353,20 @@ function initHeroScene(){
   function draw(){
     if (!running) { requestAnimationFrame(draw); return; }
 
-    ctx.fillStyle = '#09090B';
-    ctx.fillRect(0, 0, w, h);
+    // transparent background — no black fill, let site bg show through
+    ctx.clearRect(0, 0, w, h);
+    time++;
 
-    // update physics
     for (var i = 0; i < chars.length; i++){
       var c = chars[i];
 
-      // spring force toward base
-      c.vx += (c.baseX - c.x) * SPRING;
-      c.vy += (c.baseY - c.y) * SPRING;
+      // gentle autonomous drift via sine wave on base position
+      var driftX = Math.sin(time * c.driftSpeed + c.phaseX) * c.driftAmp;
+      var driftY = Math.cos(time * c.driftSpeed + c.phaseY) * c.driftAmp;
+
+      // spring force toward drifting base
+      c.vx += (c.baseX + driftX - c.x) * SPRING;
+      c.vy += (c.baseY + driftY - c.y) * SPRING;
 
       // mouse repulsion
       var dx = c.x - mouseX;
@@ -372,15 +378,11 @@ function initHeroScene(){
         c.vy += (dy / dist) * force;
       }
 
-      // damping
       c.vx *= DAMPING;
       c.vy *= DAMPING;
-
-      // apply velocity
       c.x += c.vx;
       c.y += c.vy;
 
-      // draw
       ctx.font = c.size + 'px "JetBrains Mono", monospace';
       ctx.fillStyle = 'rgba(' + ACCENT_RGB + ',' + c.opacity.toFixed(2) + ')';
       ctx.fillText(c.ch, c.x, c.y);
