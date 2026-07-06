@@ -785,7 +785,7 @@ function injectProjects(){
         <div class="project-media-inner">// ${p.title.toLowerCase().replace(/\s+/g,'_')}.preview</div>
       </div>
       <div class="project-body">
-        <div class="project-index">0${idx+1} / Featured Project</div>
+        <div class="project-index">0${idx+1} / 0${PROJECTS.length}</div>
         <h3 class="project-title">${p.title}</h3>
         <p class="project-desc">${p.desc}</p>
         <div class="project-tech">${p.tech.map(t => `<span>${t}</span>`).join('')}</div>
