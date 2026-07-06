@@ -208,10 +208,11 @@ p{margin:0;}
   display:flex;align-items:center;justify-content:space-between;
 }
 .nav-logo,.footer-logo{
-  font-family:var(--font-display);font-weight:700;font-size:1.25rem;
+  display:inline-flex;align-items:center;
   transition:transform .8s var(--ease-out), opacity .5s;
 }
-.nav-logo .bracket,.footer-logo .bracket,.loader-logo .bracket{color:var(--accent);}
+.nav-logo img,.footer-logo img{height:28px;width:auto;display:block;}
+.loader-logo img{height:42px;width:auto;display:block;margin:0 auto;}
 .nav-links{display:flex;gap:34px;}
 .nav-links a{
   font-size:.86rem;color:var(--text-secondary);position:relative;padding:4px 0;
