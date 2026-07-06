@@ -440,12 +440,49 @@ p{margin:0;}
 }
 .skill-card:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.4);}
 
-/* English language card — gold accent */
+/* English language card — full width, featured */
 .skill-card.skill-lang{
+  grid-column:1/-1;
   border-color:rgba(var(--accent-rgb),.35);
-  background:linear-gradient(135deg, var(--card) 60%, rgba(var(--accent-rgb),.04));
+  background:linear-gradient(135deg, var(--card) 60%, rgba(var(--accent-rgb),.05));
+  padding:28px 32px;gap:14px;
 }
 .skill-card.skill-lang:hover{border-color:var(--accent);}
+
+.lang-badge{
+  margin-left:auto;background:var(--accent);color:#09090B;
+  font-family:var(--font-display);font-size:.78rem;font-weight:700;
+  padding:4px 14px;border-radius:100px;letter-spacing:.04em;
+}
+.lang-subtitle{
+  font-family:var(--font-mono);font-size:.72rem;color:var(--text-muted);
+  margin:0;
+}
+
+.lang-bars{display:flex;flex-direction:column;gap:10px;}
+.lang-bar-row{
+  display:flex;align-items:center;gap:12px;
+}
+.lang-bar-label{
+  width:80px;flex-shrink:0;
+  font-family:var(--font-mono);font-size:.72rem;color:var(--text-secondary);
+  text-align:right;
+}
+.lang-bar-track{
+  flex:1;height:6px;border-radius:100px;
+  background:rgba(var(--accent-rgb),.1);
+  overflow:hidden;
+}
+.lang-bar-fill{
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg, var(--accent), var(--accent-hover));
+  transition:width 1.2s var(--ease-out);
+}
+.lang-bar-score{
+  width:36px;flex-shrink:0;
+  font-family:var(--font-mono);font-size:.7rem;color:var(--accent);
+  text-align:left;
+}
 
 .skill-card-top{display:flex;align-items:center;gap:12px;}
 .skill-icon{

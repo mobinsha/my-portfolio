@@ -673,6 +673,13 @@ const TECH_STACK = [
 ];
 
 const SKILLS = [
+  { title: 'English', icon: '🌐', items: ['B2 — Upper Intermediate'], lang: true, scores: [
+    { label: 'Reading', value: 4.0 },
+    { label: 'Writing', value: 3.5 },
+    { label: 'Speaking', value: 3.5 },
+    { label: 'Listening', value: 4.0 },
+    { label: 'Grammar', value: 3.5 },
+  ]},
   { title: 'Languages', icon: '⌘', items: ['Python','JavaScript','TypeScript','C#','Java'] },
   { title: 'Backend Frameworks', icon: '⚙', items: ['Django','Django REST Framework','Express.js','NestJS','Node.js'] },
   { title: 'Frontend', icon: '▣', items: ['HTML5','CSS3'] },
@@ -682,7 +689,6 @@ const SKILLS = [
   { title: 'Version Control', icon: '⎇', items: ['Git','GitHub','GitLab'] },
   { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','WordPress'] },
   { title: 'Design', icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
-  { title: 'English', icon: '🌐', items: ['B2 — Upper Intermediate'], lang: true },
 ];
 
 const PROJECTS = [
@@ -752,17 +758,41 @@ function injectStack(){
 
 function injectSkills(){
   const grid = document.getElementById('skillsGrid');
-  grid.innerHTML = SKILLS.map(cat => `
-    <div class="skill-card reveal-up${cat.lang ? ' skill-lang' : ''}">
-      <div class="skill-card-top">
-        <span class="skill-icon">${cat.icon}</span>
-        <span class="skill-title">${cat.title}</span>
-      </div>
-      <div class="skill-tags">
-        ${cat.items.map(i => `<span class="skill-tag">${i}</span>`).join('')}
-      </div>
-    </div>
-  `).join('');
+  grid.innerHTML = SKILLS.map(cat => {
+    if (cat.lang && cat.scores){
+      // English — large feature card with score bars
+      var scoreBars = cat.scores.map(s => {
+        var pct = (s.value / 5) * 100;
+        var stars = '';
+        for (var st = 0; st < 5; st++){
+          stars += '<span class="lang-star' + (st < Math.round(s.value) ? ' filled' : '') + '">★</span>';
+        }
+        return '<div class="lang-bar-row">' +
+          '<span class="lang-bar-label">' + s.label + '</span>' +
+          '<div class="lang-bar-track"><div class="lang-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<span class="lang-bar-score">' + s.value.toFixed(1) + '/5</span>' +
+          '</div>';
+      }).join('');
+      return '<div class="skill-card skill-lang reveal-up">' +
+        '<div class="skill-card-top">' +
+          '<span class="skill-icon">' + cat.icon + '</span>' +
+          '<span class="skill-title">' + cat.title + '</span>' +
+          '<span class="lang-badge">B2</span>' +
+        '</div>' +
+        '<p class="lang-subtitle">Upper Intermediate — CEFR</p>' +
+        '<div class="lang-bars">' + scoreBars + '</div>' +
+      '</div>';
+    }
+    return '<div class="skill-card reveal-up">' +
+      '<div class="skill-card-top">' +
+        '<span class="skill-icon">' + cat.icon + '</span>' +
+        '<span class="skill-title">' + cat.title + '</span>' +
+      '</div>' +
+      '<div class="skill-tags">' +
+        cat.items.map(i => '<span class="skill-tag">' + i + '</span>').join('') +
+      '</div>' +
+    '</div>';
+  }).join('');
 }
 
 function injectProjects(){
