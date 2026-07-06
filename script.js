@@ -563,6 +563,12 @@ const SKILLS = [
 
 const PROJECTS = [
   {
+    title: 'Sampad Amirkabir — School Portal',
+    desc: 'Official website for Iran\'s first independent Sampad vocational school, featuring news, events, galleries, and an admin dashboard — deployed with Docker on a production VPS.',
+    tech: ['Django','PostgreSQL','Docker'],
+    github: '#', demo: 'https://amirkabirvtsch.ir/',
+  },
+  {
     title: 'Distributed Task Queue Platform',
     desc: 'A horizontally-scalable job processing system built on RabbitMQ and Redis, handling asynchronous workloads with retries, dead-letter queues and real-time monitoring dashboards.',
     tech: ['Node.js','NestJS','RabbitMQ','Redis','Docker'],
