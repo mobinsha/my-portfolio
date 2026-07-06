@@ -534,7 +534,7 @@ const TECH_STACK = [
   { name: 'GitLab', icon: 'gitlab' },
   { name: 'HTML5', icon: 'html5' },
   { name: 'CSS3', icon: 'css' },
-  { name: 'WordPress', icon: 'wordpress' },
+  { name: 'n8n', icon: 'n8n' },
   { name: 'Socket.IO', icon: 'socketdotio' }
 ];
 
@@ -552,7 +552,7 @@ const SKILLS = [
   { title: 'DevOps & Infrastructure', icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
   { title: 'System Design', icon: '⬡', items: ['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'] },
   { title: 'Version Control', icon: '⎇', items: ['Git','GitHub','GitLab'] },
-  { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','WordPress'] },
+  { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','n8n'] },
   { title: 'Design', icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
 ];
 
