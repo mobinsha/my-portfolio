@@ -50,7 +50,8 @@ function runLoader(onDone){
 
   // ── Smooth progress bar (driven by real resources) ──
   function updateProgress(){
-    var target = loadComplete ? 100 : Math.min(99, (loadedRes / totalRes) * 100);
+    var clamped = Math.min(loadedRes, totalRes);
+    var target = loadComplete ? 100 : Math.min(99, (clamped / totalRes) * 100);
     currentProgress += (target - currentProgress) * 0.15;
     if (loadComplete && currentProgress > 99.5) currentProgress = 100;
     var val = Math.floor(currentProgress);
@@ -77,51 +78,83 @@ function runLoader(onDone){
   }
 
   async function playTerminal(){
+    if (prefersReducedMotion) {
+      // Instant — no typing animation
+      terminal.innerHTML = [
+        '<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev',
+        '<span class="term-dim">Connecting to resume.shakeri.dev...</span>',
+        '<span class="term-dim">Authenticating using public key...</span>',
+        '<span class="term-ok">Access granted.</span>',
+        '<span class="term-header-box">Welcome, Mobin Shakeri. System operational.</span>',
+        '<span class="term-prompt">$</span> cat /etc/motd',
+        '<span class="term-accent">╔══════════════════════════════════╗</span>',
+        '<span class="term-accent">║</span>   Mobin Shakeri — Backend Dev   <span class="term-accent">║</span>',
+        '<span class="term-accent">╚══════════════════════════════════╝</span>',
+        '<span class="term-prompt">$</span> loading modules...',
+        '  <span class="term-ok">[OK]</span> About',
+        '  <span class="term-ok">[OK]</span> Tech Stack',
+        '  <span class="term-ok">[OK]</span> Skills',
+        '  <span class="term-ok">[OK]</span> Projects',
+        '  <span class="term-ok">[OK]</span> Experience',
+        '  <span class="term-ok">[OK]</span> Contact',
+      ].map(function(l){ return '<div class="term-line">' + l + '</div>'; }).join('');
+      autoScroll();
+      while (currentProgress < 100 || !loadComplete) await sleep(50);
+      terminal.innerHTML += '<div class="term-line"><span class="term-prompt">$</span> <span class="term-ok">System ready. Enjoy the portfolio.</span></div>';
+      autoScroll();
+      await sleep(300);
+      loader.classList.add('loader-hidden');
+      onDone();
+      return;
+    }
+
     terminal.innerHTML = '';
     var fast = loadComplete;
+
+    function isFast(){ return loadComplete || currentProgress > 90; }
 
     // ── SSH connection ──
     var line1 = termLine('<span class="term-prompt">$</span> ');
     terminal.appendChild(line1);
-    await typeLine(line1, 'ssh mobin@resume.shakeri.dev', fast ? 2 : 20);
-    await sleep(fast ? 10 : 160);
+    await typeLine(line1, 'ssh mobin@resume.shakeri.dev', isFast() ? 2 : 20);
+    await sleep(isFast() ? 10 : 160);
 
     terminal.appendChild(termLine('<span class="term-dim">Connecting to resume.shakeri.dev...</span>'));
-    autoScroll(); await sleep(fast ? 5 : 200);
+    autoScroll(); await sleep(isFast() ? 5 : 200);
 
     terminal.appendChild(termLine('<span class="term-dim">Authenticating using public key...</span>'));
-    autoScroll(); await sleep(fast ? 5 : 140);
+    autoScroll(); await sleep(isFast() ? 5 : 140);
 
     terminal.appendChild(termLine('<span class="term-ok">Access granted.</span>'));
-    autoScroll(); await sleep(fast ? 5 : 100);
+    autoScroll(); await sleep(isFast() ? 5 : 100);
 
     terminal.appendChild(termLine('<span class="term-header-box">Welcome, Mobin Shakeri. System operational.</span>'));
-    autoScroll(); await sleep(fast ? 10 : 200);
+    autoScroll(); await sleep(isFast() ? 10 : 200);
 
     // ── MOTD (message of the day) ──
     var lineMotd = termLine('<span class="term-prompt">$</span> ');
     terminal.appendChild(lineMotd);
-    await typeLine(lineMotd, 'cat /etc/motd', fast ? 1 : 18);
-    await sleep(fast ? 5 : 120);
+    await typeLine(lineMotd, 'cat /etc/motd', isFast() ? 1 : 18);
+    await sleep(isFast() ? 5 : 120);
 
     terminal.appendChild(termLine('<span class="term-accent">╔══════════════════════════════════╗</span>'));
-    autoScroll(); await sleep(fast ? 2 : 40);
+    autoScroll(); await sleep(isFast() ? 2 : 40);
     terminal.appendChild(termLine('<span class="term-accent">║</span>   Mobin Shakeri — Backend Dev   <span class="term-accent">║</span>'));
-    autoScroll(); await sleep(fast ? 2 : 40);
+    autoScroll(); await sleep(isFast() ? 2 : 40);
     terminal.appendChild(termLine('<span class="term-accent">╚══════════════════════════════════╝</span>'));
-    autoScroll(); await sleep(fast ? 8 : 160);
+    autoScroll(); await sleep(isFast() ? 8 : 160);
 
     // ── Loading modules ──
     var lineLoad = termLine('<span class="term-prompt">$</span> ');
     terminal.appendChild(lineLoad);
-    await typeLine(lineLoad, 'loading modules...', fast ? 1 : 18);
-    await sleep(fast ? 3 : 100);
+    await typeLine(lineLoad, 'loading modules...', isFast() ? 1 : 18);
+    await sleep(isFast() ? 3 : 100);
 
     var modules = ['About', 'Tech Stack', 'Skills', 'Projects', 'Experience', 'Contact'];
     for (var m = 0; m < modules.length; m++){
       terminal.appendChild(termLine('  <span class="term-ok">[OK]</span> ' + modules[m]));
       autoScroll();
-      await sleep(fast ? 2 : (60 + Math.random() * 80));
+      await sleep(isFast() ? 2 : (60 + Math.random() * 80));
     }
 
     // ── Final blinking prompt ──
