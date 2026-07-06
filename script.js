@@ -260,7 +260,7 @@ function initHeroScene(){
 
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0A0E1A, 0.00018);
+  scene.fog = new THREE.FogExp2(0x09090B, 0.00018);
 
   const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 60);
   camera.position.set(isMobile ? 2 : 4, 0.3, 16);
@@ -419,23 +419,23 @@ function initHeroScene(){
     makeCylinder(0.35, 0.35, 0.75, indigo,[-1, -2.8, 0.3], 0.3),  // Cache
   ];
 
-  /* ---- connection lines ---- */
-  function makeLine(from, to, color){
+  /* ---- connection lines (link mesh indices) ---- */
+  function makeLine(fromIdx, toIdx, color){
     var geo = new THREE.BufferGeometry();
-    var pts = new Float32Array([from[0],from[1],from[2], to[0],to[1],to[2]]);
+    var pts = new Float32Array(6); // will be updated each frame
     geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
     var mat = new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0 });
     var line = new THREE.Line(geo, mat);
     scene.add(line);
-    line.userData = { mat: mat, targetOpacity: 0 };
+    line.userData = { mat: mat, targetOpacity: 0, fromIdx: fromIdx, toIdx: toIdx };
     return line;
   }
 
   var lines = [
-    makeLine([-2, 3.25, 0.55], [-4.5, 0.7, 1.45], cyan),
-    makeLine([-2, 3.25, 0.55], [ 0.5, 0.7, 1.45], cyan),
-    makeLine([-4.5, 0.7, 1.45], [-3, -2.3, 0.75], indigo),
-    makeLine([ 0.5, 0.7, 1.45], [-1, -2.45, 0.6], indigo),
+    makeLine(0, 1, cyan),   // Gateway → Server A
+    makeLine(0, 2, cyan),   // Gateway → Server B
+    makeLine(1, 4, indigo), // Server A → DB 1
+    makeLine(2, 5, indigo), // Server B → Cache
   ];
 
   /* ---- ambient particles (subtle floating dots around the diagram) ---- */
@@ -557,6 +557,16 @@ function initHeroScene(){
       var localMorph = Math.max(0, Math.min(1, (morph - delay) / (1 - delay)));
       l.userData.targetOpacity = localMorph * 0.6;
       l.userData.mat.opacity += (l.userData.targetOpacity - l.userData.mat.opacity) * 0.1;
+
+      // follow the connected meshes as they float
+      var fromMesh = archMeshes[l.userData.fromIdx];
+      var toMesh   = archMeshes[l.userData.toIdx];
+      var fp = fromMesh.position, tp = toMesh.position;
+      // offset endpoints to mesh edges (half-extents)
+      var arr = l.geometry.attributes.position.array;
+      arr[0] = fp.x; arr[1] = fp.y - 0.15; arr[2] = fp.z + 0.45;
+      arr[3] = tp.x; arr[4] = tp.y + 0.15; arr[5] = tp.z - 0.45;
+      l.geometry.attributes.position.needsUpdate = true;
     });
 
     /* ---- ambient dots ---- */
