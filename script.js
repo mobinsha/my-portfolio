@@ -362,8 +362,8 @@ function initHeroScene(){
   function isLand(x, y, z, radius){
     var lat = Math.asin(y / radius); // -PI/2 to PI/2
     var lon = Math.atan2(z, x);     // -PI to PI
-    var u = Math.floor(((lon / Math.PI + 1) / 2) * 255.99);
-    var v = Math.floor(((0.5 - lat / Math.PI) * 127.99));
+    var u = Math.round(((lon / Math.PI + 1) / 2) * 255);
+    var v = Math.round(((0.5 - lat / Math.PI)) * 127);
     u = Math.max(0, Math.min(255, u));
     v = Math.max(0, Math.min(127, v));
     var idx = (v * 256 + u) * 4;
@@ -384,15 +384,27 @@ function initHeroScene(){
       var pz = Math.sin(theta) * radiusAtY * r;
       // if land-only mode, skip ocean points and retry
       if (landOnly && !isLand(px, py, pz, radius)){
-        // retry with different jitter near this position
         var retries = 0;
-        while (retries < 8){
+        while (retries < 12){
           r = radius + (Math.random() - 0.5) * (jitter * 3);
-          px = Math.cos(theta + Math.random()*0.3) * radiusAtY * r;
-          py = y * r;
-          pz = Math.sin(theta + Math.random()*0.3) * radiusAtY * r;
+          var rt = theta + (Math.random() - 0.5) * 0.6;
+          py = (y + (Math.random() - 0.5) * 0.3) * r;
+          var ryAt = Math.sqrt(Math.max(0, 1 - (py/r) * (py/r)));
+          px = Math.cos(rt) * ryAt * r;
+          pz = Math.sin(rt) * ryAt * r;
           if (isLand(px, py, pz, radius)) break;
           retries++;
+        }
+        // fallback: if still ocean, pick a known land direction
+        if (retries >= 12 && !isLand(px, py, pz, radius)){
+          var landDirs = [
+            [0.53,0.38],[0.48,0.5],[0.65,0.3],[-0.2,-0.7],[0.22,0.28],[0.24,0.53]
+          ];
+          var ld = landDirs[Math.floor(Math.random() * landDirs.length)];
+          var plat = ld[1] * Math.PI, plon = ld[0] * Math.PI * 2;
+          px = Math.cos(plat) * Math.cos(plon) * radius;
+          py = Math.sin(plat) * radius;
+          pz = Math.cos(plat) * Math.sin(plon) * radius;
         }
       }
       pts[i*3]   = px;
@@ -403,7 +415,7 @@ function initHeroScene(){
   }
 
   /* ---- binary globe: Points on sphere + ShaderMaterial ---- */
-  const BG_COUNT = isMobile ? 800 : 2000;
+  const BG_COUNT = isMobile ? 1000 : 2600;
   const atlasTex = makeBinaryAtlas();
 
   const bgGeo = new THREE.BufferGeometry();
@@ -571,7 +583,7 @@ function initHeroScene(){
     smY += (targetMY - smY) * 0.02;
     camera.position.x = smX * 2;
     camera.position.y = smY * 1.5;
-    camera.lookAt(GLOBE_X * 0.5, 0, 0);
+    camera.lookAt(GLOBE_X * 0.5 + smX * 0.4, smY * 0.4, 0);
 
     // gentle globe rotation
     bgPoints.rotation.y += dt * 0.12;
