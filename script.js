@@ -248,10 +248,10 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — BINARY UNIVERSE
-   Entire screen filled with 0s and 1s. Clusters periodically morph into
-   tech words (API, REST, Docker, Redis, Linux, Node, Postgres) then dissolve.
-   Metaphor: the entire digital world is made of zeros and ones.
+   8. HERO — BINARY GLOBE
+   A sphere of 0s and 1s gently rotating. Tech words periodically emerge
+   from different points on the sphere surface, hold, then dissolve back.
+   Metaphor: the digital world is a living globe of binary code.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
@@ -260,10 +260,10 @@ function initHeroScene(){
 
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x09090B, 0.00022);
+  scene.fog = new THREE.FogExp2(0x09090B, 0.00025);
 
-  const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth/canvas.clientHeight, 0.1, 80);
-  camera.position.set(0, 0.5, 16);
+  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 60);
+  camera.position.set(0, 0, 15);
   camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
@@ -272,6 +272,9 @@ function initHeroScene(){
 
   const accentC = new THREE.Color(COLORS.accent);
   const dimC = new THREE.Color('#52525B');
+
+  /* ---- sphere radius ---- */
+  const SPHERE_R = isMobile ? 2.8 : 3.2;
 
   /* ---- texture atlas: "0" (left half) and "1" (right half) ---- */
   function makeBinaryAtlas(){
@@ -307,31 +310,37 @@ function initHeroScene(){
     return tex;
   }
 
-  /* ---- binary background: single Points + ShaderMaterial ---- */
-  const BG_COUNT = isMobile ? 800 : 2200;
+  /* ---- fibonacci sphere: uniformly distributed points on sphere surface ---- */
+  function fibonacciSphere(n, radius, jitter){
+    const pts = new Float32Array(n * 3);
+    const phi = Math.PI * (3 - Math.sqrt(5)); // golden angle
+    for (let i = 0; i < n; i++){
+      const y = 1 - (i / (n - 1)) * 2;
+      const radiusAtY = Math.sqrt(1 - y * y);
+      const theta = phi * i;
+      const r = radius + (Math.random() - 0.5) * (jitter || 0);
+      pts[i*3]   = Math.cos(theta) * radiusAtY * r;
+      pts[i*3+1] = y * r;
+      pts[i*3+2] = Math.sin(theta) * radiusAtY * r;
+    }
+    return pts;
+  }
+
+  /* ---- binary globe: Points on sphere + ShaderMaterial ---- */
+  const BG_COUNT = isMobile ? 1000 : 2500;
   const atlasTex = makeBinaryAtlas();
 
   const bgGeo = new THREE.BufferGeometry();
-  const bgPos = new Float32Array(BG_COUNT * 3);
-  const bgSpreadPos = new Float32Array(BG_COUNT * 3);
+  const bgPos = fibonacciSphere(BG_COUNT, SPHERE_R, 0.15);
   const bgFlag = new Float32Array(BG_COUNT);
   const bgSizes = new Float32Array(BG_COUNT);
 
   for (let i = 0; i < BG_COUNT; i++){
-    // initial: tightly clustered on the RIGHT side
-    bgPos[i*3]   = 4.5 + (Math.random() - 0.5) * 5;
-    bgPos[i*3+1] = (Math.random() - 0.5) * 7;
-    bgPos[i*3+2] = (Math.random() - 0.5) * 6;
-    // target: full-screen spread
-    bgSpreadPos[i*3]   = (Math.random() - 0.5) * 22;
-    bgSpreadPos[i*3+1] = (Math.random() - 0.5) * 14;
-    bgSpreadPos[i*3+2] = (Math.random() - 0.5) * 12 - 1;
-    bgFlag[i]    = Math.random() < 0.5 ? 0 : 1;
-    bgSizes[i]   = 0.25 + Math.random() * 0.55;
+    bgFlag[i]  = Math.random() < 0.5 ? 0 : 1;
+    bgSizes[i] = 0.18 + Math.random() * 0.45;
   }
 
   bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
-  bgGeo.setAttribute('spreadPos', new THREE.BufferAttribute(bgSpreadPos, 3));
   bgGeo.setAttribute('binaryFlag', new THREE.BufferAttribute(bgFlag, 1));
   bgGeo.setAttribute('size', new THREE.BufferAttribute(bgSizes, 1));
 
@@ -340,22 +349,18 @@ function initHeroScene(){
       uAtlas: { value: atlasTex },
       uAccent: { value: accentC },
       uDim: { value: dimC },
-      uFogDensity: { value: 0.00022 },
-      uSpread: { value: 0 },
+      uFogDensity: { value: 0.00025 },
     },
     vertexShader: [
       'attribute float binaryFlag;',
       'attribute float size;',
-      'attribute vec3 spreadPos;',
-      'uniform float uSpread;',
       'varying float vFlag;',
       'varying float vDepth;',
       'void main() {',
-      '  vec3 mixedPos = mix(position, spreadPos, uSpread);',
-      '  vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);',
+      '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
       '  vFlag = binaryFlag;',
       '  vDepth = -mvPosition.z;',
-      '  gl_PointSize = size * (280.0 / -mvPosition.z);',
+      '  gl_PointSize = size * (260.0 / -mvPosition.z);',
       '  gl_Position = projectionMatrix * mvPosition;',
       '}'
     ].join('\n'),
@@ -396,13 +401,12 @@ function initHeroScene(){
     { text: 'MySQL',         chars: 'MySQL'.split('') },
   ];
 
-  const MAX_LEN = 14; // longest word = "Elasticsearch"
+  const MAX_LEN = 14;
   const charTexCache = {};
   function getCharTex(ch){
     if (!charTexCache[ch]) charTexCache[ch] = makeCharTex(ch);
     return charTexCache[ch];
   }
-  // pre-bake all needed char textures
   WORDS.forEach(function(w){ w.chars.forEach(function(c){ getCharTex(c); }); });
 
   const sprites = [];
@@ -424,20 +428,22 @@ function initHeroScene(){
     spriteMats.push(mat);
   }
 
-  /* ---- cluster positions (where words appear in 3D space) ---- */
-  const clusterCenters = [
-    new THREE.Vector3( 4.5,  3,  0),
-    new THREE.Vector3( 5.5, -1,  1),
-    new THREE.Vector3( 3.5,  0, -1),
-    new THREE.Vector3( 6,    2,  1),
-    new THREE.Vector3( 4,   -2,  0),
-    new THREE.Vector3( 5,    1, -1),
-    new THREE.Vector3( 3.5, -1,  1),
-    new THREE.Vector3( 5,    0,  0.5),
-  ];
+  /* ---- emerge points on sphere surface (fibonacci-distributed) ---- */
+  var emergeDirs = [];
+  var phi = Math.PI * (3 - Math.sqrt(5));
+  for (var ew = 0; ew < WORDS.length; ew++){
+    var ey = 1 - (ew / (WORDS.length - 1)) * 2;
+    var eRadiusAtY = Math.sqrt(1 - ey * ey);
+    var eTheta = phi * ew;
+    emergeDirs.push(new THREE.Vector3(
+      Math.cos(eTheta) * eRadiusAtY,
+      ey,
+      Math.sin(eTheta) * eRadiusAtY
+    ).normalize());
+  }
 
-  /* ---- timing: modulo state machine ---- */
-  const CYCLE_TOTAL   = 32;  // seconds for all 8 words (4s each)
+  /* ---- timing ---- */
+  const CYCLE_TOTAL   = 32;
   const WORD_DURATION = CYCLE_TOTAL / WORDS.length;
   const GATHER_DUR    = 1.2;
   const HOLD_DUR      = 1.6;
@@ -450,8 +456,8 @@ function initHeroScene(){
   /* ---- mouse parallax ---- */
   let targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 1.5;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.5;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 1.2;
   });
 
   /* ---- resize ---- */
@@ -477,19 +483,16 @@ function initHeroScene(){
     var t = clock.getElapsedTime();
     var dt = Math.min(clock.getDelta(), 0.05);
 
-    // smooth mouse parallax
-    smX += (targetMX - smX) * 0.03;
-    smY += (targetMY - smY) * 0.03;
-    camera.position.x = smX * 2.5;
-    camera.position.y = 0.5 + smY * 1.8;
+    // smooth parallax
+    smX += (targetMX - smX) * 0.02;
+    smY += (targetMY - smY) * 0.02;
+    camera.position.x = smX * 2;
+    camera.position.y = smY * 1.5;
     camera.lookAt(0, 0, 0);
 
-    // keep particles clustered on the right — no full-screen spread
-    bgMat.uniforms.uSpread.value = 0;
-
-    // gentle rotation of binary field
-    bgPoints.rotation.y += dt * 0.015;
-    bgPoints.rotation.x += dt * 0.005;
+    // gentle globe rotation
+    bgPoints.rotation.y += dt * 0.12;
+    bgPoints.rotation.x += dt * 0.04;
 
     if (prefersReducedMotion){ renderer.render(scene, camera); return; }
 
@@ -497,11 +500,11 @@ function initHeroScene(){
     var cycleT = t % CYCLE_TOTAL;
 
     for (var w = 0; w < WORDS.length; w++){
-      var word     = WORDS[w];
+      var word      = WORDS[w];
       var wordStart = w * WORD_DURATION;
-      var localT   = cycleT - wordStart;
-      var center   = clusterCenters[w];
-      var len      = word.chars.length;
+      var localT    = cycleT - wordStart;
+      var dir       = emergeDirs[w];
+      var len       = word.chars.length;
 
       if (localT < 0 || localT >= WORD_DURATION) continue;
 
@@ -515,6 +518,15 @@ function initHeroScene(){
         gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
       }
 
+      // emergence target: just outside the sphere surface
+      var emergeDist = SPHERE_R + 1.0 + gatherP * 0.6;
+      var targetCenter = dir.clone().multiplyScalar(emergeDist);
+
+      // perpendicular vectors for laying out chars horizontally
+      var right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+      if (right.length() < 0.1) right.set(1, 0, 0);
+      var up = dir.clone().cross(right).normalize();
+
       for (var i = 0; i < MAX_LEN; i++){
         var sprite = sprites[i];
         var mat    = spriteMats[i];
@@ -523,16 +535,17 @@ function initHeroScene(){
           mat.map = getCharTex(word.chars[i]);
           mat.needsUpdate = true;
 
-          var charWidth = 0.65;
-          var tx = center.x + (i - (len-1)/2) * charWidth;
-          var ty = center.y;
-          var tz = center.z;
+          var charWidth = 0.7;
+          var tx = targetCenter.x + (i - (len-1)/2) * charWidth * right.x;
+          var ty = targetCenter.y + (i - (len-1)/2) * charWidth * right.y;
+          var tz = targetCenter.z + (i - (len-1)/2) * charWidth * right.z;
 
-          // scattered origin (unique per sprite per word)
+          // scattered origin — further out from sphere
           var seed = w * 113 + i * 37;
-          var sx = center.x + Math.sin(seed * 1.7) * 3.5;
-          var sy = center.y + Math.cos(seed * 2.3) * 2.5;
-          var sz = center.z + Math.sin(seed * 0.9) * 4 - 2;
+          var scatterDist = SPHERE_R + 2 + Math.sin(seed) * 1.5;
+          var sx = dir.x * scatterDist + Math.cos(seed * 2.1) * 2;
+          var sy = dir.y * scatterDist + Math.sin(seed * 1.7) * 1.8;
+          var sz = dir.z * scatterDist + Math.cos(seed * 0.9) * 2;
 
           sprite.position.set(
             sx + (tx - sx) * gatherP,
@@ -540,10 +553,10 @@ function initHeroScene(){
             sz + (tz - sz) * gatherP
           );
 
-          var glowAlpha = gatherP * (0.7 + holdP * 0.3);
+          var glowAlpha = gatherP * (0.75 + holdP * 0.25);
           mat.opacity = glowAlpha;
           sprite.visible = glowAlpha > 0.02;
-          sprite.scale.setScalar(0.55 + gatherP * 0.25 + holdP * 0.1);
+          sprite.scale.setScalar(0.5 + gatherP * 0.3 + holdP * 0.1);
         } else {
           mat.opacity = 0;
           sprite.visible = false;
