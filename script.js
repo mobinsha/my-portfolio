@@ -637,7 +637,7 @@ function injectSkills(){
           '<span class="lang-bar-score">' + s.value.toFixed(1) + '/5</span>' +
           '</div>';
       }).join('');
-      return '<div class="skill-card skill-lang reveal-up">' +
+      return '<div class="skill-card skill-lang">' +
         '<div class="skill-card-top">' +
           '<span class="skill-icon">' + cat.icon + '</span>' +
           '<span class="skill-title">' + cat.title + '</span>' +
@@ -647,7 +647,7 @@ function injectSkills(){
         '<div class="lang-bars">' + scoreBars + '</div>' +
       '</div>';
     }
-    return '<div class="skill-card reveal-up">' +
+    return '<div class="skill-card">' +
       '<div class="skill-card-top">' +
         '<span class="skill-icon">' + cat.icon + '</span>' +
         '<span class="skill-title">' + cat.title + '</span>' +
