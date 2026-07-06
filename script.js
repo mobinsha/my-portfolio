@@ -161,7 +161,7 @@ function initMagneticButtons(){
    5. SCROLL REVEAL
    ========================================================================== */
 function initScrollReveal(){
-  const items = document.querySelectorAll('.reveal-up');
+  const items = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
   if (prefersReducedMotion){
     items.forEach(i => i.classList.add('in-view'));
     return;
@@ -617,6 +617,7 @@ function injectStack(){
 
 function injectSkills(){
   const grid = document.getElementById('skillsGrid');
+  var nonLangIdx = 0;
   grid.innerHTML = SKILLS.map(cat => {
     if (cat.lang && cat.scores){
       // English — large feature card with score bars
@@ -638,7 +639,9 @@ function injectSkills(){
         '<div class="lang-bars">' + scoreBars + '</div>' +
       '</div>';
     }
-    return '<div class="skill-card reveal-up">' +
+    var dirClass = (nonLangIdx % 2 === 0) ? 'reveal-right' : 'reveal-left';
+    nonLangIdx++;
+    return '<div class="skill-card ' + dirClass + '">' +
       '<div class="skill-card-top">' +
         '<span class="skill-icon">' + cat.icon + '</span>' +
         '<span class="skill-title">' + cat.title + '</span>' +
