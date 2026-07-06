@@ -666,177 +666,44 @@ function initHeroScene(){
 }
 
 /* ==========================================================================
-   9. ABOUT — PARTICLE MORPH (engine particles -> photo portrait)
-   Particles scatter as an abstract cloud, then morph into the user's photo
-   as the user scrolls into the About section.
+   9. ABOUT — BACKGROUND "ABOUT ME" TEXT ANIMATION
+   Large semi-transparent text in the background. Each letter flies in
+   from alternating top/bottom directions on scroll, and flies out on exit.
    ========================================================================== */
-function initMorphScene(){
-  const canvas = document.getElementById('morph-canvas');
+function initAboutBgText(){
   const section = document.getElementById('about');
-  if (!window.THREE || !canvas || !section) return;
+  const container = document.getElementById('aboutBgText');
+  if (!section || !container) return;
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 100);
-  camera.position.z = 10;
+  const chars = container.querySelectorAll('.abt-char');
+  if (!chars.length) return;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+  // set initial direction classes
+  chars.forEach(function(ch){
+    var dir = ch.getAttribute('data-dir') || 'top';
+    ch.classList.add(dir);
+  });
 
-  const COUNT = window.innerWidth < 900 ? 700 : 1400;
+  var progress = 0;
 
-  // Shape A: scattered "engine" cloud
-  const engine = new Float32Array(COUNT * 3);
-  for (let i = 0; i < COUNT; i++){
-    const angle = Math.random() * Math.PI * 2;
-    const radius = 2.5 + Math.random() * 4.5;
-    engine[i*3] = Math.cos(angle) * radius;
-    engine[i*3+1] = (Math.random() - 0.5) * 7;
-    engine[i*3+2] = (Math.random() - 0.5) * 3;
-  }
-
-  // Shape B: positions sampled from user's photo (filled async)
-  // target coordinate space: x∈[-2.2, 2.2], y∈[-2.8, 3.2] — matches 3:4 aspect
-  const portrait = new Float32Array(COUNT * 3);
-  for (let i = 0; i < COUNT; i++){
-    portrait[i*3]   = engine[i*3];   // fallback: stay scattered until photo loads
-    portrait[i*3+1] = engine[i*3+1];
-    portrait[i*3+2] = engine[i*3+2];
-  }
-
-  var photoLoaded = false;
-
-  function loadPhotoAndFillPortrait(){
-    const img = new Image();
-    img.onload = function(){
-      // draw to small canvas to sample pixels
-      const sampleW = 110, sampleH = 147; // ~3:4
-      const c = document.createElement('canvas');
-      c.width = sampleW; c.height = sampleH;
-      const ctx = c.getContext('2d');
-      // crop-fill image into sample canvas (cover, not fit) so no letterboxing
-      var iw = img.width, ih = img.height;
-      var scale = Math.max(sampleW / iw, sampleH / ih);
-      var sw = iw * scale, sh = ih * scale;
-      var sx = (sampleW - sw) / 2, sy = (sampleH - sh) / 2;
-      ctx.drawImage(img, sx, sy, sw, sh);
-      var imgData = ctx.getImageData(0, 0, sampleW, sampleH);
-      var pixels = imgData.data;
-
-      // rejection sampling: only place particles on bright pixels (face/skin)
-      var placed = 0;
-      var maxAttempts = COUNT * 6;
-      var attempts = 0;
-      while (placed < COUNT && attempts < maxAttempts){
-        var px = Math.floor(Math.random() * sampleW);
-        var py = Math.floor(Math.random() * sampleH);
-        var idx = (py * sampleW + px) * 4;
-        var r = pixels[idx], g = pixels[idx+1], b = pixels[idx+2];
-        var brightness = (r + g + b) / 3;
-        // dynamic threshold based on overall image brightness
-        if (brightness > 55){
-          // map pixel coords to portrait coordinate space
-          portrait[placed*3]   = (px / sampleW - 0.5) * 4.4;
-          portrait[placed*3+1] = (0.5 - py / sampleH) * 6 + 0.2;
-          portrait[placed*3+2] = (Math.random() - 0.5) * 0.4;
-          placed++;
-        }
-        attempts++;
-      }
-      // fill remaining with noise near the photo area
-      while (placed < COUNT){
-        portrait[placed*3]   = (Math.random() - 0.5) * 4.4;
-        portrait[placed*3+1] = (Math.random() - 0.5) * 6 + 0.2;
-        portrait[placed*3+2] = (Math.random() - 0.5) * 0.4;
-        placed++;
-      }
-      photoLoaded = true;
-    };
-    img.onerror = function(){
-      // fallback: use the old bust silhouette
-      function inBust(x, y){
-        var headX = x / 1.15, headY = (y - 1.55) / 1.35;
-        if (headX*headX + headY*headY <= 1) return true;
-        if (y < 0.45 && y > -2.6){
-          var w = 1.6 + (0.45 - y) * 0.55;
-          if (Math.abs(x) <= w) return true;
-        }
-        return false;
-      }
-      for (var i = 0; i < COUNT; i++){
-        var x, y, tries = 0;
-        do {
-          x = (Math.random() - 0.5) * 4.4;
-          y = (Math.random() - 0.5) * 6 + 0.2;
-          tries++;
-        } while (!inBust(x, y) && tries < 30);
-        portrait[i*3] = x;
-        portrait[i*3+1] = y;
-        portrait[i*3+2] = (Math.random() - 0.5) * 0.6;
-      }
-      photoLoaded = true;
-    };
-    img.src = 'img/me.jpg';
-  }
-  loadPhotoAndFillPortrait();
-
-  const geo = new THREE.BufferGeometry();
-  const current = new Float32Array(engine); // start at engine shape
-  geo.setAttribute('position', new THREE.BufferAttribute(current, 3));
-
-  const accentColor = new THREE.Color(COLORS.accent);
-  const mat = new THREE.PointsMaterial({ color: accentColor, size: 0.045, transparent: true, opacity: 0.75 });
-  const points = new THREE.Points(geo, mat);
-  scene.add(points);
-
-  function resize(){
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    camera.aspect = w/h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  let running = true;
-  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
-
-  // scroll-driven morph progress
-  let morphProgress = 0;
   function updateProgress(){
-    const rect = section.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const raw = (vh - rect.top) / (vh * 0.9);
-    morphProgress = Math.max(0, Math.min(1, raw));
+    var rect = section.getBoundingClientRect();
+    var vh = window.innerHeight;
+    // 0 when section fully below viewport, 1 when section fills viewport
+    var raw = (vh - rect.top) / (vh + rect.height);
+    progress = Math.max(0, Math.min(1, raw));
+
+    chars.forEach(function(ch, i){
+      if (progress > 0.15){
+        ch.classList.add('in-place');
+      } else {
+        ch.classList.remove('in-place');
+      }
+    });
   }
+
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
-
-  const posAttr = geo.attributes.position;
-  const clock = new THREE.Clock();
-  function animate(){
-    requestAnimationFrame(animate);
-    if (!running) return;
-    const t = clock.getElapsedTime();
-    // don't morph until photo has loaded (or fallback is ready)
-    const ease = (!photoLoaded || prefersReducedMotion) ? 0 : (morphProgress * morphProgress * (3 - 2 * morphProgress));
-
-    for (let i = 0; i < COUNT; i++){
-      const ix = i*3, iy = i*3+1, iz = i*3+2;
-      const ex = engine[ix] + Math.sin(t*0.6 + i) * 0.05;
-      const ey = engine[iy] + Math.cos(t*0.5 + i) * 0.05;
-      const ez = engine[iz];
-      const px = portrait[ix], py = portrait[iy], pz = portrait[iz];
-      posAttr.array[ix] = ex + (px - ex) * ease;
-      posAttr.array[iy] = ey + (py - ey) * ease;
-      posAttr.array[iz] = ez + (pz - ez) * ease;
-    }
-    posAttr.needsUpdate = true;
-    points.rotation.y = (1 - ease) * 0.3 + Math.sin(t*0.2) * 0.05;
-
-    renderer.render(scene, camera);
-  }
-  animate();
 }
 
 /* ==========================================================================
@@ -1122,7 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMagneticButtons();
   initBackgroundParticles();
   initHeroScene();
-  initMorphScene();
+  initAboutBgText();
   initFooterScene();
 
   runLoader(() => {

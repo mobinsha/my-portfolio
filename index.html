@@ -104,16 +104,26 @@
 
   <!-- ============ ABOUT ============ -->
   <section id="about" class="section about">
-    <canvas id="morph-canvas"></canvas>
+    <div class="about-bg-text" id="aboutBgText" aria-hidden="true">
+      <span class="abt-char" data-dir="top">A</span>
+      <span class="abt-char" data-dir="bot">B</span>
+      <span class="abt-char" data-dir="top">O</span>
+      <span class="abt-char" data-dir="bot">U</span>
+      <span class="abt-char" data-dir="top">T</span>
+      <span class="abt-char abt-space" data-dir="top"> </span>
+      <span class="abt-char" data-dir="bot">M</span>
+      <span class="abt-char" data-dir="top">E</span>
+    </div>
     <div class="container about-grid">
       <div class="about-visual">
         <div class="about-frame">
-          <div class="about-photo" id="aboutPhoto" data-cursor="hover"></div>
+          <div class="about-photo" id="aboutPhoto" data-cursor="hover">
+            <img src="img/me.jpg" alt="Mobin Shakeri" />
+          </div>
           <div class="about-frame-tag">backend_dev.jpg</div>
         </div>
       </div>
       <div class="about-copy">
-        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> ABOUT</p>
         <h2 class="section-title reveal-up">The engine behind the interface.</h2>
         <p class="about-text reveal-up">
           I'm a backend developer who thinks in systems: queues, caches, contracts,
