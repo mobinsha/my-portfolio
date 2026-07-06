@@ -168,11 +168,13 @@ function initScrollReveal(){
   }
 
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(function(entry, idx){
+    var staggerIdx = 0;
+    entries.forEach(function(entry){
       if (!entry.isIntersecting) return;
+      var delay = staggerIdx++ * 150;
       setTimeout(function(){
         entry.target.classList.add('in-view');
-      }, idx * 150);
+      }, delay);
       io.unobserve(entry.target);
     });
   }, { threshold: 0.15 });
