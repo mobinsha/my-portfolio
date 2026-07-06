@@ -586,9 +586,10 @@ const PROJECTS = [
 ];
 
 const EXPERIENCE = [
-  { date: '2023 — Present', role: 'Senior Backend Developer', company: 'Independent / Freelance', desc: 'Designing and shipping backend architecture for startups — API design, database modeling, and infrastructure decisions from day one.' },
-  { date: '2021 — 2023', role: 'Backend Developer', company: 'Product Team, Remote', desc: 'Owned core services for a growing platform: authentication, payments integration, and a queue-based notification system handling spikes in traffic.' },
-  { date: '2020 — 2021', role: 'Junior Full-Stack Developer', company: 'Early-Stage Startup', desc: 'Built REST APIs and internal tools, then moved deeper into backend work as the team specialized — the point where infrastructure became my focus.' },
+  { date: 'Mar 2026', role: '1st Place — Hamtatec Exhibition', company: 'Amir Kabir School, Mashhad', desc: 'Won first place at the school-wide tech exhibition with my team, showcasing a full-stack project built from the ground up.' },
+  { date: 'Aug — Dec 2025', role: 'Backend Developer (Remote)', company: 'Arico B2B — Trading Platform', desc: 'Worked remotely with an experienced professional team on a B2B trading platform for 4 months. Contributed to real production features before the collaboration window closed.' },
+  { date: 'Sep 2024 — Present', role: 'CS Student & Team Lead', company: 'Amir Kabir Technical School', desc: 'Where I started building my own teams. Led my first group projects, gained hands-on experience, and turned classroom concepts into working software.' },
+  { date: 'Mar 2023 — Mar 2024', role: 'Intern', company: 'Lotus Technology', desc: 'Where it all started. Spent a year learning web fundamentals, databases, and core development concepts alongside a supportive engineering team — the foundation everything else was built on.' },
 ];
 
 
