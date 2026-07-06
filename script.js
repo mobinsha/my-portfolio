@@ -507,10 +507,21 @@ function initFooterScene(){
   resize();
 
   let running = true;
+  let inView = false;
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+  
+  // Pause rendering when footer is offscreen
+  var footerEl = document.querySelector('.footer');
+  if (footerEl) {
+    var footerIO = new IntersectionObserver(function(entries){
+      inView = entries[0].isIntersecting;
+    }, { threshold: 0 });
+    footerIO.observe(footerEl);
+  }
+
   function animate(){
     requestAnimationFrame(animate);
-    if (!running || prefersReducedMotion) return;
+    if (!running || prefersReducedMotion || !inView) return;
     points.rotation.y += 0.0006;
     renderer.render(scene, camera);
   }
