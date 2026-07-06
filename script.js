@@ -250,10 +250,9 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — THE RESILIENT NODE LATTICE
-   A 3D network topology representing distributed backend systems.
-   Interconnected geometric nodes with flowing golden data packets —
-   the invisible infrastructure that keeps systems running.
+   8. HERO — GLOBAL REQUEST NETWORK
+   A wireframe globe with high-speed request beams flying between
+   distributed points — the backend that connects the world.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
@@ -265,140 +264,172 @@ function initHeroScene(){
   /* ---- setup ---- */
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#09090B');
-  scene.fog = new THREE.Fog(0x09090B, 5, 28);
+  scene.fog = new THREE.Fog(0x09090B, 6, 30);
 
-  const LATTICE_X = isMobile ? 2.0 : 4.8;
+  const GLOBE_R = isMobile ? 2.2 : 2.8;
+  const GLOBE_X = isMobile ? 2.5 : 4.5;
+  const GLOBE_Y = 0.15;
 
-  const camera = new THREE.PerspectiveCamera(48, canvas.clientWidth/canvas.clientHeight, 0.1, 40);
-  camera.position.set(LATTICE_X - 2.5, 0.6, isMobile ? 11 : 10);
-  camera.lookAt(LATTICE_X, 0, 0);
+  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth/canvas.clientHeight, 0.1, 50);
+  camera.position.set(GLOBE_X - 1, GLOBE_Y + 0.8, isMobile ? 10 : 9);
+  camera.lookAt(GLOBE_X, GLOBE_Y, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
-  /* ---- warm layered lighting ---- */
-  scene.add(new THREE.AmbientLight(0x1a1410, 0.55));
+  /* ---- lighting ---- */
+  scene.add(new THREE.AmbientLight(0x1a1612, 0.5));
 
-  var keyLight = new THREE.PointLight(0xffc97a, 1.8, 16, 1.5);
-  keyLight.position.set(LATTICE_X + 3, 3, 4);
+  var keyLight = new THREE.PointLight(0xffc97a, 1.6, 18, 1.5);
+  keyLight.position.set(GLOBE_X + 3, 3, 4);
   scene.add(keyLight);
 
-  var fillLight = new THREE.PointLight(0xffb866, 0.5, 12, 2);
-  fillLight.position.set(LATTICE_X - 4, 2.5, 5);
+  var fillLight = new THREE.PointLight(0xffb866, 0.4, 14, 2);
+  fillLight.position.set(GLOBE_X - 4, 2, 5);
   scene.add(fillLight);
 
-  var rimLight = new THREE.PointLight(0xD4AF37, 0.55, 10, 2);
-  rimLight.position.set(LATTICE_X + 1, -1.5, -3.5);
+  var rimLight = new THREE.PointLight(0xD4AF37, 0.45, 10, 2);
+  rimLight.position.set(GLOBE_X, -2, -4);
   scene.add(rimLight);
 
-  /* ---- subtle background gold dust ---- */
-  var bgCount = isMobile ? 100 : 250;
-  var bgGeo = new THREE.BufferGeometry();
-  var bgPositions = new Float32Array(bgCount * 3);
-  for (var bi = 0; bi < bgCount; bi++){
-    bgPositions[bi*3]   = LATTICE_X - 7 + Math.random() * 14;
-    bgPositions[bi*3+1] = -4.5 + Math.random() * 9;
-    bgPositions[bi*3+2] = -6 + Math.random() * 12;
+  /* ---- background stars ---- */
+  var starCount = isMobile ? 120 : 300;
+  var starGeo = new THREE.BufferGeometry();
+  var starPos = new Float32Array(starCount * 3);
+  for (var si = 0; si < starCount; si++){
+    starPos[si*3]   = GLOBE_X - 8 + Math.random() * 16;
+    starPos[si*3+1] = -5 + Math.random() * 10;
+    starPos[si*3+2] = -7 + Math.random() * 14;
   }
-  bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
-  var bgDust = new THREE.Points(bgGeo, new THREE.PointsMaterial({
-    color: accentC, size: 0.028, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending
-  }));
-  scene.add(bgDust);
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  var starMat = new THREE.PointsMaterial({ color: 0xcccccc, size: 0.04, transparent: true, opacity: 0.4, depthWrite: false });
+  var stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
 
-  /* ---- node positions — balanced 3D cluster ---- */
-  var NODE_COUNT = isMobile ? 7 : 11;
-  var nodeBasePositions = [];
-  var goldenAngles = [];
-  for (var ni = 0; ni < NODE_COUNT; ni++){
-    var angle = (ni / NODE_COUNT) * Math.PI * 2 + Math.random() * 0.25;
-    var radius = 1.8 + Math.random() * 3.2;
-    var nx = LATTICE_X + Math.cos(angle) * radius * (0.5 + Math.random() * 0.4);
-    var ny = (Math.random() - 0.5) * 3.5;
-    var nz = (Math.random() - 0.5) * 3.5;
-    nodeBasePositions.push({ x: nx, y: ny, z: nz });
-    goldenAngles.push(angle);
+  /* ---- globe group ---- */
+  var globeGroup = new THREE.Group();
+  globeGroup.position.set(GLOBE_X, GLOBE_Y, 0);
+  scene.add(globeGroup);
+
+  /* ---- globe wireframe: horizontal + vertical rings ---- */
+  var ringMat = new THREE.MeshBasicMaterial({ color: 0x2a2a35, wireframe: false, transparent: true, opacity: 0.15 });
+  var ringMatAccent = new THREE.MeshBasicMaterial({ color: accentC, wireframe: false, transparent: true, opacity: 0.06 });
+
+  // horizontal parallels
+  var ringCount = 8;
+  for (var ri = 0; ri < ringCount; ri++){
+    var lat = (ri / (ringCount-1) - 0.5) * Math.PI;
+    var r = GLOBE_R * Math.cos(lat);
+    var y = GLOBE_R * Math.sin(lat);
+    var ringGeo = new THREE.TorusGeometry(r, 0.015, 8, 64);
+    var ring = new THREE.Mesh(ringGeo, ri === 0 || ri === ringCount-1 ? ringMat : (ri % 3 === 0 ? ringMatAccent : ringMat));
+    ring.position.y = y;
+    ring.rotation.x = Math.PI / 2;
+    globeGroup.add(ring);
   }
 
-  /* ---- node meshes (icosahedrons) ---- */
-  var nodeMat  = new THREE.MeshStandardMaterial({ color: 0x252530, roughness: 0.3, metalness: 0.45 });
-  var nodeHoverMat = new THREE.MeshStandardMaterial({ color: 0x3a3520, roughness: 0.22, metalness: 0.55, emissive: accentC, emissiveIntensity: 0.35 });
-  var nodeGeo = new THREE.IcosahedronGeometry(0.2, 2);
-  var nodes = [];
-  var nodeMeshes = [];
+  // vertical meridians
+  var merCount = 10;
+  for (var mi = 0; mi < merCount; mi++){
+    var angle = (mi / merCount) * Math.PI * 2;
+    var merGeo = new THREE.TorusGeometry(GLOBE_R, 0.012, 6, 64);
+    var mer = new THREE.Mesh(merGeo, mi % 2 === 0 ? ringMat : ringMatAccent);
+    mer.position.set(Math.cos(angle) * GLOBE_R, 0, Math.sin(angle) * GLOBE_R);
+    mer.rotation.y = -angle;
+    mer.rotation.z = Math.PI / 2;
+    globeGroup.add(mer);
+  }
 
-  for (var ni = 0; ni < NODE_COUNT; ni++){
-    var bp = nodeBasePositions[ni];
-    var mesh = new THREE.Mesh(nodeGeo, nodeMat);
-    mesh.position.set(bp.x, bp.y, bp.z);
-    mesh.userData = { nodeIndex: ni, baseX: bp.x, baseY: bp.y, baseZ: bp.z };
-    scene.add(mesh);
-    nodes.push(mesh);
-    nodeMeshes.push(mesh);
+  /* ---- surface points (distributed globally) ---- */
+  var POINT_COUNT = isMobile ? 12 : 20;
+  var surfacePoints = [];
+  for (var pi = 0; pi < POINT_COUNT; pi++){
+    // fibonacci sphere distribution
+    var phi = Math.acos(1 - 2 * (pi + 0.5) / POINT_COUNT);
+    var theta = Math.PI * (1 + Math.sqrt(5)) * pi;
+    var sx = GLOBE_R * Math.sin(phi) * Math.cos(theta);
+    var sy = GLOBE_R * Math.cos(phi);
+    var sz = GLOBE_R * Math.sin(phi) * Math.sin(theta);
 
-    // inner glow sphere
-    var glowGeo = new THREE.SphereGeometry(0.32, 12, 12);
-    var glowMat = new THREE.MeshBasicMaterial({ color: accentC, transparent: true, opacity: 0, depthWrite: false });
+    var dotGeo = new THREE.SphereGeometry(0.06, 8, 8);
+    var dotMat = new THREE.MeshBasicMaterial({ color: accentC, transparent: true, opacity: 0.7 });
+    var dot = new THREE.Mesh(dotGeo, dotMat);
+    dot.position.set(sx, sy, sz);
+    globeGroup.add(dot);
+
+    // small glow ring around point
+    var glowGeo = new THREE.RingGeometry(0.1, 0.15, 16);
+    var glowMat = new THREE.MeshBasicMaterial({ color: accentC, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
     var glow = new THREE.Mesh(glowGeo, glowMat);
-    mesh.add(glow);
-    mesh.userData.glowMat = glowMat;
+    glow.position.copy(dot.position);
+    glow.lookAt(new THREE.Vector3(0, 0, 0));
+    globeGroup.add(glow);
+
+    surfacePoints.push({ x: sx, y: sy, z: sz, dot: dot, glow: glow });
   }
 
-  /* ---- connections — build a small-world network ---- */
-  var connGeoLookup = {};
-  for (var ni = 0; ni < NODE_COUNT; ni++){
-    var numConns = 2 + (ni % 3); // 2-4 connections per node
-    var used = {};
-    for (var c = 0; c < numConns; c++){
-      var target = Math.floor(Math.random() * NODE_COUNT);
-      if (target === ni || used[target]) continue;
-      used[target] = true;
-      var key = Math.min(ni, target) + '_' + Math.max(ni, target);
-      if (connGeoLookup[key]) continue;
-      connGeoLookup[key] = { a: ni, b: target };
+  /* ---- request beams (arcs between surface points) ---- */
+  var BEAM_COUNT = isMobile ? 8 : 16;
+  var beams = [];
+  var beamMat = new THREE.LineBasicMaterial({ color: accentC, transparent: true, opacity: 0.22, linewidth: 1 });
+
+  function makeArc(a, b, arcHeight){
+    var midX = (a.x + b.x) / 2;
+    var midY = (a.y + b.y) / 2;
+    var midZ = (a.z + b.z) / 2;
+    var dist = Math.sqrt((midX*midX + midY*midY + midZ*midZ));
+    var normX = midX / dist || 0, normY = midY / dist || 0, normZ = midZ / dist || 0;
+    var ctrlX = midX + normX * arcHeight;
+    var ctrlY = midY + normY * arcHeight;
+    var ctrlZ = midZ + normZ * arcHeight;
+
+    var segments = 30;
+    var pts = [];
+    for (var s = 0; s <= segments; s++){
+      var t = s / segments;
+      var ix = (1-t)*(1-t)*a.x + 2*(1-t)*t*ctrlX + t*t*b.x;
+      var iy = (1-t)*(1-t)*a.y + 2*(1-t)*t*ctrlY + t*t*b.y;
+      var iz = (1-t)*(1-t)*a.z + 2*(1-t)*t*ctrlZ + t*t*b.z;
+      pts.push(ix, iy, iz);
     }
+    return pts;
   }
 
-  var connKeys = Object.keys(connGeoLookup);
-  var connections = [];
-  var connMaterial = new THREE.LineBasicMaterial({ color: 0x3a3525, transparent: true, opacity: 0.28 });
-
-  for (var ci = 0; ci < connKeys.length; ci++){
-    var pair = connGeoLookup[connKeys[ci]];
-    var a = nodeBasePositions[pair.a], b = nodeBasePositions[pair.b];
-    var geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
-      a.x, a.y, a.z, b.x, b.y, b.z
-    ]), 3));
-    var line = new THREE.Line(geo, connMaterial);
-    scene.add(line);
-    connections.push({ line: line, a: pair.a, b: pair.b, key: connKeys[ci] });
+  for (var bi = 0; bi < BEAM_COUNT; bi++){
+    var ai = Math.floor(Math.random() * POINT_COUNT);
+    var bj = Math.floor(Math.random() * POINT_COUNT);
+    if (ai === bj) { bj = (ai + 1) % POINT_COUNT; }
+    var arcPts = makeArc(surfacePoints[ai], surfacePoints[bj], 1.0 + Math.random() * 1.5);
+    var beamGeo = new THREE.BufferGeometry();
+    beamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(arcPts), 3));
+    var beamLine = new THREE.Line(beamGeo, beamMat);
+    globeGroup.add(beamLine);
+    beams.push({ line: beamLine, a: ai, b: bj });
   }
 
-  /* ---- data packets — golden spheres flowing along connections ---- */
-  var PACKET_COUNT = isMobile ? 10 : 22;
+  /* ---- request particles flying along beams at high speed ---- */
+  var PKT_COUNT = isMobile ? 18 : 35;
   var packets = [];
-  var packetGeo = new THREE.SphereGeometry(0.045, 6, 6);
-  var packetMat = new THREE.MeshBasicMaterial({ color: accentC });
+  var pktGeo = new THREE.SphereGeometry(0.04, 4, 4);
+  var pktMat = new THREE.MeshBasicMaterial({ color: accentC });
 
-  for (var pi = 0; pi < PACKET_COUNT; pi++){
-    var connIdx = Math.floor(Math.random() * connections.length);
-    var conn = connections[connIdx];
-    var mesh = new THREE.Mesh(packetGeo, packetMat);
-    scene.add(mesh);
+  for (var ki = 0; ki < PKT_COUNT; ki++){
+    var beamIdx = Math.floor(Math.random() * beams.length);
+    var mesh = new THREE.Mesh(pktGeo, pktMat);
+    globeGroup.add(mesh);
     packets.push({
       mesh: mesh,
-      connIdx: connIdx,
+      beamIdx: beamIdx,
       progress: Math.random(),
-      speed: 0.002 + Math.random() * 0.01,
-      direction: Math.random() < 0.5 ? 1 : -1
+      speed: 0.008 + Math.random() * 0.03,
+      dir: Math.random() < 0.5 ? 1 : -1
     });
   }
 
-  /* ---- PS5 easter egg — subtle, under the lattice ---- */
+  /* ---- PS5 easter egg ---- */
   var ps5Group = new THREE.Group();
-  ps5Group.position.set(LATTICE_X - 4, -3.2, -1.8);
+  ps5Group.position.set(GLOBE_X - 4, -3.5, -2);
   ps5Group.rotation.y = -0.25;
   var matWhite = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.65 });
   ps5Group.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.2), matWhite));
@@ -409,8 +440,7 @@ function initHeroScene(){
     g.rotation.set(0, Math.PI/2 + 0.35, gx < 0 ? 0.35 : -0.35);
     ps5Group.add(g);
   });
-  var dpad = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.12),
-    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
+  var dpad = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.12), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
   dpad.position.y = 0.02;
   ps5Group.add(dpad);
   scene.add(ps5Group);
@@ -418,45 +448,10 @@ function initHeroScene(){
   /* ---- mouse parallax ---- */
   var targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.0;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.6;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.5;
   });
 
-  /* ---- raycaster for hover ---- */
-  var raycaster = new THREE.Raycaster();
-  var mouse = new THREE.Vector2();
-  var hoveredIdx = -1;
-
-  canvas.addEventListener('mousemove', function(e){
-    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-    raycaster.setFromCamera(mouse, camera);
-    var hits = raycaster.intersectObjects(nodeMeshes, false);
-
-    var newHovered = -1;
-    if (hits.length > 0 && hits[0].object.userData.nodeIndex !== undefined){
-      newHovered = hits[0].object.userData.nodeIndex;
-    }
-
-    if (hoveredIdx !== newHovered){
-      if (hoveredIdx >= 0){
-        nodes[hoveredIdx].material = nodeMat;
-        nodes[hoveredIdx].userData.glowMat.opacity = 0;
-        nodes[hoveredIdx].scale.set(1, 1, 1);
-      }
-      if (newHovered >= 0){
-        nodes[newHovered].material = nodeHoverMat;
-        nodes[newHovered].userData.glowMat.opacity = 0.45;
-        nodes[newHovered].scale.set(1.35, 1.35, 1.35);
-        canvas.style.cursor = 'pointer';
-      } else {
-        canvas.style.cursor = 'default';
-      }
-      hoveredIdx = newHovered;
-    }
-  });
-
-  /* ---- resize ---- */
   function resize(){
     var w = canvas.clientWidth, h = canvas.clientHeight;
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -476,61 +471,51 @@ function initHeroScene(){
     if (!running) return;
     var t = clock.getElapsedTime();
 
-    smX += (targetMX - smX) * 0.022;
-    smY += (targetMY - smY) * 0.022;
-    camera.position.x = (LATTICE_X - 2.5) + smX * 2;
-    camera.position.y = 0.6 + smY * 1.6;
-    camera.lookAt(LATTICE_X + smX * 0.45, smY * 0.35, 0);
+    smX += (targetMX - smX) * 0.025;
+    smY += (targetMY - smY) * 0.025;
+    camera.position.x = (GLOBE_X - 1) + smX * 2;
+    camera.position.y = (GLOBE_Y + 0.8) + smY * 1.4;
+    camera.lookAt(GLOBE_X + smX * 0.3, GLOBE_Y + smY * 0.2, 0);
 
     if (!prefersReducedMotion){
-      /* ---- node breathing ---- */
-      for (var ni = 0; ni < NODE_COUNT; ni++){
-        var n = nodes[ni];
-        var bp = nodeBasePositions[ni];
-        if (hoveredIdx !== ni){
-          n.position.y = bp.y + Math.sin(t * 0.65 + ni * 1.1) * 0.18;
-          n.position.x = bp.x + Math.cos(t * 0.5 + ni * 0.85) * 0.1;
-          n.position.z = bp.z + Math.cos(t * 0.55 + ni * 1.3) * 0.08;
-        }
+      // globe rotation
+      globeGroup.rotation.y += 0.0018;
+      globeGroup.rotation.x = Math.sin(t * 0.2) * 0.08;
+
+      // surface point pulsing
+      for (var pi = 0; pi < surfacePoints.length; pi++){
+        var s = 1 + Math.sin(t * 3 + pi) * 0.2;
+        surfacePoints[pi].dot.scale.setScalar(s);
+        surfacePoints[pi].glow.material.opacity = 0.2 + Math.sin(t * 2.5 + pi) * 0.15;
       }
 
-      /* ---- sync connection lines to breathing nodes ---- */
-      for (var ci = 0; ci < connections.length; ci++){
-        var conn = connections[ci];
-        var posArr = conn.line.geometry.attributes.position.array;
-        var na = nodes[conn.a], nb = nodes[conn.b];
-        posArr[0] = na.position.x; posArr[1] = na.position.y; posArr[2] = na.position.z;
-        posArr[3] = nb.position.x; posArr[4] = nb.position.y; posArr[5] = nb.position.z;
-        conn.line.geometry.attributes.position.needsUpdate = true;
-      }
+      // request particles zipping along beams
+      for (var ki = 0; ki < packets.length; ki++){
+        var pkt = packets[ki];
+        pkt.progress += pkt.speed * pkt.dir;
+        if (pkt.progress > 1) { pkt.progress = 1; pkt.dir = -1; }
+        if (pkt.progress < 0) { pkt.progress = 0; pkt.dir = 1; }
 
-      /* ---- data packet flow ---- */
-      for (var pi = 0; pi < packets.length; pi++){
-        var pkt = packets[pi];
-        var conn = connections[pkt.connIdx];
-        pkt.progress += pkt.speed * pkt.direction;
-        if (pkt.progress > 1) { pkt.progress = 1; pkt.direction = -1; }
-        if (pkt.progress < 0) { pkt.progress = 0; pkt.direction = 1; }
+        var beam = beams[pkt.beamIdx];
+        var arr = beam.line.geometry.attributes.position.array;
+        var segCount = (arr.length / 3) - 1;
+        var idx = pkt.progress * segCount;
+        var i0 = Math.floor(idx);
+        var frac = idx - i0;
+        if (i0 >= segCount) { i0 = segCount - 1; frac = 1; }
 
-        // smooth ease-in-out
-        var ep = pkt.progress < 0.5
-          ? 2 * pkt.progress * pkt.progress
-          : -1 + (4 - 2 * pkt.progress) * pkt.progress;
-
-        var na = nodes[conn.a], nb = nodes[conn.b];
         pkt.mesh.position.set(
-          na.position.x + (nb.position.x - na.position.x) * ep,
-          na.position.y + (nb.position.y - na.position.y) * ep,
-          na.position.z + (nb.position.z - na.position.z) * ep
+          arr[i0*3]     + (arr[(i0+1)*3]     - arr[i0*3])     * frac,
+          arr[i0*3+1]   + (arr[(i0+1)*3+1]   - arr[i0*3+1])   * frac,
+          arr[i0*3+2]   + (arr[(i0+1)*3+2]   - arr[i0*3+2])   * frac
         );
       }
 
-      /* ---- background dust rotation ---- */
-      bgDust.rotation.y += 0.00035;
-      bgDust.rotation.x += 0.00012;
+      // stars rotation
+      stars.rotation.y += 0.0002;
 
-      /* ---- PS5 subtle float ---- */
-      ps5Group.position.y = -3.2 + Math.sin(t * 0.4) * 0.1;
+      // PS5 float
+      ps5Group.position.y = -3.5 + Math.sin(t * 0.4) * 0.08;
     }
 
     renderer.render(scene, camera);
