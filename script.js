@@ -248,176 +248,295 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — THREE.JS BACKEND ENGINE VISUALIZATION
+   8. HERO — BINARY UNIVERSE
+   Entire screen filled with 0s and 1s. Clusters periodically morph into
+   tech words (API, REST, Docker, Redis, Linux, Node, Postgres) then dissolve.
+   Metaphor: the entire digital world is made of zeros and ones.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
   if (!window.THREE) return;
+  const isMobile = window.innerWidth < 900;
 
+  /* ---- setup ---- */
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 100);
-  camera.position.set(0, 0, 13);
+  scene.fog = new THREE.FogExp2(0x09090B, 0.00022);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth/canvas.clientHeight, 0.1, 80);
+  camera.position.set(0, 0.5, 16);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
-  // ---- node layout: Request -> Gateway -> Authentication -> API -> Redis -> Database -> Response
-  const labels = ['Request','Gateway','Authentication','API','Redis','Database','Response'];
-  const nodeCount = labels.length;
-  const nodes = [];
-  const isMobile = window.innerWidth < 900;
-  const spread = isMobile ? 3.6 : 4.6;
+  const accentC = new THREE.Color(COLORS.accent);
+  const dimC = new THREE.Color('#52525B');
 
-  for (let i = 0; i < nodeCount; i++){
-    // zig-zag layout so it reads like an infra diagram, not a straight ladder
-    const t = i / (nodeCount - 1);
-    const x = (t - 0.5) * spread * 2.15;
-    const y = Math.sin(i * 1.4) * 1.1 - (isMobile ? 0.2 : 0);
-    const z = Math.cos(i * 0.9) * 0.6;
-    nodes.push({ pos: new THREE.Vector3(x, y, z), label: labels[i] });
+  /* ---- texture atlas: "0" (left half) and "1" (right half) ---- */
+  function makeBinaryAtlas(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#09090B'; ctx.fillRect(0,0,256,128);
+    ctx.font = 'bold 80px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#D4AF37';
+    ctx.fillText('0', 64, 64);
+    ctx.fillText('1', 192, 64);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
   }
 
-  const nodeGroup = new THREE.Group();
-  scene.add(nodeGroup);
+  /* ---- single-character sprite texture ---- */
+  function makeCharTex(ch){
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#09090B'; ctx.fillRect(0,0,64,64);
+    ctx.font = 'bold 48px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#D4AF37';
+    ctx.fillText(ch, 32, 34);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
+  }
 
-  const accentColor = new THREE.Color(COLORS.accent);
-  const infoColor = new THREE.Color(COLORS.info);
+  /* ---- binary background: single Points + ShaderMaterial ---- */
+  const BG_COUNT = isMobile ? 800 : 2200;
+  const atlasTex = makeBinaryAtlas();
 
-  // node meshes: outer ring (wireframe) + inner glow core
-  const nodeMeshes = [];
-  nodes.forEach((n, i) => {
-    const group = new THREE.Group();
-    group.position.copy(n.pos);
+  const bgGeo = new THREE.BufferGeometry();
+  const bgPos = new Float32Array(BG_COUNT * 3);
+  const bgFlag = new Float32Array(BG_COUNT);
+  const bgSizes = new Float32Array(BG_COUNT);
 
-    const coreGeo = new THREE.IcosahedronGeometry(0.22, 1);
-    const coreMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.9, wireframe: false });
-    const core = new THREE.Mesh(coreGeo, coreMat);
-    group.add(core);
+  for (let i = 0; i < BG_COUNT; i++){
+    bgPos[i*3]   = (Math.random() - 0.5) * 22;
+    bgPos[i*3+1] = (Math.random() - 0.5) * 14;
+    bgPos[i*3+2] = (Math.random() - 0.5) * 12 - 1;
+    bgFlag[i]    = Math.random() < 0.5 ? 0 : 1;
+    bgSizes[i]   = 0.25 + Math.random() * 0.55;
+  }
 
-    const ringGeo = new THREE.TorusGeometry(0.42, 0.008, 8, 40);
-    const ringMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.35 });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI/2 + (i * 0.3);
-    group.add(ring);
+  bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+  bgGeo.setAttribute('binaryFlag', new THREE.BufferAttribute(bgFlag, 1));
+  bgGeo.setAttribute('size', new THREE.BufferAttribute(bgSizes, 1));
 
-    const outerGeo = new THREE.IcosahedronGeometry(0.55, 0);
-    const outerMat = new THREE.MeshBasicMaterial({ color: infoColor, wireframe: true, transparent:true, opacity: 0.18 });
-    const outer = new THREE.Mesh(outerGeo, outerMat);
-    group.add(outer);
-
-    nodeGroup.add(group);
-    nodeMeshes.push({ group, core, ring, outer, basePos: n.pos.clone(), phase: i * 0.7 });
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uAtlas: { value: atlasTex },
+      uAccent: { value: accentC },
+      uDim: { value: dimC },
+      uFogDensity: { value: 0.00022 },
+    },
+    vertexShader: [
+      'attribute float binaryFlag;',
+      'attribute float size;',
+      'varying float vFlag;',
+      'varying float vDepth;',
+      'void main() {',
+      '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+      '  vFlag = binaryFlag;',
+      '  vDepth = -mvPosition.z;',
+      '  gl_PointSize = size * (280.0 / -mvPosition.z);',
+      '  gl_Position = projectionMatrix * mvPosition;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying float vFlag;',
+      'varying float vDepth;',
+      'uniform sampler2D uAtlas;',
+      'uniform vec3 uAccent;',
+      'uniform vec3 uDim;',
+      'uniform float uFogDensity;',
+      'void main() {',
+      '  vec2 uv = gl_PointCoord;',
+      '  uv.x = uv.x * 0.5 + (vFlag < 0.5 ? 0.0 : 0.5);',
+      '  float alpha = texture2D(uAtlas, uv).r;',
+      '  if (alpha < 0.1) discard;',
+      '  float fog = exp(-uFogDensity * vDepth * vDepth);',
+      '  vec3 color = mix(uDim, uAccent, alpha);',
+      '  gl_FragColor = vec4(color, alpha * fog * 0.85);',
+      '}'
+    ].join('\n'),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
   });
 
-  // connections (lines between consecutive nodes)
-  const lineMat = new THREE.LineBasicMaterial({ color: accentColor, transparent: true, opacity: 0.28 });
-  const curves = [];
-  for (let i = 0; i < nodeCount - 1; i++){
-    const a = nodes[i].pos, b = nodes[i+1].pos;
-    const mid = a.clone().add(b).multiplyScalar(0.5);
-    mid.y += (i % 2 === 0 ? 0.5 : -0.5);
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    curves.push(curve);
-    const points = curve.getPoints(40);
-    const geo = new THREE.BufferGeometry().setFromPoints(points);
-    const line = new THREE.Line(geo, lineMat);
-    nodeGroup.add(line);
-  }
+  const bgPoints = new THREE.Points(bgGeo, bgMat);
+  scene.add(bgPoints);
 
-  // traveling request particles along the path
-  const PARTICLE_COUNT = isMobile ? 10 : 18;
-  const particleGeo = new THREE.SphereGeometry(0.05, 8, 8);
-  const particleMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.95 });
-  const travelers = [];
-  for (let i = 0; i < PARTICLE_COUNT; i++){
-    const mesh = new THREE.Mesh(particleGeo, particleMat.clone());
-    const glowGeo = new THREE.SphereGeometry(0.11, 8, 8);
-    const glowMat = new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.18 });
-    const glow = new THREE.Mesh(glowGeo, glowMat);
-    mesh.add(glow);
-    nodeGroup.add(mesh);
-    travelers.push({
-      mesh,
-      curveIndex: Math.floor(Math.random() * curves.length),
-      t: Math.random(),
-      speed: 0.15 + Math.random() * 0.18,
+  /* ---- word data & sprite pool ---- */
+  const WORDS = [
+    { text: 'API',      chars: ['A','P','I'] },
+    { text: 'REST',     chars: ['R','E','S','T'] },
+    { text: 'Docker',   chars: ['D','o','c','k','e','r'] },
+    { text: 'Redis',    chars: ['R','e','d','i','s'] },
+    { text: 'Linux',    chars: ['L','i','n','u','x'] },
+    { text: 'Node',     chars: ['N','o','d','e'] },
+    { text: 'Postgres', chars: ['P','o','s','t','g','r','e','s'] },
+  ];
+
+  const MAX_LEN = 8; // longest word = "Postgres"
+  const charTexCache = {};
+  function getCharTex(ch){
+    if (!charTexCache[ch]) charTexCache[ch] = makeCharTex(ch);
+    return charTexCache[ch];
+  }
+  // pre-bake all needed char textures
+  '01APIRESTDockerdisLinuxNodePostgres'.split('').forEach(function(c){ getCharTex(c); });
+
+  const sprites = [];
+  const spriteMats = [];
+  for (let i = 0; i < MAX_LEN; i++){
+    const mat = new THREE.SpriteMaterial({
+      map: getCharTex('0'),
+      transparent: true,
+      opacity: 0,
+      blending: THREE.NormalBlending,
+      depthTest: false,
+      depthWrite: false,
     });
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(0.7, 0.7, 1);
+    sprite.visible = false;
+    scene.add(sprite);
+    sprites.push(sprite);
+    spriteMats.push(mat);
   }
 
-  // floating ambient dust particles behind the diagram
-  const DUST_COUNT = isMobile ? 120 : 260;
-  const dustGeo = new THREE.BufferGeometry();
-  const dustPos = new Float32Array(DUST_COUNT * 3);
-  for (let i = 0; i < DUST_COUNT; i++){
-    dustPos[i*3] = (Math.random()-0.5) * 16;
-    dustPos[i*3+1] = (Math.random()-0.5) * 9;
-    dustPos[i*3+2] = (Math.random()-0.5) * 8 - 2;
+  /* ---- cluster positions (where words appear in 3D space) ---- */
+  const clusterCenters = [
+    new THREE.Vector3(-5,  3,  0),
+    new THREE.Vector3( 4, -2, -1),
+    new THREE.Vector3(-3, -1,  2),
+    new THREE.Vector3( 5,  2, -2),
+    new THREE.Vector3( 0, -3,  1),
+    new THREE.Vector3(-4,  0, -1),
+    new THREE.Vector3( 2,  1,  0),
+  ];
+
+  /* ---- timing: modulo state machine ---- */
+  const CYCLE_TOTAL   = 28;  // seconds for all 7 words
+  const WORD_DURATION = CYCLE_TOTAL / WORDS.length; // 4s each
+  const GATHER_DUR    = 1.2;
+  const HOLD_DUR      = 1.6;
+  const DISSOLVE_DUR  = 1.2;
+
+  function easeInOutCubic(t){
+    return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
   }
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  const dustMat = new THREE.PointsMaterial({ color: infoColor, size: 0.025, transparent: true, opacity: 0.4 });
-  const dust = new THREE.Points(dustGeo, dustMat);
-  scene.add(dust);
 
-  // subtle ambient + point light for a touch of dimension (materials are basic so mainly cosmetic via emissive-like feel)
-  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-
-  // interaction: mouse parallax
-  let targetRotX = 0, targetRotY = 0;
-  window.addEventListener('mousemove', (e) => {
-    const nx = (e.clientX / window.innerWidth) - 0.5;
-    const ny = (e.clientY / window.innerHeight) - 0.5;
-    targetRotY = nx * 0.35;
-    targetRotX = ny * 0.2;
+  /* ---- mouse parallax ---- */
+  let targetMX = 0, targetMY = 0;
+  window.addEventListener('mousemove', function(e){
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 1.5;
   });
 
+  /* ---- resize ---- */
   function resize(){
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    camera.aspect = w / h; camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
   window.addEventListener('resize', resize);
   resize();
 
-  let running = true;
-  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+  /* ---- visibility ---- */
+  var running = true;
+  document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
 
-  const clock = new THREE.Clock();
+  /* ---- animate ---- */
+  var clock = new THREE.Clock();
+  var smX = 0, smY = 0;
+
   function animate(){
     requestAnimationFrame(animate);
     if (!running) return;
-    const t = clock.getElapsedTime();
-    const dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.getElapsedTime();
+    var dt = Math.min(clock.getDelta(), 0.05);
 
-    // gentle floating for nodes
-    nodeMeshes.forEach((n) => {
-      n.group.position.y = n.basePos.y + Math.sin(t * 0.8 + n.phase) * 0.08;
-      n.core.rotation.y += 0.01;
-      n.ring.rotation.z += 0.004;
-      n.outer.rotation.x += 0.003;
-      n.outer.rotation.y += 0.002;
-    });
+    // smooth mouse parallax
+    smX += (targetMX - smX) * 0.03;
+    smY += (targetMY - smY) * 0.03;
+    camera.position.x = smX * 2.5;
+    camera.position.y = 0.5 + smY * 1.8;
+    camera.lookAt(0, 0, 0);
 
-    // traveling particles along bezier curves
-    if (!prefersReducedMotion){
-      travelers.forEach((p) => {
-        p.t += dt * p.speed;
-        if (p.t >= 1){
-          p.t = 0;
-          p.curveIndex = Math.floor(Math.random() * curves.length);
+    // gentle rotation of binary field
+    bgPoints.rotation.y += dt * 0.015;
+    bgPoints.rotation.x += dt * 0.005;
+
+    if (prefersReducedMotion){ renderer.render(scene, camera); return; }
+
+    /* ---- word cycle ---- */
+    var cycleT = t % CYCLE_TOTAL;
+
+    for (var w = 0; w < WORDS.length; w++){
+      var word     = WORDS[w];
+      var wordStart = w * WORD_DURATION;
+      var localT   = cycleT - wordStart;
+      var center   = clusterCenters[w];
+      var len      = word.chars.length;
+
+      if (localT < 0 || localT >= WORD_DURATION) continue;
+
+      var gatherP = 0, holdP = 0;
+      if (localT < GATHER_DUR){
+        gatherP = easeInOutCubic(localT / GATHER_DUR);
+      } else if (localT < GATHER_DUR + HOLD_DUR){
+        gatherP = 1;
+        holdP = (localT - GATHER_DUR) / HOLD_DUR;
+      } else if (localT < GATHER_DUR + HOLD_DUR + DISSOLVE_DUR){
+        gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
+      }
+
+      for (var i = 0; i < MAX_LEN; i++){
+        var sprite = sprites[i];
+        var mat    = spriteMats[i];
+
+        if (i < len){
+          mat.map = getCharTex(word.chars[i]);
+          mat.needsUpdate = true;
+
+          var charWidth = 0.65;
+          var tx = center.x + (i - (len-1)/2) * charWidth;
+          var ty = center.y;
+          var tz = center.z;
+
+          // scattered origin (unique per sprite per word)
+          var seed = w * 113 + i * 37;
+          var sx = center.x + Math.sin(seed * 1.7) * 3.5;
+          var sy = center.y + Math.cos(seed * 2.3) * 2.5;
+          var sz = center.z + Math.sin(seed * 0.9) * 4 - 2;
+
+          sprite.position.set(
+            sx + (tx - sx) * gatherP,
+            sy + (ty - sy) * gatherP,
+            sz + (tz - sz) * gatherP
+          );
+
+          var glowAlpha = gatherP * (0.7 + holdP * 0.3);
+          mat.opacity = glowAlpha;
+          sprite.visible = glowAlpha > 0.02;
+          sprite.scale.setScalar(0.55 + gatherP * 0.25 + holdP * 0.1);
+        } else {
+          mat.opacity = 0;
+          sprite.visible = false;
         }
-        const pos = curves[p.curveIndex].getPoint(p.t);
-        p.mesh.position.copy(pos);
-      });
-      dust.rotation.y += dt * 0.01;
+      }
     }
-
-    nodeGroup.rotation.y += (targetRotY - nodeGroup.rotation.y) * 0.04;
-    nodeGroup.rotation.x += (targetRotX - nodeGroup.rotation.x) * 0.04;
 
     renderer.render(scene, camera);
   }
+
   animate();
 }
 
