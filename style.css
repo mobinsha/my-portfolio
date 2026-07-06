@@ -339,7 +339,7 @@ p{margin:0;}
 /* ==========================================================================
    ABOUT
    ========================================================================== */
-.about{background:var(--bg-section);overflow:hidden;position:relative;}
+.about{background:var(--bg-section);overflow:hidden;position:relative;padding:220px 0 180px;}
 
 /* ---- background "ABOUT" text ---- */
 .about-bg-text{
