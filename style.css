@@ -639,9 +639,9 @@ p{margin:0;}
   background:#0F0F13;
   overflow:hidden;
   box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
-  transition:transform .4s var(--ease-out);
 }
-.contact-terminal:hover{transform:translateY(-4px);}
+.contact-frame{transition:transform .4s var(--ease-out);}
+.contact-frame:hover{transform:translateY(-4px);}
 .term-header{
   display:flex;align-items:center;gap:7px;padding:14px 18px;
   background:#16161D;border-bottom:1px solid var(--border);
