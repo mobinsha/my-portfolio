@@ -763,10 +763,6 @@ function injectSkills(){
       // English — large feature card with score bars
       var scoreBars = cat.scores.map(s => {
         var pct = (s.value / 5) * 100;
-        var stars = '';
-        for (var st = 0; st < 5; st++){
-          stars += '<span class="lang-star' + (st < Math.round(s.value) ? ' filled' : '') + '">★</span>';
-        }
         return '<div class="lang-bar-row">' +
           '<span class="lang-bar-label">' + s.label + '</span>' +
           '<div class="lang-bar-track"><div class="lang-bar-fill" style="width:' + pct + '%"></div></div>' +
