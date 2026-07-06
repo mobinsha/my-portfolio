@@ -329,33 +329,26 @@ p{margin:0;}
 /* ==========================================================================
    ABOUT
    ========================================================================== */
-.about{background:var(--bg-section);overflow:hidden;position:relative;}
+.about{background:var(--bg-section);overflow:hidden;position:relative;min-height:100vh;display:flex;align-items:center;}
 
-/* ---- background "ABOUT ME" text ---- */
+/* ---- background "ABOUT" text ---- */
 .about-bg-text{
-  position:absolute;z-index:0;
-  display:flex;gap:clamp(8px, 2.5vw, 24px);
-  font-family:var(--font-display);font-size:clamp(4rem, 10vw, 12rem);
-  font-weight:800;letter-spacing:0.02em;
-  color:rgba(var(--accent-rgb), 0.12);
+  position:absolute;inset:0;z-index:0;
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(14px, 4vw, 40px);
+  font-family:var(--font-display);
+  font-size:clamp(8rem, 16vw, 20rem);
+  font-weight:800;letter-spacing:0.04em;
+  color:rgba(var(--accent-rgb), 0.1);
   pointer-events:none;user-select:none;
-  flex-wrap:wrap;
-}
-.about-bg-top{
-  top:30px;left:0;right:0;
-  justify-content:center;padding:0 20px;
-}
-.about-bg-bot{
-  bottom:30px;right:40px;
-  justify-content:flex-end;
 }
 .about-bg-text .abt-char{
   display:inline-block;
-  transition:transform 1s cubic-bezier(.16,1,.3,1);
-  will-change:transform;
+  transition:transform 1.2s cubic-bezier(.22,1,.36,1), opacity .8s ease;
+  will-change:transform,opacity;
 }
-.about-bg-text .abt-char.top{transform:translateY(-250px);opacity:.4;}
-.about-bg-text .abt-char.bot{transform:translateY(250px);opacity:.4;}
+.about-bg-text .abt-char.top{transform:translateY(-60vh);opacity:.25;}
+.about-bg-text .abt-char.bot{transform:translateY(60vh);opacity:.25;}
 .about-bg-text .abt-char.in-place{transform:translateY(0);opacity:1;}
 
 .about-grid{position:relative;z-index:1;display:grid;grid-template-columns:.85fr 1.15fr;gap:80px;align-items:center;}
@@ -395,9 +388,7 @@ p{margin:0;}
 
 @media (max-width:900px){
   .about-grid{grid-template-columns:1fr;gap:50px;}
-  .about-bg-text{font-size:clamp(2.5rem, 14vw, 7rem);gap:6px;}
-  .about-bg-top{top:20px;}
-  .about-bg-bot{bottom:20px;right:20px;}
+  .about-bg-text{font-size:clamp(4rem, 12vw, 9rem);gap:8px;}
 }
 
 /* ==========================================================================

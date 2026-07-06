@@ -618,21 +618,16 @@ function initHeroScene(){
    ========================================================================== */
 function initAboutBgText(){
   const section = document.getElementById('about');
-  if (!section) return;
+  const container = document.getElementById('aboutBgText');
+  if (!section || !container) return;
 
-  var allChars = [];
-  ['aboutBgTop', 'aboutBgBot'].forEach(function(id){
-    var container = document.getElementById(id);
-    if (!container) return;
-    var chars = container.querySelectorAll('.abt-char');
-    chars.forEach(function(ch){
-      var dir = ch.getAttribute('data-dir') || 'top';
-      ch.classList.add(dir);
-      allChars.push(ch);
-    });
+  var chars = container.querySelectorAll('.abt-char');
+  if (!chars.length) return;
+
+  chars.forEach(function(ch){
+    var dir = ch.getAttribute('data-dir') || 'top';
+    ch.classList.add(dir);
   });
-
-  if (!allChars.length) return;
 
   var progress = 0;
 
@@ -642,8 +637,8 @@ function initAboutBgText(){
     var raw = (vh - rect.top) / (vh + rect.height);
     progress = Math.max(0, Math.min(1, raw));
 
-    allChars.forEach(function(ch, i){
-      var threshold = 0.08 + i * 0.06;
+    chars.forEach(function(ch, i){
+      var threshold = 0.1 + i * 0.1; // 0.10, 0.20, 0.30, 0.40, 0.50
       if (progress > threshold){
         ch.classList.add('in-place');
       } else {
