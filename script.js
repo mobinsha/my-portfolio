@@ -88,7 +88,7 @@ function runLoader(onDone){
         '<span class="term-header-box">Welcome, Mobin Shakeri. System operational.</span>',
         '<span class="term-prompt">$</span> cat /etc/motd',
         '<span class="term-accent">╔══════════════════════════════════╗</span>',
-        '<span class="term-accent">║</span>   Mobin Shakeri — Backend Dev   <span class="term-accent">║</span>',
+        '<span class="term-accent">║</span>   Mobin Shakeri — Backend Engineer   <span class="term-accent">║</span>',
         '<span class="term-accent">╚══════════════════════════════════╝</span>',
         '<span class="term-prompt">$</span> loading modules...',
         '  <span class="term-ok">[OK]</span> About',
@@ -100,7 +100,7 @@ function runLoader(onDone){
       ].map(function(l){ return '<div class="term-line">' + l + '</div>'; }).join('');
       autoScroll();
       while (currentProgress < 100 || !loadComplete) await sleep(50);
-      terminal.innerHTML += '<div class="term-line"><span class="term-prompt">$</span> <span class="term-ok">System ready. Enjoy the portfolio.</span></div>';
+      terminal.innerHTML += '<div class="term-line"><span class="term-prompt">$</span> <span class="term-ok">All systems operational. Welcome.</span></div>';
       autoScroll();
       await sleep(300);
       loader.classList.add('loader-hidden');
@@ -168,7 +168,7 @@ function runLoader(onDone){
     }
 
     // ── Grand finale ──
-    finalLine.innerHTML = '<span class="term-prompt">$</span> <span class="term-ok">System ready. Enjoy the portfolio.</span>';
+    finalLine.innerHTML = '<span class="term-prompt">$</span> <span class="term-ok">All systems operational. Welcome.</span>';
     autoScroll();
     await sleep(400);
 
@@ -685,19 +685,19 @@ const PROJECTS = [
   },
   {
     title: 'Distributed Task Queue Platform',
-    desc: 'A horizontally-scalable job processing system built on RabbitMQ and Redis, handling asynchronous workloads with retries, dead-letter queues and real-time monitoring dashboards.',
+    desc: 'Production-grade job processing platform leveraging RabbitMQ for message brokering and Redis for caching — with automatic retries, dead-letter queues, and real-time monitoring.',
     tech: ['Node.js','NestJS','RabbitMQ','Redis','Docker'],
     github: '#', demo: '#',
   },
   {
     title: 'Multi-Tenant SaaS API',
-    desc: 'REST + WebSocket API serving isolated tenant data at scale, with row-level security, rate limiting, and an authentication layer supporting SSO and API keys.',
+    desc: 'Multi-tenant REST and WebSocket API with row-level security, per-tenant rate limiting, and unified authentication supporting both SSO and API key access patterns.',
     tech: ['Django','Django REST Framework','PostgreSQL','Socket.IO'],
     github: '#', demo: '#',
   },
   {
     title: 'Real-Time Analytics Pipeline',
-    desc: 'Event ingestion service processing millions of events per day into Elasticsearch, with a caching layer that keeps dashboard queries under 50ms.',
+    desc: 'High-throughput event ingestion pipeline processing millions of daily events into Elasticsearch, backed by a Redis caching layer that keeps dashboard queries under 50ms.',
     tech: ['Express.js','Elasticsearch','Redis','Docker','Linux'],
     github: '#', demo: '#',
   },
