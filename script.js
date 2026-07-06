@@ -673,7 +673,7 @@ const TECH_STACK = [
   { name: 'Python', icon: 'python' },
   { name: 'JavaScript', icon: 'javascript' },
   { name: 'TypeScript', icon: 'typescript' },
-  { name: 'C#', icon: 'csharp' },
+  { name: 'C#', icon: 'dotnet' },
   { name: 'Java', icon: 'openjdk' },
   { name: 'Django', icon: 'django' },
   { name: 'Node.js', icon: 'nodedotjs' },
@@ -691,7 +691,7 @@ const TECH_STACK = [
   { name: 'GitHub', icon: 'github' },
   { name: 'GitLab', icon: 'gitlab' },
   { name: 'HTML5', icon: 'html5' },
-  { name: 'CSS3', icon: 'css3' },
+  { name: 'CSS3', icon: 'css' },
   { name: 'WordPress', icon: 'wordpress' },
   { name: 'Socket.IO', icon: 'socketdotio' }
 ];
