@@ -166,19 +166,12 @@ function initScrollReveal(){
     items.forEach(i => i.classList.add('in-view'));
     return;
   }
-  // track which items currently have pending in-view timeouts
-  var pendingTimeouts = {};
   var timeoutIdCounter = 0;
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach(function(entry){
       var el = entry.target;
       if (entry.isIntersecting){
-        // cancel any pending removal for this element
-        if (pendingTimeouts[el._revealId]){
-          clearTimeout(pendingTimeouts[el._revealId]);
-          delete pendingTimeouts[el._revealId];
-        }
         // stagger in: add in-view after a short delay
         var id = ++timeoutIdCounter;
         el._revealInId = id;
