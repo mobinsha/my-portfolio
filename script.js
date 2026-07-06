@@ -248,434 +248,228 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — CODE AS CRAFT ROOM
-   A warm 3D workshop: wooden desk, CRT monitor, books, papers, coffee mug.
-   Metaphor: code is a craft, not a tool for rapid production.
+   8. HERO — LIVING FILE SYSTEM
+   A minimal 3D file tree representing a backend project structure.
+   Each folder maps to a portfolio section. Theme colors from CSS vars.
+   Metaphor: this developer builds systems, understands structure.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
   if (!canvas || !window.THREE) return;
   const isMobile = window.innerWidth < 900;
 
+  /* ---- theme colors ---- */
+  const accentHex = COLORS.accent;
+  const accentC = new THREE.Color(accentHex);
+  const bgC = new THREE.Color('#09090B');
+
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0a07);
-  scene.fog = new THREE.Fog(0x1a1410, 4, 18);
+  scene.background = bgC;
+  scene.fog = new THREE.Fog(0x0d0a07, 3, 22);
 
-  const DESK_X = isMobile ? 1.5 : 3.5; // desk shifts right on desktop
-  const DESK_W = isMobile ? 6 : 8;
-  const DESK_D = isMobile ? 3.2 : 4;
+  const DESK_X = isMobile ? 1.2 : 3.2;
 
   const camera = new THREE.PerspectiveCamera(isMobile ? 55 : 45, canvas.clientWidth/canvas.clientHeight, 0.1, 30);
-  camera.position.set(DESK_X - 1, 1.6, isMobile ? 8 : 7.5);
-  camera.lookAt(DESK_X, -0.4, 0);
+  camera.position.set(DESK_X - 0.8, 1.2, isMobile ? 8 : 7);
+  camera.lookAt(DESK_X, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-  renderer.shadowMap.enabled = !isMobile;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  /* ---- warm workshop lighting ---- */
-  scene.add(new THREE.AmbientLight(0x3a2818, 0.55));
+  /* ---- warm lighting ---- */
+  scene.add(new THREE.AmbientLight(0x3a2a18, 0.5));
 
-  const lampLight = new THREE.PointLight(0xffc97a, 1.6, 10, 1.5);
-  lampLight.position.set(DESK_X + 3.5, 0.5, 0.1);
-  lampLight.castShadow = !isMobile;
-  if (!isMobile){ lampLight.shadow.mapSize.set(512,512); lampLight.shadow.bias = -0.002; }
-  scene.add(lampLight);
+  var light1 = new THREE.PointLight(0xffc97a, 1.2, 12, 1.5);
+  light1.position.set(DESK_X + 2, 2, 1.5);
+  scene.add(light1);
 
-  const fillLight = new THREE.PointLight(0xffb866, 0.7, 7, 2);
-  fillLight.position.set(DESK_X - 2.5, 3, 2.5);
-  scene.add(fillLight);
-
-  const rimLight = new THREE.PointLight(0xffcc88, 0.45, 6, 2);
-  rimLight.position.set(DESK_X + 0.5, 0.8, 3);
-  scene.add(rimLight);
+  var light2 = new THREE.PointLight(0xffb866, 0.5, 8, 2);
+  light2.position.set(DESK_X - 2, 3, 3);
+  scene.add(light2);
 
   /* ---- materials ---- */
-  const matWood    = new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.85, metalness: 0.05 });
-  var deskSurfCanvas = document.createElement('canvas');
-  deskSurfCanvas.width = 512; deskSurfCanvas.height = 512;
-  var dctx = deskSurfCanvas.getContext('2d');
-  dctx.fillStyle = '#5c3d2a'; dctx.fillRect(0,0,512,512);
-  dctx.fillStyle = '#4a3222';
-  for(var si = 0; si < 500; si++){
-    dctx.fillRect(Math.random()*512, Math.random()*512, Math.random()*60+10, 1);
-  }
-  dctx.fillStyle = '#3a2518';
-  for(var si = 0; si < 100; si++){
-    dctx.fillRect(Math.random()*512, Math.random()*512, Math.random()*30+5, 0.5);
-  }
-  var deskTex = new THREE.CanvasTexture(deskSurfCanvas);
-  deskTex.wrapS = deskTex.wrapT = THREE.RepeatWrapping;
-  deskTex.repeat.set(4, 2);
-  const matWoodTop = new THREE.MeshStandardMaterial({ map: deskTex, roughness: 0.75, metalness: 0.05 });
-  const matBeige   = new THREE.MeshStandardMaterial({ color: 0xd4c8b0, roughness: 0.55, metalness: 0.02 });
-  const matDark    = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5,  metalness: 0.1 });
-  const matScreen  = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.3,  metalness: 0.2, emissive: 0x0a1a0a, emissiveIntensity: 0.5 });
-  const matMug     = new THREE.MeshStandardMaterial({ color: 0x3d3025, roughness: 0.55, metalness: 0.05 });
-  const matLamp    = new THREE.MeshStandardMaterial({ color: 0x8a7a60, roughness: 0.5,  metalness: 0.4 });
-  const matBookR   = new THREE.MeshStandardMaterial({ color: 0x6b2d2d, roughness: 0.6,  metalness: 0.02 });
-  const matBookB   = new THREE.MeshStandardMaterial({ color: 0x1e3a5c, roughness: 0.6,  metalness: 0.02 });
-  const matBookG   = new THREE.MeshStandardMaterial({ color: 0x2d5230, roughness: 0.6,  metalness: 0.02 });
-  const matPages   = new THREE.MeshStandardMaterial({ color: 0xfaf5e8, roughness: 0.8,  metalness: 0 });
+  var matDesk = new THREE.MeshStandardMaterial({ color: 0x1e1e24, roughness: 0.5, metalness: 0.3 });
+  var matFolderBody = new THREE.MeshStandardMaterial({ color: 0x2a2a35, roughness: 0.4, metalness: 0.15 });
+  var matFolderHover = new THREE.MeshStandardMaterial({ color: 0x3a3a48, roughness: 0.35, metalness: 0.2 });
 
-  /* ---- helper to create box ---- */
-  function box(w, h, d, material, x, y, z){
-    const geo = new THREE.BoxGeometry(w, h, d);
-    const mesh = new THREE.Mesh(geo, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    scene.add(mesh);
-    return mesh;
-  }
-
-  /* ---- desk ---- */
-  // legs
-  var legGeo = new THREE.BoxGeometry(0.2, 1.6, 0.2);
-  var legPositions = [
-    [DESK_X - DESK_W/2 + 0.3, -2.3, -DESK_D/2 + 0.3],
-    [DESK_X + DESK_W/2 - 0.3, -2.3, -DESK_D/2 + 0.3],
-    [DESK_X - DESK_W/2 + 0.3, -2.3,  DESK_D/2 - 0.3],
-    [DESK_X + DESK_W/2 - 0.3, -2.3,  DESK_D/2 - 0.3],
-  ];
-  legPositions.forEach(function(p){
-    var leg = new THREE.Mesh(legGeo, matWood);
-    leg.position.set(p[0], p[1], p[2]);
-    leg.castShadow = true; leg.receiveShadow = true;
-    scene.add(leg);
-  });
-  // top
-  box(DESK_W + 0.4, 0.22, DESK_D + 0.3, matWoodTop, DESK_X, -1.4, 0);
-
-  /* ---- CRT monitor ---- */
-  var crtGroup = new THREE.Group();
-  crtGroup.position.set(DESK_X - 0.3, -0.55, -1.2);
-  // casing
-  var casingGeo = new THREE.BoxGeometry(1.6, 1.2, 1.35);
-  var casing = new THREE.Mesh(casingGeo, matBeige);
-  casing.castShadow = true; casing.receiveShadow = true;
-  crtGroup.add(casing);
-  // back bulge (tube)
-  var tubeGeo = new THREE.SphereGeometry(0.7, 16, 12, 0, Math.PI*2, 0, Math.PI/2.5);
-  var tube = new THREE.Mesh(tubeGeo, matBeige);
-  tube.position.z = 0.75;
-  tube.rotation.x = Math.PI;
-  tube.scale.set(1, 0.7, 0.8);
-  tube.castShadow = true;
-  crtGroup.add(tube);
-  // screen bezel
-  box(1.25, 1.0, 0.06, matDark, 0, 0.02, -0.68);
-  // screen background (behind the CRT texture)
-  var screenGeo = new THREE.PlaneGeometry(1.05, 0.82);
-  var screen = new THREE.Mesh(screenGeo, matScreen);
-  screen.position.set(0, 0.02, -0.7);
-  crtGroup.add(screen);
-  scene.add(crtGroup);
-
-  // CRT screen text canvas (for typing animation)
-  var crtCanvas = document.createElement('canvas');
-  crtCanvas.width = 256; crtCanvas.height = 192;
-  var crtCtx = crtCanvas.getContext('2d');
-  var crtTex = new THREE.CanvasTexture(crtCanvas);
-  crtTex.minFilter = THREE.LinearFilter;
-  var crtScreenMat = new THREE.MeshBasicMaterial({ map: crtTex });
-  var crtScreenPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.82), crtScreenMat);
-  crtScreenPlane.position.set(0, 0.02, -0.705);
-  crtGroup.add(crtScreenPlane);
-
-  function updateCrtText(elapsed){
-    crtCtx.fillStyle = '#0a1a0a'; crtCtx.fillRect(0,0,256,192);
-    crtCtx.fillStyle = '#33cc33'; crtCtx.font = '14px "JetBrains Mono", monospace';
-    var lines = [
-      '~/workspace $ whoami',
-      'mobin.shakeri',
-      '',
-      '~/workspace $ cat craft.txt',
-      '',
-      '"I see code as a craft,',
-      'not just a tool for',
-      'rapid production."',
-      '',
-      '~/workspace $ _'
-    ];
-    var visLines = Math.min(lines.length, Math.floor(elapsed * 0.4) + 1);
-    for (var li = 0; li < visLines; li++){
-      var ly = 24 + li * 16;
-      var ltxt = lines[li];
-      if (li === visLines - 1 && li === lines.length - 1){
-        var blink = Math.floor(elapsed * 2) % 2 === 0;
-        ltxt = blink ? '~/workspace $ _' : '~/workspace $';
-      }
-      crtCtx.fillText(ltxt, 14, ly);
-    }
-    crtTex.needsUpdate = true;
-  }
-
-  /* ---- keyboard ---- */
-  var kbGroup = new THREE.Group();
-  kbGroup.position.set(DESK_X + 0.6, -1.28, -0.2);
-  box(1.7, 0.1, 0.65, matDark, 0, 0, 0);
-  // key rows
-  var keyW = 0.11, keyH = 0.04, keyD = 0.08, keyGap = 0.13;
-  for (var row = 0; row < 4; row++){
-    var rowZ = -0.2 + row * 0.12;
-    var rowCount = row === 3 ? 9 : 12;
-    for (var k = 0; k < rowCount; k++){
-      var kx = -0.75 + k * keyGap + (row * 0.03);
-      var keyGeo = new THREE.BoxGeometry(keyW, keyH, keyD);
-      var key = new THREE.Mesh(keyGeo, matDark);
-      key.position.set(kx, 0.07, rowZ);
-      key.castShadow = true;
-      kbGroup.add(key);
-    }
-  }
-  scene.add(kbGroup);
-
-  /* ---- books on desk (with spine titles) ---- */
-  function makeBookSpine(color, title){
+  /* ---- helper to make a text sprite ---- */
+  function makeLabel(text, fontSize, color){
     var c = document.createElement('canvas');
-    c.width = 64; c.height = 256;
+    c.width = 256; c.height = 64;
     var ctx = c.getContext('2d');
-    ctx.fillStyle = color; ctx.fillRect(0,0,64,256);
-    ctx.fillStyle = '#f0e8d0'; ctx.font = 'bold 11px "Inter", sans-serif';
+    ctx.font = fontSize + ' "JetBrains Mono", monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.translate(32, 130);
-    ctx.rotate(-Math.PI/2);
-    ctx.fillText(title, 0, 0);
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle = color;
+    ctx.fillText(text, 128, 32);
     var tex = new THREE.CanvasTexture(c);
     tex.minFilter = THREE.LinearFilter;
-    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, metalness: 0.02 });
+    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
+    var sprite = new THREE.Sprite(mat);
+    sprite.scale.set(1.8, 0.45, 1);
+    return sprite;
   }
-  var matSpineR = makeBookSpine('#6b2d2d', 'ALGORITHMS');
-  var matSpineB = makeBookSpine('#1e3a5c', 'OPERATING');
-  var matSpineG = makeBookSpine('#2d5230', 'NETWORKS');
 
-  var bookGroup = new THREE.Group();
-  bookGroup.position.set(DESK_X + 2.5, -1.28, 1);
-  var bk1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.65), [matSpineR, matSpineR, matSpineR, matBookR, matSpineR, matBookR]);
-  bk1.position.set(0, 0.05, 0);
-  bk1.rotation.z = 0.15;
-  bookGroup.add(bk1);
-  var bk2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.62), [matSpineB, matSpineB, matSpineB, matBookB, matSpineB, matBookB]);
-  bk2.position.set(0.48, 0.04, 0.05);
-  bookGroup.add(bk2);
-  var bk3 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.58), [matSpineG, matSpineG, matSpineG, matBookG, matSpineG, matBookG]);
-  bk3.position.set(0.92, 0.035, 0.08);
-  bookGroup.add(bk3);
-  // open book (V-shape)
-  var opGroup = new THREE.Group();
-  opGroup.position.set(-0.7, 0.12, -0.3);
-  var pgGeo = new THREE.BoxGeometry(0.32, 0.02, 0.5);
-  var leftPage = new THREE.Mesh(pgGeo, matPages);
-  leftPage.position.set(0.08, 0.04, 0);
-  leftPage.rotation.z = -0.35;
-  opGroup.add(leftPage);
-  var rightPage = new THREE.Mesh(pgGeo, matPages);
-  rightPage.position.set(-0.08, 0.04, 0);
-  rightPage.rotation.z = 0.35;
-  opGroup.add(rightPage);
-  bookGroup.add(opGroup);
-  bookGroup.userData = { name: 'books' };
-  scene.add(bookGroup);
+  /* ---- desk surface ---- */
+  var deskGeo = new THREE.BoxGeometry(isMobile ? 7 : 10, 0.15, isMobile ? 3 : 4.5);
+  var desk = new THREE.Mesh(deskGeo, matDesk);
+  desk.position.set(DESK_X, -1.5, 0);
+  desk.receiveShadow = true;
+  scene.add(desk);
 
-  /* ---- papers on desk (enhanced with diagrams) ---- */
-  var paperCanvas = document.createElement('canvas');
-  paperCanvas.width = 256; paperCanvas.height = 128;
-  var pctx = paperCanvas.getContext('2d');
-  pctx.fillStyle = '#f5f0e8'; pctx.fillRect(0,0,256,128);
-  pctx.fillStyle = '#2a2a3a'; pctx.font = '9px "JetBrains Mono", monospace';
-  // left column: code
-  [
-    'function buildTree(n){',
-    '  if(!n) return null;',
-    '  let node = new Node(n);',
-    '  return node;',
-    '}'
-  ].forEach(function(l, i){ pctx.save(); pctx.translate(8, 18 + i*14); pctx.rotate((Math.random()-0.5)*0.02); pctx.fillText(l, 0, 0); pctx.restore(); });
-  // right column: ASCII tree diagram
-  [
-    '    (root)    ',
-    '    /    \   ',
-    '  (a)    (b)  ',
-    '  / \    / \  ',
-    '(c)(d) (e)(f) '
-  ].forEach(function(l, i){ pctx.save(); pctx.translate(132, 18 + i*14); pctx.rotate((Math.random()-0.5)*0.02); pctx.fillText(l, 0, 0); pctx.restore(); });
-  var paperTex = new THREE.CanvasTexture(paperCanvas);
-  paperTex.minFilter = THREE.LinearFilter;
-  var paperMat = new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.9, metalness: 0 });
-  var paper1 = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.45), paperMat);
-  paper1.position.set(DESK_X + 1.5, -1.28, 0.8);
-  paper1.rotation.set(-Math.PI/2, 0, 0.2);
-  paper1.receiveShadow = true;
-  scene.add(paper1);
+  /* ---- file system nodes ---- */
+  var nodes = [
+    { id: 'readme',  label: 'README.md', target: 'about',    x: DESK_X,        y: 0.35,  z: 0.6,  w: 1.1, h: 0.15, d: 0.7, dominant: true },
+    { id: 'src',     label: 'src/',       target: 'projects', x: DESK_X + 2.4,  y: 0.05,  z: -0.5, w: 0.9, h: 0.18, d: 0.65, dominant: true },
+    { id: 'docs',    label: 'docs/',      target: 'about',    x: DESK_X - 2.1,  y: 0.35,  z: 0,    w: 0.8, h: 0.13, d: 0.6, dominant: false },
+    { id: 'tools',   label: 'tools/',     target: 'skills',   x: DESK_X + 3.8,  y: 0,     z: 0.4,  w: 0.75, h: 0.12, d: 0.55, dominant: false },
+  ];
 
-  var paper2Geo = new THREE.PlaneGeometry(0.5, 0.38);
-  var paper2 = new THREE.Mesh(paper2Geo, paperMat);
-  paper2.position.set(DESK_X - 1.8, -1.28, -0.9);
-  paper2.rotation.set(-Math.PI/2, 0, -0.15);
-  paper2.receiveShadow = true;
-  scene.add(paper2);
+  var nodeGroups = [];
+  var nodeMeshes = []; // flat list for raycaster
 
-  /* ---- coffee mug ---- */
-  var mugGroup = new THREE.Group();
-  mugGroup.position.set(DESK_X + 3.2, -1.28, -1.3);
-  var mugCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.36, 20), matMug);
-  mugCyl.position.y = 0.18;
-  mugCyl.castShadow = true;
-  mugGroup.add(mugCyl);
-  var handleGeo = new THREE.TorusGeometry(0.1, 0.035, 8, 12, Math.PI);
-  var handle = new THREE.Mesh(handleGeo, matMug);
-  handle.position.set(0.16, 0.22, 0);
-  handle.rotation.set(0, 0, Math.PI/2);
-  mugGroup.add(handle);
-  scene.add(mugGroup);
+  nodes.forEach(function(nd){
+    var grp = new THREE.Group();
+    grp.position.set(nd.x, nd.y, nd.z);
+    grp.userData = { id: nd.id, target: nd.target, baseY: nd.y, baseZ: nd.z };
 
-  /* ---- desk lamp ---- */
-  var lampGroup = new THREE.Group();
-  lampGroup.position.set(DESK_X + 3.5, -1.28, 0.1);
-  var stemGeo = new THREE.CylinderGeometry(0.06, 0.08, 1.6, 12);
-  var stem = new THREE.Mesh(stemGeo, matLamp);
-  stem.position.y = 0.8;
-  stem.castShadow = true;
-  lampGroup.add(stem);
-  var shadeGeo = new THREE.ConeGeometry(0.4, 0.55, 16);
-  var shade = new THREE.Mesh(shadeGeo, matLamp);
-  shade.position.y = 1.75;
-  shade.castShadow = true;
-  lampGroup.add(shade);
-  scene.add(lampGroup);
+    // folder body
+    var bodyGeo = new THREE.BoxGeometry(nd.w, nd.h, nd.d);
+    var body = new THREE.Mesh(bodyGeo, matFolderBody);
+    body.position.y = 0;
+    body.userData = { folderId: nd.id };
+    grp.add(body);
+    nodeMeshes.push(body);
 
-  /* ---- pen ---- */
-  var penGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.6, 8);
-  var pen = new THREE.Mesh(penGeo, matDark);
-  pen.position.set(DESK_X + 1.8, -1.27, 0.5);
-  pen.rotation.z = Math.PI/2 + 0.3;
-  pen.rotation.y = 0.4;
-  scene.add(pen);
+    // folder tab (small protruding element on top-left)
+    var tabGeo = new THREE.BoxGeometry(nd.w * 0.35, nd.h * 0.6, nd.d * 0.2);
+    var tab = new THREE.Mesh(tabGeo, matFolderBody);
+    tab.position.set(-nd.w * 0.2, nd.h * 0.7, -nd.d * 0.35);
+    tab.userData = { folderId: nd.id };
+    grp.add(tab);
+    nodeMeshes.push(tab);
 
-  /* ---- physical mouse on desk ---- */
-  var mouseGroup = new THREE.Group();
-  mouseGroup.position.set(DESK_X + 2.0, -1.27, -0.15);
-  mouseGroup.rotation.y = -0.2;
-  var mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.22), matDark);
-  mouseGroup.add(mouseBody);
-  var mWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.02, 8), matLamp);
-  mWheel.rotation.z = Math.PI/2;
-  mWheel.position.set(0, 0.035, -0.06);
-  mouseGroup.add(mWheel);
-  scene.add(mouseGroup);
+    // label sprite
+    var sprite = makeLabel(nd.label, 'bold 32px', accentHex);
+    sprite.position.set(0, nd.h * 1.2, 0);
+    sprite.scale.set(nd.w * 1.3, nd.w * 0.35, 1);
+    sprite.userData = { folderId: nd.id };
+    grp.add(sprite);
+    nodeMeshes.push(sprite);
 
-  /* ---- PS5 controller easter egg (under desk) ---- */
+    // glow ring (initially hidden)
+    var ringGeo = new THREE.RingGeometry(nd.w * 0.55, nd.w * 0.65, 32);
+    var ringMat = new THREE.MeshBasicMaterial({ color: accentC, side: THREE.DoubleSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+    var ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = -nd.h * 0.6;
+    grp.add(ring);
+    grp.userData.glowRing = ring;
+    grp.userData.glowMat = ringMat;
+
+    scene.add(grp);
+    nodeGroups.push(grp);
+  });
+
+  /* ---- PS5 easter egg (under desk) ---- */
   var ps5Group = new THREE.Group();
   ps5Group.position.set(DESK_X - 1.5, -2.2, 0.5);
   ps5Group.rotation.y = -0.4;
   var matWhite = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.65 });
-  var ctrlBody = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.18), matWhite);
-  ps5Group.add(ctrlBody);
-  var gripGeo = new THREE.CylinderGeometry(0.07, 0.045, 0.26, 10);
-  [
-    { x: -0.14, z: 0.08, ry: Math.PI/2+0.35, rz: 0.35 },
-    { x: 0.14, z: 0.08, ry: Math.PI/2+0.35, rz: -0.35 }
-  ].forEach(function(g){
-    var grip = new THREE.Mesh(gripGeo, matWhite);
-    grip.position.set(g.x, 0, g.z);
-    grip.rotation.set(0, g.ry, g.rz);
-    ps5Group.add(grip);
+  ps5Group.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.18), matWhite));
+  var gGeo = new THREE.CylinderGeometry(0.07, 0.045, 0.26, 10);
+  [-0.14, 0.14].forEach(function(gx){
+    var g = new THREE.Mesh(gGeo, matWhite);
+    g.position.set(gx, 0, 0.08);
+    g.rotation.set(0, Math.PI/2 + 0.35, gx < 0 ? 0.35 : -0.35);
+    ps5Group.add(g);
   });
-  var pad = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.11), matDark);
+  var pad = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.11), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
   pad.position.y = 0.01;
   ps5Group.add(pad);
   scene.add(ps5Group);
 
-  /* ---- dust particles in lamp light ---- */
-  var dustCount = isMobile ? 20 : 40;
+  /* ---- dust particles ---- */
+  var dustCount = isMobile ? 15 : 35;
   var dustGeo = new THREE.BufferGeometry();
-  var dustPos = new Float32Array(dustCount * 3);
-  for(var di = 0; di < dustCount; di++){
-    dustPos[di*3]   = DESK_X + 2.5 + Math.random() * 2;
-    dustPos[di*3+1] = 0.5 + Math.random() * 2;
-    dustPos[di*3+2] = -0.3 + Math.random() * 1.2;
+  var dustPositions = new Float32Array(dustCount * 3);
+  for (var di = 0; di < dustCount; di++){
+    dustPositions[di*3]   = DESK_X - 1 + Math.random() * 6;
+    dustPositions[di*3+1] = 0.3 + Math.random() * 1.5;
+    dustPositions[di*3+2] = -1 + Math.random() * 2.5;
   }
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-  var dustMat = new THREE.PointsMaterial({ color: 0xffd700, size: 0.025, transparent: true, opacity: 0.35, depthWrite: false });
-  var dustPoints = new THREE.Points(dustGeo, dustMat);
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+  var dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: accentC, size: 0.02, transparent: true, opacity: 0.3, depthWrite: false }));
   scene.add(dustPoints);
-
-  /* ---- wall / ambient elements ---- */
-  // subtle back wall texture (procedural)
-  var wallCanvas = document.createElement('canvas');
-  wallCanvas.width = 128; wallCanvas.height = 128;
-  var wctx = wallCanvas.getContext('2d');
-  wctx.fillStyle = '#1a1612';
-  wctx.fillRect(0,0,128,128);
-  for (var wi = 0; wi < 80; wi++){
-    wctx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.02) + ')';
-    wctx.fillRect(Math.random()*128, Math.random()*128, 1, 1);
-  }
-  var wallTex = new THREE.CanvasTexture(wallCanvas);
-  wallTex.wrapS = THREE.RepeatWrapping;
-  wallTex.wrapT = THREE.RepeatWrapping;
-  wallTex.repeat.set(4, 3);
-  var wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.95, metalness: 0 });
-  var wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), wallMat);
-  wall.position.set(0, 0.8, -4);
-  wall.receiveShadow = true;
-  scene.add(wall);
 
   /* ---- mouse parallax ---- */
   var targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.4;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.9;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.2;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.7;
   });
 
-  /* ---- tag CRT for raycaster ---- */
-  crtGroup.traverse(function(child){ if(child.isMesh) child.userData.isCRT = true; });
-
-  /* ---- terminal overlay ---- */
-  function showTerminalOverlay(){
-    if (document.getElementById('crt-terminal-overlay')) return;
-    var overlay = document.createElement('div');
-    overlay.id = 'crt-terminal-overlay';
-    overlay.innerHTML = [
-      '<div style="max-width:600px;padding:40px;border:1px solid #33cc33;box-shadow:0 0 20px rgba(51,204,51,.15);">',
-      '<div style="font-size:0.75em;opacity:0.5;margin-bottom:8px;">~/workspace $ cat whoami.txt</div>',
-      '<div style="font-size:1.1em;margin-bottom:6px;">> <strong>Mobin Shakeri</strong></div>',
-      '<div style="margin-bottom:6px;">> Backend Developer</div>',
-      '<div style="margin-bottom:20px;opacity:0.7;">> Specializing in APIs, Distributed Systems &amp; Infrastructure</div>',
-      '<div style="font-size:0.75em;opacity:0.5;margin-bottom:8px;">~/workspace $ cat philosophy.txt</div>',
-      '<div style="font-style:italic;margin-bottom:20px;font-size:1.05em;">"I see code as a craft,<br/>not just a tool for rapid production."</div>',
-      '<div style="font-size:0.75em;opacity:0.5;margin-bottom:8px;">~/workspace $ ls -la stack/</div>',
-      '<div style="display:flex;flex-wrap:wrap;gap:10px;"><span>.py</span><span>.js</span><span>.cs</span><span>.sql</span><span>Docker</span><span>Redis</span><span>RabbitMQ</span><span>Linux</span></div>',
-      '<div style="text-align:center;margin-top:30px;font-size:0.7em;opacity:0.4;">[ Click anywhere to close ]</div>',
-      '</div>'
-    ].join('');
-    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(6,20,6,.94);color:#33cc33;font-family:"JetBrains Mono",monospace;z-index:10000;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.95rem;line-height:1.7;';
-    overlay.onclick = function(){ overlay.remove(); };
-    document.body.appendChild(overlay);
-  }
-
-  /* ---- raycaster: CRT → terminal, books → projects ---- */
+  /* ---- raycaster for hover + click ---- */
   var raycaster = new THREE.Raycaster();
   var mouse = new THREE.Vector2();
-  canvas.addEventListener('click', function(e){
+  var hoveredNode = null;
+  var activeNode = null;
+
+  function getIntersectedNode(e){
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
-    var intersects = raycaster.intersectObjects([bookGroup, crtGroup], true);
-    if (intersects.length > 0){
-      if (intersects[0].object.userData.isCRT){
-        showTerminalOverlay();
-      } else {
-        var projectSection = document.getElementById('projects');
-        if (projectSection) projectSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    var hits = raycaster.intersectObjects(nodeMeshes, false);
+    if (hits.length > 0 && hits[0].object.userData.folderId){
+      var fid = hits[0].object.userData.folderId;
+      for (var i = 0; i < nodeGroups.length; i++){
+        if (nodeGroups[i].userData.id === fid) return nodeGroups[i];
       }
     }
+    return null;
+  }
+
+  canvas.addEventListener('mousemove', function(e){
+    var nd = getIntersectedNode(e);
+    if (hoveredNode && hoveredNode !== nd){
+      // unhover
+      hoveredNode.userData.glowMat.opacity = 0;
+      hoveredNode.scale.set(1, 1, 1);
+      hoveredNode.position.z = hoveredNode.userData.baseZ;
+      hoveredNode.children.forEach(function(ch){
+        if (ch.material && ch.material === matFolderHover) ch.material = matFolderBody;
+      });
+      hoveredNode = null;
+      canvas.style.cursor = 'default';
+    }
+    if (nd && nd !== hoveredNode){
+      hoveredNode = nd;
+      nd.userData.glowMat.opacity = 0.35;
+      nd.scale.set(1.08, 1.08, 1.08);
+      nd.position.z = nd.userData.baseZ + 0.15;
+      nd.children.forEach(function(ch){
+        if (ch.userData && ch.userData.folderId && ch.material === matFolderBody) ch.material = matFolderHover;
+      });
+      canvas.style.cursor = 'pointer';
+    }
   });
-  canvas.style.cursor = 'pointer';
+
+  canvas.addEventListener('click', function(e){
+    var nd = getIntersectedNode(e);
+    if (!nd) return;
+
+    // clear previous active
+    if (activeNode && activeNode !== nd){
+      activeNode.userData.glowMat.opacity = 0;
+    }
+    activeNode = nd;
+    nd.userData.glowMat.opacity = 0.45;
+
+    var target = nd.userData.target;
+    var el = document.getElementById(target);
+    if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  });
 
   function resize(){
     var w = canvas.clientWidth, h = canvas.clientHeight;
@@ -695,28 +489,34 @@ function initHeroScene(){
     requestAnimationFrame(animate);
     if (!running) return;
     var t = clock.getElapsedTime();
-    var dt = Math.min(clock.getDelta(), 0.05);
 
     smX += (targetMX - smX) * 0.025;
     smY += (targetMY - smY) * 0.025;
-    camera.position.x = (DESK_X - 1) + smX * 0.5;
-    camera.position.y = 1.6 + smY * 0.6;
-    camera.lookAt(DESK_X + smX * 0.2, -0.4 + smY * 0.15, 0);
+    camera.position.x = (DESK_X - 0.8) + smX * 0.4;
+    camera.position.y = 1.2 + smY * 0.5;
+    camera.lookAt(DESK_X + smX * 0.15, smY * 0.12, 0);
 
-    // screen typing animation
     if (!prefersReducedMotion){
-      updateCrtText(t);
-      // animate dust particles
-      var posAttr = dustPoints.geometry.attributes.position;
-      var arr = posAttr.array;
+      // subtle floating for file nodes
+      nodeGroups.forEach(function(grp, i){
+        var phase = i * 0.8;
+        grp.position.y = grp.userData.baseY + Math.sin(t * 0.6 + phase) * 0.04;
+      });
+
+      // dust animation
+      var arr = dustPoints.geometry.attributes.position.array;
       for (var di = 0; di < dustCount; di++){
-        arr[di*3+1] += Math.sin(t * 1.8 + di) * 0.0005;
-        arr[di*3]   += Math.cos(t * 1.3 + di) * 0.0003;
-        // keep particles in range
-        if (arr[di*3+1] > 2.5) arr[di*3+1] = 0.5;
-        if (arr[di*3+1] < 0.3) arr[di*3+1] = 2.0;
+        arr[di*3+1] += Math.sin(t * 1.5 + di) * 0.0004;
+        if (arr[di*3+1] > 2) arr[di*3+1] = 0.3;
+        if (arr[di*3+1] < 0.2) arr[di*3+1] = 1.5;
       }
-      posAttr.needsUpdate = true;
+      dustPoints.geometry.attributes.position.needsUpdate = true;
+
+      // active node pulse
+      if (activeNode){
+        var pulse = 0.35 + Math.sin(t * 3) * 0.15;
+        activeNode.userData.glowMat.opacity = pulse;
+      }
     }
 
     renderer.render(scene, camera);
