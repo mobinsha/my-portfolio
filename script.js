@@ -19,165 +19,56 @@ const COLORS = {
 const ACCENT_RGB = getVar('--accent-rgb') || '212,175,55';
 
 /* ==========================================================================
-   1. LOADING SCREEN — Terminal SSH Edition
-      Types commands like a real SSH session. Progress bar tracks actual
-      resource loading, not a fake timer. Adapts speed to connection.
+   1. LOADING SCREEN — Minimal terminal + progress bar
    ========================================================================== */
 function runLoader(onDone){
-  const loader = document.getElementById('loader');
-  const terminal = document.getElementById('loaderTerminal');
-  const bar = document.getElementById('loaderBarFill');
-  const percentEl = document.getElementById('loaderPercent');
+  var loader = document.getElementById('loader');
+  var terminal = document.getElementById('loaderTerminal');
+  var bar = document.getElementById('loaderBarFill');
+  var percentEl = document.getElementById('loaderPercent');
 
-  // ── Track REAL resource loading ──
-  const tracked = Array.from(document.querySelectorAll('img, script[src], link[rel="stylesheet"]'));
-  const totalRes = tracked.length + 1; // +1 for fonts
-  var loadedRes = 0;
-  var loadComplete = document.readyState === 'complete';
+  var lines = [
+    '<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev',
+    '<span class="term-dim">Connecting...</span>',
+    '<span class="term-ok">Access granted.</span>',
+    '<span class="term-header-box">All systems operational. Welcome, Mobin Shakeri.</span>',
+  ];
 
-  tracked.forEach(function(el){
-    if (el.complete || el.readyState === 'complete' || el.readyState === 4) loadedRes++;
-    else {
-      el.addEventListener('load', function(){ loadedRes++; });
-      el.addEventListener('error', function(){ loadedRes++; }); // don't stall on broken assets
+  // ── Show terminal lines with simple stagger ──
+  if (prefersReducedMotion) {
+    terminal.innerHTML = lines.map(function(l){ return '<div class="term-line">' + l + '</div>'; }).join('');
+  } else {
+    var shown = 0;
+    function showNext(){
+      if (shown >= lines.length) return;
+      var div = document.createElement('div');
+      div.className = 'term-line';
+      div.innerHTML = lines[shown];
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+      shown++;
+      setTimeout(showNext, 280);
     }
-  });
-  document.fonts.ready.then(function(){ loadedRes++; });
-  window.addEventListener('load', function(){ loadComplete = true; loadedRes = totalRes; });
-  if (loadComplete) loadedRes = totalRes;
-
-  var currentProgress = 0;
-
-  // ── Smooth progress bar (driven by real resources) ──
-  function updateProgress(){
-    var clamped = Math.min(loadedRes, totalRes);
-    var target = loadComplete ? 100 : Math.min(99, (clamped / totalRes) * 100);
-    currentProgress += (target - currentProgress) * 0.15;
-    if (loadComplete && currentProgress > 99.5) currentProgress = 100;
-    var val = Math.floor(currentProgress);
-    bar.style.width = val + '%';
-    percentEl.textContent = val + '%';
-    if (currentProgress < 100 || !loadComplete) requestAnimationFrame(updateProgress);
+    setTimeout(showNext, 180);
   }
 
-  // ── Terminal SSH sequence ──
-  function termLine(html){ var d = document.createElement('div'); d.className = 'term-line'; d.innerHTML = html; return d; }
-
-  function autoScroll(){ terminal.scrollTop = terminal.scrollHeight; }
-
-  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-
-  async function typeLine(el, text, speed){
-    var content = el.innerHTML;
-    for (var i = 0; i < text.length; i++){
-      el.innerHTML = content + text.substring(0, i + 1) + '<span class="term-cursor">_</span>';
-      autoScroll();
-      await sleep(speed);
+  // ── Simple progress bar over 1.2s ──
+  var duration = 1200;
+  var start = performance.now();
+  function tick(now){
+    var p = Math.min((now - start) / duration, 1);
+    bar.style.width = Math.round(p * 100) + '%';
+    percentEl.textContent = Math.round(p * 100) + '%';
+    if (p < 1) {
+      requestAnimationFrame(tick);
+    } else {
+      setTimeout(function(){
+        loader.classList.add('loader-hidden');
+        onDone();
+      }, 200);
     }
-    el.innerHTML = content + text;
   }
-
-  async function playTerminal(){
-    if (prefersReducedMotion) {
-      // Instant — no typing animation
-      terminal.innerHTML = [
-        '<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev',
-        '<span class="term-dim">Connecting to resume.shakeri.dev...</span>',
-        '<span class="term-dim">Authenticating using public key...</span>',
-        '<span class="term-ok">Access granted.</span>',
-        '<span class="term-header-box">Welcome, Mobin Shakeri. System operational.</span>',
-        '<span class="term-prompt">$</span> cat /etc/motd',
-        '<span class="term-accent">╔══════════════════════════════════╗</span>',
-        '<span class="term-accent">║</span>   Mobin Shakeri — Backend Engineer   <span class="term-accent">║</span>',
-        '<span class="term-accent">╚══════════════════════════════════╝</span>',
-        '<span class="term-prompt">$</span> loading modules...',
-        '  <span class="term-ok">[OK]</span> About',
-        '  <span class="term-ok">[OK]</span> Tech Stack',
-        '  <span class="term-ok">[OK]</span> Skills',
-        '  <span class="term-ok">[OK]</span> Projects',
-        '  <span class="term-ok">[OK]</span> Experience',
-        '  <span class="term-ok">[OK]</span> Contact',
-      ].map(function(l){ return '<div class="term-line">' + l + '</div>'; }).join('');
-      autoScroll();
-      while (currentProgress < 100 || !loadComplete) await sleep(50);
-      terminal.innerHTML += '<div class="term-line"><span class="term-prompt">$</span> <span class="term-ok">All systems operational. Welcome.</span></div>';
-      autoScroll();
-      await sleep(300);
-      loader.classList.add('loader-hidden');
-      onDone();
-      return;
-    }
-
-    terminal.innerHTML = '';
-    var fast = loadComplete;
-
-    function isFast(){ return loadComplete || currentProgress > 90; }
-
-    // ── SSH connection ──
-    var line1 = termLine('<span class="term-prompt">$</span> ');
-    terminal.appendChild(line1);
-    await typeLine(line1, 'ssh mobin@resume.shakeri.dev', isFast() ? 2 : 20);
-    await sleep(isFast() ? 10 : 160);
-
-    terminal.appendChild(termLine('<span class="term-dim">Connecting to resume.shakeri.dev...</span>'));
-    autoScroll(); await sleep(isFast() ? 5 : 200);
-
-    terminal.appendChild(termLine('<span class="term-dim">Authenticating using public key...</span>'));
-    autoScroll(); await sleep(isFast() ? 5 : 140);
-
-    terminal.appendChild(termLine('<span class="term-ok">Access granted.</span>'));
-    autoScroll(); await sleep(isFast() ? 5 : 100);
-
-    terminal.appendChild(termLine('<span class="term-header-box">Welcome, Mobin Shakeri. System operational.</span>'));
-    autoScroll(); await sleep(isFast() ? 10 : 200);
-
-    // ── MOTD (message of the day) ──
-    var lineMotd = termLine('<span class="term-prompt">$</span> ');
-    terminal.appendChild(lineMotd);
-    await typeLine(lineMotd, 'cat /etc/motd', isFast() ? 1 : 18);
-    await sleep(isFast() ? 5 : 120);
-
-    terminal.appendChild(termLine('<span class="term-accent">╔══════════════════════════════════╗</span>'));
-    autoScroll(); await sleep(isFast() ? 2 : 40);
-    terminal.appendChild(termLine('<span class="term-accent">║</span>   Mobin Shakeri — Backend Dev   <span class="term-accent">║</span>'));
-    autoScroll(); await sleep(isFast() ? 2 : 40);
-    terminal.appendChild(termLine('<span class="term-accent">╚══════════════════════════════════╝</span>'));
-    autoScroll(); await sleep(isFast() ? 8 : 160);
-
-    // ── Loading modules ──
-    var lineLoad = termLine('<span class="term-prompt">$</span> ');
-    terminal.appendChild(lineLoad);
-    await typeLine(lineLoad, 'loading modules...', isFast() ? 1 : 18);
-    await sleep(isFast() ? 3 : 100);
-
-    var modules = ['About', 'Tech Stack', 'Skills', 'Projects', 'Experience', 'Contact'];
-    for (var m = 0; m < modules.length; m++){
-      terminal.appendChild(termLine('  <span class="term-ok">[OK]</span> ' + modules[m]));
-      autoScroll();
-      await sleep(isFast() ? 2 : (60 + Math.random() * 80));
-    }
-
-    // ── Final blinking prompt ──
-    var finalLine = termLine('<span class="term-prompt">$</span> <span class="term-cursor">_</span>');
-    terminal.appendChild(finalLine);
-    autoScroll();
-
-    // ── Wait for REAL page load to complete ──
-    while (currentProgress < 100 || !loadComplete){
-      await sleep(50);
-    }
-
-    // ── Grand finale ──
-    finalLine.innerHTML = '<span class="term-prompt">$</span> <span class="term-ok">All systems operational. Welcome.</span>';
-    autoScroll();
-    await sleep(400);
-
-    loader.classList.add('loader-hidden');
-    onDone();
-  }
-
-  requestAnimationFrame(updateProgress);
-  playTerminal();
+  requestAnimationFrame(tick);
 }
 
 /* ==========================================================================
