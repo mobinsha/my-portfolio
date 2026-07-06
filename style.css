@@ -897,13 +897,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 /* ==========================================================================
    RTL — FARSI LAYOUT
    ========================================================================== */
-[dir="rtl"] body,[dir="rtl"] button,[dir="rtl"] input,[dir="rtl"] textarea{font-family:'IRANYekanXFaNum',var(--font-body);}
-[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{font-family:'IRANYekanXFaNum',var(--font-display);}
+[dir="rtl"] body,[dir="rtl"] button,[dir="rtl"] input,[dir="rtl"] textarea{font-family:'IRANYekanXFaNum','Tahoma',var(--font-body);}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{font-family:'IRANYekanXFaNum','Tahoma',var(--font-display);}
 
 /* ── about bg text font for Farsi ── */
-[dir="rtl"] .about-bg-text{font-family:'IRANYekanXFaNum',var(--font-display);}
+[dir="rtl"] .about-bg-text{font-family:'IRANYekanXFaNum','Tahoma',var(--font-display);font-size:clamp(3.5rem,9vw,10rem);}
 [dir="rtl"] .about-bg-top{gap:clamp(4px,1.2vw,12px);}
-[dir="rtl"] .about-bg-text{font-size:clamp(3.5rem,9vw,10rem);}
 
 /* ── nav ── */
 [dir="rtl"] .nav-links{flex-direction:row;}
