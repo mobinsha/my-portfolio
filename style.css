@@ -160,19 +160,48 @@ p{margin:0;}
 .app-visible{opacity:1;transition:opacity 1s var(--ease-out);}
 
 /* ==========================================================================
-   NAVBAR
+   NAVBAR  —  starts edge-to-edge, detaches into a floating rounded pill on scroll
    ========================================================================== */
 .navbar{
-  position:fixed;top:0;left:0;right:0;z-index:500;
+  position:fixed;top:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:100%;z-index:500;
   padding:22px 0;
-  transition:padding .35s var(--ease-out), background .35s, border-color .35s, backdrop-filter .35s;
-  border-bottom:1px solid transparent;
+  border-radius:0;
+  border:1px solid transparent;
+  background:transparent;
+  box-shadow:none;
+  transition:
+    padding  .35s var(--ease-out),
+    top      .5s  cubic-bezier(.34,1.56,.64,1),
+    width    .5s  var(--ease-out),
+    max-width .5s  var(--ease-out),
+    border-radius .5s cubic-bezier(.34,1.56,.64,1),
+    border   .35s var(--ease-out),
+    background .4s var(--ease-out),
+    backdrop-filter .4s var(--ease-out),
+    box-shadow .5s cubic-bezier(.34,1.56,.64,1);
 }
 .navbar.scrolled{
-  padding:14px 0;
-  background:rgba(11,17,32,.72);
-  backdrop-filter:blur(16px) saturate(140%);
-  border-bottom:1px solid var(--border);
+  top:14px;
+  width:calc(100% - 36px);
+  max-width:var(--container);
+  padding:12px 0;
+  background:rgba(9,9,11,.78);
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(63,63,70,.45);
+  border-radius:20px;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,.55),
+    0 1px 0 rgba(255,255,255,.04) inset;
+}
+@media (max-width:900px){
+  .navbar.scrolled{
+    top:8px;
+    width:calc(100% - 16px);
+    border-radius:14px;
+    padding:10px 0;
+  }
 }
 .nav-inner{
   max-width:var(--container);margin:0 auto;padding:0 32px;
