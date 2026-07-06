@@ -879,6 +879,94 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 }
 
 /* ==========================================================================
+   LANG TOGGLE BUTTON
+   ========================================================================== */
+.lang-toggle{
+  background:none;border:1px solid var(--border);
+  color:var(--text-secondary);font-family:var(--font-mono);
+  font-size:.8125rem;padding:6px 14px;border-radius:100px;cursor:pointer;
+  transition:border-color .25s, color .25s, background .25s;
+  margin:0 6px;
+}
+.lang-toggle:hover{border-color:var(--accent);color:var(--accent-hover);background:rgba(var(--accent-rgb),.06);}
+
+/* ==========================================================================
+   RTL — FARSI LAYOUT
+   ========================================================================== */
+[dir="rtl"] body,[dir="rtl"] button,[dir="rtl"] input,[dir="rtl"] textarea{font-family:'Tahoma',var(--font-body);}
+[dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{font-family:'Tahoma',var(--font-display);}
+
+/* ── nav ── */
+[dir="rtl"] .nav-links{flex-direction:row;}
+[dir="rtl"] .mobile-menu{right:auto;left:0;transform:translateX(-100%);border-left:none;border-right:1px solid var(--border);}
+[dir="rtl"] .mobile-menu.open{transform:translateX(0);}
+
+/* ── hero ── */
+[dir="rtl"] .hero-sub{direction:rtl;}
+
+/* ── about ── */
+[dir="rtl"] .about-text{direction:rtl;}
+[dir="rtl"] .about-philosophy{border-left:none;border-right:2px solid var(--accent);border-radius:10px 0 0 10px;}
+[dir="rtl"] .about-frame-tag{right:auto;left:-16px;}
+[dir="rtl"] .about-meta .meta-label{text-align:right;}
+
+/* ── skills ── */
+[dir="rtl"] .skill-card-top{flex-direction:row;}
+[dir="rtl"] .lang-bar-label{text-align:left;}
+[dir="rtl"] .lang-bar-score{text-align:right;}
+
+/* ── projects ── */
+[dir="rtl"] .project-body{direction:rtl;}
+[dir="rtl"] .project-links{flex-direction:row;}
+
+/* ── timeline ── */
+[dir="rtl"] .timeline::before{left:auto;right:19px;}
+[dir="rtl"] .timeline-item{padding-left:0;padding-right:64px;}
+[dir="rtl"] .timeline-dot{left:auto;right:11px;}
+
+/* ── contact ── */
+[dir="rtl"] .contact-note{border-left:none;border-right:2px solid var(--accent);border-radius:10px 0 0 10px;}
+[dir="rtl"] .contact-frame-tag{right:auto;left:-16px;}
+[dir="rtl"] .contact-desc{direction:rtl;}
+[dir="rtl"] .form-group label{text-align:right;}
+
+/* ── footer ── */
+[dir="rtl"] .footer-nav{direction:rtl;}
+[dir="rtl"] .footer-copy{direction:rtl;}
+
+/* ── back-to-top ── */
+[dir="rtl"] .back-to-top{right:auto;left:28px;}
+
+/* ── loader / terminal stays LTR (code) ── */
+[dir="rtl"] .loader-terminal,[dir="rtl"] .term-line,[dir="rtl"] .term-body{direction:ltr;text-align:left;}
+
+/* ── hero title stays LTR (name in English) ── */
+[dir="rtl"] .hero-title .line:first-child{direction:ltr;}
+
+/* ── responsive RTL overrides ── */
+@media (max-width:900px){
+  [dir="rtl"] .timeline::before{right:15px;}
+  [dir="rtl"] .timeline-item{padding-right:48px;}
+  [dir="rtl"] .timeline-dot{right:7px;}
+}
+@media (max-width:640px){
+  [dir="rtl"] .timeline::before{right:12px;}
+  [dir="rtl"] .timeline-item{padding-right:38px;}
+  [dir="rtl"] .timeline-dot{right:5px;}
+  [dir="rtl"] .about-frame-tag{left:-8px;}
+  [dir="rtl"] .contact-frame-tag{left:-8px;}
+  [dir="rtl"] .project-links{flex-direction:column;}
+  [dir="rtl"] .hero-cta{flex-direction:column;align-items:stretch;}
+}
+@media (max-width:480px){
+  [dir="rtl"] .timeline::before{right:10px;}
+  [dir="rtl"] .timeline-item{padding-right:32px;}
+  [dir="rtl"] .timeline-dot{right:3px;}
+  [dir="rtl"] .back-to-top{right:auto;left:16px;}
+  [dir="rtl"] .about-meta{flex-direction:column;}
+}
+
+/* ==========================================================================
    RESPONSIVE — 480px (small phones)
    ========================================================================== */
 @media (max-width:480px){

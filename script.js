@@ -5,7 +5,157 @@
 
 'use strict';
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ==========================================================================
+   0. i18n — BILINGUAL SUPPORT (English + Farsi)
+   ========================================================================== */
+var LANG = localStorage.getItem('lang') || 'en';
+if (LANG === 'fa') {
+  document.documentElement.setAttribute('dir', 'rtl');
+  document.documentElement.setAttribute('lang', 'fa');
+}
+
+var T = {
+  en: {
+    nav: { about:'About', stack:'Stack', skills:'Skills', projects:'Projects', experience:'Experience', contact:'Contact', cta:"Let's talk" },
+    contact_links: { email:'Email', linkedin:'LinkedIn', gitlab:'GitLab', telegram:'Telegram', discord:'Discord', instagram:'Instagram', facebook:'Facebook' },
+    hero: { eyebrow:'SENIOR BACKEND ENGINEER', tagline:'architecting resilient<br/>backend infrastructure.', sub:'Backend Engineer specializing in distributed systems, high-throughput APIs,<br/>and event-driven architectures — the quiet infrastructure that powers products at scale.', btn_projects:'View Projects', btn_cv:'Download CV', stat_exp:'Years Experience', stat_proj:'Projects Shipped', stat_uptime:'% Uptime Mindset', scroll:'Scroll' },
+    about: { title:'The engine behind the interface.',
+      p1:"I'm Mobin Shakeri — a 17-year-old backend developer and CS student at Sampad Amirkabir High School in Mashhad, Iran. For over three years I've worked deep in the backend stack, shipping production systems across remote and in-person teams — designing APIs, modeling databases, and debugging race conditions at 2am.",
+      p2:"Beyond writing code, I'm obsessed with understanding how things actually work under the hood — the computer science fundamentals, the software architecture decisions, and the internals of the tools I use every day. I believe the best developer isn't the one who memorizes the most frameworks, but the one who knows why a database chooses one index over another, why a message queue beats a cron job, and when not to microservice.",
+      p3:"I love building. Taking a raw idea and turning it into something real — something that runs, scales, and solves a problem — that's what gets me excited. Every project is a chance to learn something new, break something old, and build it back better.",
+      quote:'My philosophy — "Programming is understanding."',
+      meta_based:'Based in', meta_focus:'Focus', meta_status:'Status',
+      meta_loc:'Mashhad, Iran', meta_focus_val:'APIs · Databases · Infra', meta_status_val:'Open to work',
+      tag:'system.online' },
+    stack: { eyebrow:'TECH STACK', title:'Tools that run in production.' },
+    skills: { eyebrow:'SKILLS', title:'Organized by layer, not by hype.',
+      english:'English', eng_sub:'Upper Intermediate — CEFR', eng_items:['B2 — Upper Intermediate'],
+      cat_lang:'Languages', cat_be:'Backend Frameworks', cat_db:'Databases', cat_devops:'DevOps & Infrastructure', cat_sys:'System Design', cat_vc:'Version Control', cat_tools:'Tools', cat_design:'Design',
+      lang_items:['Python','JavaScript','TypeScript','C#','Java'],
+      be_items:['Django','Django REST Framework','Express.js','NestJS','Node.js'],
+      db_items:['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'],
+      devops_items:['Docker','Linux','RabbitMQ'],
+      sys_items:['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'],
+      vc_items:['Git','GitHub','GitLab'],
+      tools_items:['npm','Yarn','Socket.IO','n8n'],
+      design_items:['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'],
+      reading:'Reading', writing:'Writing', speaking:'Speaking', listening:'Listening', grammar:'Grammar' },
+    projects: { eyebrow:'FEATURED PROJECTS', title:'Systems, not just screens.',
+      idx_fmt:'0{idx} / 0{total}', github_btn:'GitHub →', demo_btn:'Live Demo',
+      p1_title:'Sampad Amirkabir — School Portal', p1_desc:"Official website for Iran's first independent Sampad vocational school, featuring news, events, galleries, and an admin dashboard — deployed with Docker on a production VPS.",
+      p2_title:'Distributed Task Queue Platform', p2_desc:'Production-grade job processing platform leveraging RabbitMQ for message brokering and Redis for caching — with automatic retries, dead-letter queues, and real-time monitoring.',
+      p3_title:'Multi-Tenant SaaS API', p3_desc:'Multi-tenant REST and WebSocket API with row-level security, per-tenant rate limiting, and unified authentication supporting both SSO and API key access patterns.',
+      p4_title:'Real-Time Analytics Pipeline', p4_desc:'High-throughput event ingestion pipeline processing millions of daily events into Elasticsearch, backed by a Redis caching layer that keeps dashboard queries under 50ms.' },
+    experience: { eyebrow:'EXPERIENCE', title:'A timeline of shipped systems.',
+      e1_date:'Mar 2026', e1_role:'1st Place — Hamtatec Exhibition', e1_company:'Sampad Amirkabir Technical School', e1_desc:'Won first place at the school-wide tech exhibition with my team, showcasing a full-stack project built from the ground up.',
+      e2_date:'Aug — Dec 2025', e2_role:'Backend Developer (Remote)', e2_company:'Arico B2B — Trading Platform', e2_desc:'Worked remotely with an experienced professional team on a B2B trading platform for 4 months. Contributed to real production features before the collaboration window closed.',
+      e3_date:'Sep 2024 — Present', e3_role:'CS Student & Team Lead', e3_company:'Sampad Amirkabir Technical School', e3_desc:'Where I started building my own teams. Led my first group projects, gained hands-on experience, and turned classroom concepts into working software.',
+      e4_date:'Mar 2023 — Mar 2024', e4_role:'Intern', e4_company:'Lotus Technology', e4_desc:'Where it all started. Spent a year learning web fundamentals, databases, and core development concepts alongside a supportive engineering team — the foundation everything else was built on.' },
+    contact: { eyebrow:'CONTACT', title:"Let's build something that scales.",
+      desc:"Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch? I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a long-term build, I'll bring the same energy to both.",
+      note:"I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.",
+      term_title:'contact.sh', term_line1:'$ ssh mobin@backend.dev', term_line2:'$ echo "Let\'s collaborate" > proposal.md', term_line3:'$ ./ship.sh --production', term_line4:'▌ Ready for your message...',
+      term_tag:'inbox.open',
+      form_name:'Name', form_email:'Email', form_subject:'Subject', form_message:'Message',
+      ph_name:'Your name', ph_email:'you@email.com', ph_subject:"What's this about?", ph_message:'Tell me about your project...',
+      btn_send:'Send Message', form_sending:'Opening your email client…' },
+    footer: { copy:'© {year} Mobin Shakeri. All systems operational.', built:'Designed & Built by <strong>Mobin</strong>' },
+    loader: { l1:'$ ssh mobin@resume.shakeri.dev', l2:'Connecting...', l3:'Access granted.', l4:'All systems operational. Welcome, Mobin Shakeri.' },
+    lang_toggle:'FA'
+  },
+
+  fa: {
+    nav: { about:'درباره من', stack:'تکنولوژی‌ها', skills:'مهارت‌ها', projects:'پروژه‌ها', experience:'تجربیات', contact:'تماس', cta:'ارتباط با من' },
+    contact_links: { email:'ایمیل', linkedin:'لینکدین', gitlab:'گیت‌لب', telegram:'تلگرام', discord:'دیسکورد', instagram:'اینستاگرام', facebook:'فیسبوک' },
+    hero: { eyebrow:'مهندس ارشد بک‌اند', tagline:'معماری زیرساخت‌های بک‌اند<br/>مقاوم و مقیاس‌پذیر.', sub:'مهندس بک‌اند متخصص در سیستم‌های توزیع‌شده، APIهای پرترافیک<br/>و معماری‌های رویدادمحور — زیرساخت آرامی که محصولات را در مقیاس بالا قدرت می‌بخشد.', btn_projects:'مشاهده پروژه‌ها', btn_cv:'دانلود رزومه', stat_exp:'سال تجربه', stat_proj:'پروژه انجام‌شده', stat_uptime:'٪ ذهنیت آپتایم', scroll:'اسکرول' },
+    about: { title:'موتور پشت رابط کاربری.',
+      p1:'من مبین شاکری هستم — توسعه‌دهنده ۱۷ ساله بک‌اند و دانشجوی علوم کامپیوتر در هنرستان سمپاد امیرکبیر مشهد. بیش از سه سال است که در لایه‌های عمیق بک‌اند کار می‌کنم، سیستم‌های پروداکشن را در تیم‌های راه دور و حضوری تحویل داده‌ام — طراحی API، مدل‌سازی دیتابیس، و دیباگ کردن race conditionها ساعت ۲ نصف شب.',
+      p2:'فراتر از کد زدن، من شیفته درک اینم که چیزها واقعاً چطور زیر کاپوت کار می‌کنن — مبانی علوم کامپیوتر، تصمیم‌های معماری نرم‌افزار، و internals ابزارهایی که هر روز استفاده می‌کنم. من معتقدم بهترین برنامه‌نویس کسی نیست که بیشترین فریم‌ورک را حفظ کرده، بلکه کسی است که می‌داند چرا دیتابیس یک ایندکس را به دیگری ترجیح می‌دهد، چرا message queue از cron job بهتر است، و کی نباید میکروسرویس ساخت.',
+      p3:'من عاشق ساختنم. گرفتن یه ایده خام و تبدیلش به یه چیز واقعی — چیزی که اجرا بشه، مقیاس بگیره، و مشکلی رو حل کنه — این چیزیه که منو هیجان‌زده می‌کنه. هر پروژه یه فرصته برای یادگیری یه چیز جدید، شکستن یه چیز قدیمی، و ساختن دوباره‌اش بهتر از قبل.',
+      quote:'فلسفه من — "برنامه‌نویسی یعنی فهمیدن."',
+      meta_based:'مستقر در', meta_focus:'تمرکز', meta_status:'وضعیت',
+      meta_loc:'مشهد، ایران', meta_focus_val:'APIها · دیتابیس‌ها · زیرساخت', meta_status_val:'آماده همکاری',
+      tag:'system.online' },
+    stack: { eyebrow:'تکنولوژی‌ها', title:'ابزارهایی که در پروداکشن کار می‌کنند.' },
+    skills: { eyebrow:'مهارت‌ها', title:'سازمان‌دهی بر اساس لایه، نه هایپ.',
+      english:'زبان انگلیسی', eng_sub:'متوسط رو به بالا — CEFR', eng_items:['B2 — متوسط رو به بالا'],
+      cat_lang:'زبان‌های برنامه‌نویسی', cat_be:'فریم‌ورک‌های بک‌اند', cat_db:'پایگاه‌های داده', cat_devops:'دواپس و زیرساخت', cat_sys:'طراحی سیستم', cat_vc:'کنترل نسخه', cat_tools:'ابزارها', cat_design:'طراحی',
+      lang_items:['Python','JavaScript','TypeScript','C#','Java'],
+      be_items:['Django','Django REST Framework','Express.js','NestJS','Node.js'],
+      db_items:['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'],
+      devops_items:['Docker','Linux','RabbitMQ'],
+      sys_items:['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'],
+      vc_items:['Git','GitHub','GitLab'],
+      tools_items:['npm','Yarn','Socket.IO','n8n'],
+      design_items:['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'],
+      reading:'خواندن', writing:'نوشتن', speaking:'صحبت کردن', listening:'شنیدن', grammar:'گرامر' },
+    projects: { eyebrow:'پروژه‌های منتخب', title:'سیستم، نه فقط رابط کاربری.',
+      idx_fmt:'0{idx} / 0{total}', github_btn:'گیت‌هاب →', demo_btn:'دموی زنده',
+      p1_title:'پرتال هنرستان سمپاد امیرکبیر', p1_desc:'وب‌سایت رسمی اولین هنرستان سمپاد مستقل کشور، شامل اخبار، رویدادها، گالری و پنل مدیریت — مستقر با داکر روی سرور پروداکشن.',
+      p2_title:'پلتفرم صف وظایف توزیع‌شده', p2_desc:'پلتفرم پردازش وظایف در سطح پروداکشن با RabbitMQ برای مسیریابی پیام و Redis برای کش — با تلاش مجدد خودکار، صف‌های dead-letter و مانیتورینگ بلادرنگ.',
+      p3_title:'API چندمستاجری SaaS', p3_desc:'API چندمستاجری REST و WebSocket با امنیت سطح سطر، محدودیت نرخ به‌ازای هر مستاجر، و احراز هویت یکپارچه با پشتیبانی از SSO و API Key.',
+      p4_title:'پایپلاین آنالیتیکس بلادرنگ', p4_desc:'پایپلاین دریافت رویداد با توان عملیاتی بالا که میلیون‌ها رویداد روزانه را وارد Elasticsearch می‌کند، با لایه کش Redis که کوئری‌های داشبورد را زیر ۵۰ میلی‌ثانیه نگه می‌دارد.' },
+    experience: { eyebrow:'تجربیات', title:'تایملاین سیستم‌های تحویل‌داده‌شده.',
+      e1_date:'مارس ۲۰۲۶', e1_role:'مقام اول — نمایشگاه همتاتک', e1_company:'هنرستان فنی سمپاد امیرکبیر', e1_desc:'به همراه تیمم مقام اول نمایشگاه فناوری مدرسه را کسب کردیم و یک پروژه فول‌استک که از صفر ساخته بودیم را به نمایش گذاشتیم.',
+      e2_date:'اوت تا دسامبر ۲۰۲۵', e2_role:'توسعه‌دهنده بک‌اند (دورکار)', e2_company:'پلتفرم معاملاتی Arico B2B', e2_desc:'به‌مدت ۴ ماه از راه دور با یک تیم حرفه‌ای و باتجربه روی پلتفرم معاملاتی B2B کار کردم. قبل از بسته شدن پنجره همکاری، روی فیچرهای واقعی پروداکشن مشارکت داشتم.',
+      e3_date:'سپتامبر ۲۰۲۴ تا کنون', e3_role:'دانشجوی علوم کامپیوتر و رهبر تیم', e3_company:'هنرستان فنی سمپاد امیرکبیر', e3_desc:'جایی که ساختن تیم‌های خودم را شروع کردم. اولین پروژه‌های گروهی‌ام را رهبری کردم، تجربه عملی به دست آوردم و مفاهیم کلاسی را به نرم‌افزار واقعی تبدیل کردم.',
+      e4_date:'مارس ۲۰۲۳ تا مارس ۲۰۲۴', e4_role:'کارآموز', e4_company:'شرکت لوتوس تکنولوژی', e4_desc:'جایی که همه چیز شروع شد. یک سال را صرف یادگیری مبانی وب، دیتابیس‌ها و مفاهیم اصلی توسعه در کنار یک تیم مهندسی حمایتگر کردم — زیربنایی که همه چیز روی آن ساخته شد.' },
+    contact: { eyebrow:'تماس', title:'بیایید چیزی بسازیم که مقیاس بگیرد.',
+      desc:'یه چالش بک‌اند داری، یه API که نیاز به نجات داره، یا یه سیستم که منتظر طراحی از صفره؟ من همیشه برای مسائل جذاب و پروژه‌های مشارکتی باز هستم — چه یه مشاوره سریع باشه چه یه پروژه بلندمدت، با همون انرژی میام سراغش.',
+      note:'معمولاً زیر ۲۴ ساعت پاسخ می‌دم. اگر پیامت فوریه، توی عنوان اشاره کن — اولویت‌بندیش می‌کنم.',
+      term_title:'contact.sh', term_line1:'$ ssh mobin@backend.dev', term_line2:'$ echo "بیا همکاری کنیم" > proposal.md', term_line3:'$ ./ship.sh --production', term_line4:'▌ آماده دریافت پیام شما...',
+      term_tag:'inbox.open',
+      form_name:'نام', form_email:'ایمیل', form_subject:'موضوع', form_message:'پیام',
+      ph_name:'نام شما', ph_email:'you@email.com', ph_subject:'موضوع چیه؟', ph_message:'درباره پروژه‌ات بگو...',
+      btn_send:'ارسال پیام', form_sending:'در حال باز کردن ایمیل شما…' },
+    footer: { copy:'© {year} مبین شاکری. تمام سیستم‌ها عملیاتی است.', built:'طراحی و توسعه توسط <strong>مبین</strong>' },
+    loader: { l1:'$ ssh mobin@resume.shakeri.dev', l2:'در حال اتصال...', l3:'دسترسی مجاز است.', l4:'تمام سیستم‌ها عملیاتی است. خوش آمدید، مبین شاکری.' },
+    lang_toggle:'EN'
+  }
+};
+
+function t(key) {
+  var keys = key.split('.');
+  var val = T[LANG];
+  for (var i = 0; i < keys.length; i++) {
+    if (!val) return key;
+    val = val[keys[i]];
+  }
+  return val !== undefined ? val : key;
+}
+
+function i18nPage() {
+  // static elements with data-i18n
+  var els = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    var key = el.getAttribute('data-i18n');
+    var translated = t(key);
+    if (translated !== key) el.innerHTML = translated;
+  }
+  // placeholders
+  var phs = document.querySelectorAll('[data-i18n-ph]');
+  for (var i = 0; i < phs.length; i++) {
+    var el = phs[i];
+    var key = el.getAttribute('data-i18n-ph');
+    var translated = t(key);
+    if (translated !== key) el.setAttribute('placeholder', translated);
+  }
+  // page title + meta
+  if (LANG === 'fa') {
+    document.title = 'مبین شاکری — مهندس بک‌اند | سیستم‌های توزیع‌شده و API';
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute('content', 'مبین شاکری — مهندس بک‌اند، سازنده APIهای مقیاس‌پذیر، سیستم‌های توزیع‌شده و معماری‌های رویدادمحور. مستقر در مشهد، ایران.');
+  }
+}
+
+function switchLang() {
+  var next = LANG === 'en' ? 'fa' : 'en';
+  localStorage.setItem('lang', next);
+  location.reload();
+}
+
+var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CSS_VARS = getComputedStyle(document.documentElement);
 const getVar = (name) => CSS_VARS.getPropertyValue(name).trim();
 
@@ -28,10 +178,10 @@ function runLoader(onDone){
   var percentEl = document.getElementById('loaderPercent');
 
   var lines = [
-    '<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev',
-    '<span class="term-dim">Connecting...</span>',
-    '<span class="term-ok">Access granted.</span>',
-    '<span class="term-header-box">All systems operational. Welcome To, Mobin Shakeri Portfolio.</span>',
+    t('loader.l1'),
+    '<span class="term-dim">' + t('loader.l2') + '</span>',
+    '<span class="term-ok">' + t('loader.l3') + '</span>',
+    '<span class="term-header-box">' + t('loader.l4') + '</span>',
   ];
 
   // ── Show terminal lines with simple stagger ──
@@ -564,57 +714,52 @@ const TECH_STACK = [
   { name: 'Socket.IO', icon: 'socketdotio' }
 ];
 
-const SKILLS = [
-  { title: 'English', icon: '🌐', items: ['B2 — Upper Intermediate'], lang: true, scores: [
-    { label: 'Reading', value: 4.0 },
-    { label: 'Writing', value: 3.5 },
-    { label: 'Speaking', value: 4.0 },
-    { label: 'Listening', value: 4.0 },
-    { label: 'Grammar', value: 3.5 },
-  ]},
-  { title: 'Languages', icon: '⌘', items: ['Python','JavaScript','TypeScript','C#','Java'] },
-  { title: 'Backend Frameworks', icon: '⚙', items: ['Django','Django REST Framework','Express.js','NestJS','Node.js'] },
-  { title: 'Databases', icon: '◈', items: ['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'] },
-  { title: 'DevOps & Infrastructure', icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
-  { title: 'System Design', icon: '⬡', items: ['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'] },
-  { title: 'Version Control', icon: '⎇', items: ['Git','GitHub','GitLab'] },
-  { title: 'Tools', icon: '✦', items: ['npm','Yarn','Socket.IO','n8n'] },
-  { title: 'Design', icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
+var SKILL_CATEGORIES = ['lang','lang_items','be_items','db_items','devops_items','sys_items','vc_items','tools_items','design_items'];
+
+function getSkillsData(){
+  return [
+    { title: t('skills.english'), icon: '🌐', items: [t('skills.eng_items')[0] || 'B2 — Upper Intermediate'], lang: true, scores: [
+      { label: t('skills.reading'), value: 4.0 },
+      { label: t('skills.writing'), value: 3.5 },
+      { label: t('skills.speaking'), value: 4.0 },
+      { label: t('skills.listening'), value: 4.0 },
+      { label: t('skills.grammar'), value: 3.5 },
+    ]},
+    { title: t('skills.cat_lang'), icon: '⌘', items: ['Python','JavaScript','TypeScript','C#','Java'] },
+    { title: t('skills.cat_be'), icon: '⚙', items: ['Django','Django REST Framework','Express.js','NestJS','Node.js'] },
+    { title: t('skills.cat_db'), icon: '◈', items: ['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'] },
+    { title: t('skills.cat_devops'), icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
+    { title: t('skills.cat_sys'), icon: '⬡', items: ['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'] },
+    { title: t('skills.cat_vc'), icon: '⎇', items: ['Git','GitHub','GitLab'] },
+    { title: t('skills.cat_tools'), icon: '✦', items: ['npm','Yarn','Socket.IO','n8n'] },
+    { title: t('skills.cat_design'), icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
+  ];
+}
+
+var PROJECT_URLS = [
+  { tech: ['Django','PostgreSQL','Docker'], github: '#', demo: 'https://amirkabirvtsch.ir/' },
+  { tech: ['Node.js','NestJS','RabbitMQ','Redis','Docker'], github: '#', demo: '#' },
+  { tech: ['Django','Django REST Framework','PostgreSQL','Socket.IO'], github: '#', demo: '#' },
+  { tech: ['Express.js','Elasticsearch','Redis','Docker','Linux'], github: '#', demo: '#' },
 ];
 
-const PROJECTS = [
-  {
-    title: 'Sampad Amirkabir — School Portal',
-    desc: 'Official website for Iran\'s first independent Sampad vocational school, featuring news, events, galleries, and an admin dashboard — deployed with Docker on a production VPS.',
-    tech: ['Django','PostgreSQL','Docker'],
-    github: '#', demo: 'https://amirkabirvtsch.ir/',
-  },
-  {
-    title: 'Distributed Task Queue Platform',
-    desc: 'Production-grade job processing platform leveraging RabbitMQ for message brokering and Redis for caching — with automatic retries, dead-letter queues, and real-time monitoring.',
-    tech: ['Node.js','NestJS','RabbitMQ','Redis','Docker'],
-    github: '#', demo: '#',
-  },
-  {
-    title: 'Multi-Tenant SaaS API',
-    desc: 'Multi-tenant REST and WebSocket API with row-level security, per-tenant rate limiting, and unified authentication supporting both SSO and API key access patterns.',
-    tech: ['Django','Django REST Framework','PostgreSQL','Socket.IO'],
-    github: '#', demo: '#',
-  },
-  {
-    title: 'Real-Time Analytics Pipeline',
-    desc: 'High-throughput event ingestion pipeline processing millions of daily events into Elasticsearch, backed by a Redis caching layer that keeps dashboard queries under 50ms.',
-    tech: ['Express.js','Elasticsearch','Redis','Docker','Linux'],
-    github: '#', demo: '#',
-  },
-];
+function getProjectsData(){
+  return [
+    { title: t('projects.p1_title'), desc: t('projects.p1_desc'), tech: PROJECT_URLS[0].tech, github: PROJECT_URLS[0].github, demo: PROJECT_URLS[0].demo },
+    { title: t('projects.p2_title'), desc: t('projects.p2_desc'), tech: PROJECT_URLS[1].tech, github: PROJECT_URLS[1].github, demo: PROJECT_URLS[1].demo },
+    { title: t('projects.p3_title'), desc: t('projects.p3_desc'), tech: PROJECT_URLS[2].tech, github: PROJECT_URLS[2].github, demo: PROJECT_URLS[2].demo },
+    { title: t('projects.p4_title'), desc: t('projects.p4_desc'), tech: PROJECT_URLS[3].tech, github: PROJECT_URLS[3].github, demo: PROJECT_URLS[3].demo },
+  ];
+}
 
-const EXPERIENCE = [
-  { date: 'Mar 2026', role: '1st Place — Hamtatec Exhibition', company: 'Sampad Amirkabir Technical School', desc: 'Won first place at the school-wide tech exhibition with my team, showcasing a full-stack project built from the ground up.' },
-  { date: 'Aug — Dec 2025', role: 'Backend Developer (Remote)', company: 'Arico B2B — Trading Platform', desc: 'Worked remotely with an experienced professional team on a B2B trading platform for 4 months. Contributed to real production features before the collaboration window closed.' },
-  { date: 'Sep 2024 — Present', role: 'CS Student & Team Lead', company: 'Sampad Amirkabir Technical School', desc: 'Where I started building my own teams. Led my first group projects, gained hands-on experience, and turned classroom concepts into working software.' },
-  { date: 'Mar 2023 — Mar 2024', role: 'Intern', company: 'Lotus Technology', desc: 'Where it all started. Spent a year learning web fundamentals, databases, and core development concepts alongside a supportive engineering team — the foundation everything else was built on.' },
-];
+function getExperienceData(){
+  return [
+    { date: t('experience.e1_date'), role: t('experience.e1_role'), company: t('experience.e1_company'), desc: t('experience.e1_desc') },
+    { date: t('experience.e2_date'), role: t('experience.e2_role'), company: t('experience.e2_company'), desc: t('experience.e2_desc') },
+    { date: t('experience.e3_date'), role: t('experience.e3_role'), company: t('experience.e3_company'), desc: t('experience.e3_desc') },
+    { date: t('experience.e4_date'), role: t('experience.e4_role'), company: t('experience.e4_company'), desc: t('experience.e4_desc') },
+  ];
+}
 
 
 const CONTACT_LINKS = [
@@ -649,11 +794,11 @@ function injectStack(){
 }
 
 function injectSkills(){
-  const grid = document.getElementById('skillsGrid');
-  grid.innerHTML = SKILLS.map(cat => {
+  var grid = document.getElementById('skillsGrid');
+  var skills = getSkillsData();
+  grid.innerHTML = skills.map(function(cat){
     if (cat.lang && cat.scores){
-      // English — large feature card with score bars
-      var scoreBars = cat.scores.map(s => {
+      var scoreBars = cat.scores.map(function(s){
         var pct = (s.value / 5) * 100;
         return '<div class="lang-bar-row">' +
           '<span class="lang-bar-label">' + s.label + '</span>' +
@@ -667,7 +812,7 @@ function injectSkills(){
           '<span class="skill-title">' + cat.title + '</span>' +
           '<span class="lang-badge">B2</span>' +
         '</div>' +
-        '<p class="lang-subtitle">Upper Intermediate — CEFR</p>' +
+        '<p class="lang-subtitle">' + t('skills.eng_sub') + '</p>' +
         '<div class="lang-bars">' + scoreBars + '</div>' +
       '</div>';
     }
@@ -677,58 +822,63 @@ function injectSkills(){
         '<span class="skill-title">' + cat.title + '</span>' +
       '</div>' +
       '<div class="skill-tags">' +
-        cat.items.map(i => '<span class="skill-tag">' + i + '</span>').join('') +
+        cat.items.map(function(i){ return '<span class="skill-tag">' + i + '</span>'; }).join('') +
       '</div>' +
     '</div>';
   }).join('');
 }
 
 function injectProjects(){
-  const list = document.getElementById('projectsList');
-  list.innerHTML = PROJECTS.map((p, idx) => `
-    <div class="project-card reveal-up">
-      <div class="project-media">
-        <div class="project-media-inner">// ${p.title.toLowerCase().replace(/\s+/g,'_')}.preview</div>
-      </div>
-      <div class="project-body">
-        <div class="project-index">0${idx+1} / 0${PROJECTS.length}</div>
-        <h3 class="project-title">${p.title}</h3>
-        <p class="project-desc">${p.desc}</p>
-        <div class="project-tech">${p.tech.map(t => `<span>${t}</span>`).join('')}</div>
-        <div class="project-links">
-          <a href="${p.github}" data-cursor="hover" target="_blank" rel="noopener">GitHub →</a>
-          ${p.demo ? `<a href="${p.demo}" class="demo" data-cursor="hover" target="_blank" rel="noopener">Live Demo</a>` : ''}
-        </div>
-      </div>
-    </div>
-  `).join('');
+  var list = document.getElementById('projectsList');
+  var projects = getProjectsData();
+  var total = projects.length;
+  list.innerHTML = projects.map(function(p, idx){
+    var idxStr = t('projects.idx_fmt').replace('{idx}', idx+1).replace('{total}', total);
+    return '<div class="project-card reveal-up">' +
+      '<div class="project-media">' +
+        '<div class="project-media-inner">// ' + p.title.toLowerCase().replace(/\s+/g,'_') + '.preview</div>' +
+      '</div>' +
+      '<div class="project-body">' +
+        '<div class="project-index">' + idxStr + '</div>' +
+        '<h3 class="project-title">' + p.title + '</h3>' +
+        '<p class="project-desc">' + p.desc + '</p>' +
+        '<div class="project-tech">' + p.tech.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
+        '<div class="project-links">' +
+          '<a href="' + p.github + '" data-cursor="hover" target="_blank" rel="noopener">' + t('projects.github_btn') + '</a>' +
+          (p.demo && p.demo !== '#' ? '<a href="' + p.demo + '" class="demo" data-cursor="hover" target="_blank" rel="noopener">' + t('projects.demo_btn') + '</a>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
 }
 
 function injectTimeline(){
-  const el = document.getElementById('timeline');
-  el.innerHTML = EXPERIENCE.map(e => `
-    <div class="timeline-item reveal-up">
-      <div class="timeline-dot"></div>
-      <div class="timeline-date">${e.date}</div>
-      <div class="timeline-role">${e.role}</div>
-      <div class="timeline-company">${e.company}</div>
-      <p class="timeline-desc">${e.desc}</p>
-    </div>
-  `).join('');
+  var el = document.getElementById('timeline');
+  var exp = getExperienceData();
+  el.innerHTML = exp.map(function(e){
+    return '<div class="timeline-item reveal-up">' +
+      '<div class="timeline-dot"></div>' +
+      '<div class="timeline-date">' + e.date + '</div>' +
+      '<div class="timeline-role">' + e.role + '</div>' +
+      '<div class="timeline-company">' + e.company + '</div>' +
+      '<p class="timeline-desc">' + e.desc + '</p>' +
+    '</div>';
+  }).join('');
 }
 
 
 function injectContactLinks(){
-  const el = document.getElementById('contactLinks');
-  el.innerHTML = CONTACT_LINKS.map(c => `
-    <a class="contact-link-card reveal-up" href="${c.href}" target="_blank" rel="noopener" data-cursor="hover">
-      <div class="contact-link-icon"><svg viewBox="0 0 24 24">${CONTACT_ICONS[c.icon]}</svg></div>
-      <div class="contact-link-text">
-        <span class="contact-link-label">${c.label}</span>
-        <span class="contact-link-value">${c.value}</span>
-      </div>
-    </a>
-  `).join('');
+  var el = document.getElementById('contactLinks');
+  el.innerHTML = CONTACT_LINKS.map(function(c){
+    var labelKey = 'contact_links.' + c.icon;
+    return '<a class="contact-link-card reveal-up" href="' + c.href + '" target="_blank" rel="noopener" data-cursor="hover">' +
+      '<div class="contact-link-icon"><svg viewBox="0 0 24 24">' + CONTACT_ICONS[c.icon] + '</svg></div>' +
+      '<div class="contact-link-text">' +
+        '<span class="contact-link-label">' + t(labelKey) + '</span>' +
+        '<span class="contact-link-value">' + c.value + '</span>' +
+      '</div>' +
+    '</a>';
+  }).join('');
 }
 
 function initContactForm(){
@@ -749,7 +899,7 @@ function initContactForm(){
                  '?subject=' + subject +
                  '&body=' + body;
 
-    status.textContent = 'Opening your email client…';
+    status.textContent = t('contact.form_sending');
     status.style.color = getVar('--text-muted');
     window.location.href = mailto;
 
@@ -763,7 +913,9 @@ function initContactForm(){
    12. FOOTER YEAR
    ========================================================================== */
 function initFooterYear(){
-  document.getElementById('footerYear').textContent = new Date().getFullYear();
+  var el = document.getElementById('footerCopy');
+  if (!el) return;
+  el.innerHTML = el.innerHTML.replace('{year}', new Date().getFullYear());
 }
 
 /* ==========================================================================
@@ -785,7 +937,8 @@ function flyLoaderLogoIntoNav(){
 /* ==========================================================================
    INIT
    ========================================================================== */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function(){
+  i18nPage();
   initFooterYear();
   injectStack();
   injectSkills();
@@ -801,7 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAboutBgText();
   initFooterScene();
 
-  runLoader(() => {
+  runLoader(function(){
     flyLoaderLogoIntoNav();
     document.getElementById('app').classList.add('app-visible');
     initScrollReveal();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -47,25 +47,26 @@
       <img src="img/logo.png" alt="M.S" />
     </a>
     <ul class="nav-links">
-      <li><a href="#about" data-nav="about" data-cursor="hover">About</a></li>
-      <li><a href="#techstack" data-nav="techstack" data-cursor="hover">Stack</a></li>
-      <li><a href="#skills" data-nav="skills" data-cursor="hover">Skills</a></li>
-      <li><a href="#projects" data-nav="projects" data-cursor="hover">Projects</a></li>
-      <li><a href="#experience" data-nav="experience" data-cursor="hover">Experience</a></li>
-      <li><a href="#contact" data-nav="contact" data-cursor="hover">Contact</a></li>
+      <li><a href="#about" data-nav="about" data-cursor="hover" data-i18n="nav.about">About</a></li>
+      <li><a href="#techstack" data-nav="techstack" data-cursor="hover" data-i18n="nav.stack">Stack</a></li>
+      <li><a href="#skills" data-nav="skills" data-cursor="hover" data-i18n="nav.skills">Skills</a></li>
+      <li><a href="#projects" data-nav="projects" data-cursor="hover" data-i18n="nav.projects">Projects</a></li>
+      <li><a href="#experience" data-nav="experience" data-cursor="hover" data-i18n="nav.experience">Experience</a></li>
+      <li><a href="#contact" data-nav="contact" data-cursor="hover" data-i18n="nav.contact">Contact</a></li>
     </ul>
-    <a href="#contact" class="nav-cta" data-cursor="hover">Let's talk</a>
+    <button class="lang-toggle" id="langToggle" onclick="switchLang()" data-cursor="hover" aria-label="Switch language" data-i18n="lang_toggle">FA</button>
+    <a href="#contact" class="nav-cta" data-cursor="hover" data-i18n="nav.cta">Let's talk</a>
     <button class="nav-burger" id="navBurger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
-  <a href="#about" data-nav="about">About</a>
-  <a href="#techstack" data-nav="techstack">Stack</a>
-  <a href="#skills" data-nav="skills">Skills</a>
-  <a href="#projects" data-nav="projects">Projects</a>
-  <a href="#experience" data-nav="experience">Experience</a>
-  <a href="#contact" data-nav="contact">Contact</a>
+  <a href="#about" data-nav="about" data-i18n="nav.about">About</a>
+  <a href="#techstack" data-nav="techstack" data-i18n="nav.stack">Stack</a>
+  <a href="#skills" data-nav="skills" data-i18n="nav.skills">Skills</a>
+  <a href="#projects" data-nav="projects" data-i18n="nav.projects">Projects</a>
+  <a href="#experience" data-nav="experience" data-i18n="nav.experience">Experience</a>
+  <a href="#contact" data-nav="contact" data-i18n="nav.contact">Contact</a>
 </div>
 
 <main id="app" class="app-hidden">
@@ -74,25 +75,25 @@
   <section id="hero" class="section hero">
     <canvas id="hero-canvas"></canvas>
     <div class="hero-content">
-      <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> SENIOR BACKEND ENGINEER</p>
+      <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> <span data-i18n="hero.eyebrow">SENIOR BACKEND ENGINEER</span></p>
       <h1 class="hero-title reveal-up">
         <span class="line">Mobin Shakeri</span>
-        <span class="line hero-title-accent">architecting resilient<br/>backend infrastructure.</span>
+        <span class="line hero-title-accent" data-i18n="hero.tagline">architecting resilient<br/>backend infrastructure.</span>
       </h1>
-      <p class="hero-sub reveal-up">
+      <p class="hero-sub reveal-up" data-i18n="hero.sub">
         Backend Engineer specializing in distributed systems, high-throughput APIs,<br/>and event-driven architectures — the quiet infrastructure that powers products at scale.
       </p>
       <div class="hero-cta reveal-up">
-        <a href="#projects" class="btn btn-primary magnetic" data-cursor="hover"><span>View Projects</span></a>
-        <a href="https://cvbuilder.me/Builder/Pdf/en/Template31/c2c71623-b8a1-4070-a7a3-88ab08a3d8c8/MyResume-471%5Bwww.cvbuilder.me%5D522.pdf" class="btn btn-ghost magnetic" data-cursor="hover" download target="_blank" rel="noopener"><span>Download CV</span></a>
+        <a href="#projects" class="btn btn-primary magnetic" data-cursor="hover"><span data-i18n="hero.btn_projects">View Projects</span></a>
+        <a href="https://cvbuilder.me/Builder/Pdf/en/Template31/c2c71623-b8a1-4070-a7a3-88ab08a3d8c8/MyResume-471%5Bwww.cvbuilder.me%5D522.pdf" class="btn btn-ghost magnetic" data-cursor="hover" download target="_blank" rel="noopener"><span data-i18n="hero.btn_cv">Download CV</span></a>
       </div>
       <div class="hero-stats reveal-up">
-        <div class="hero-stat"><span class="stat-num" data-count="4">0</span><span class="stat-label">Years Experience</span></div>
-        <div class="hero-stat"><span class="stat-num" data-count="30">0</span><span class="stat-label">Projects Shipped</span></div>
-        <div class="hero-stat"><span class="stat-num" data-count="99">0</span><span class="stat-label">% Uptime Mindset</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="4">0</span><span class="stat-label" data-i18n="hero.stat_exp">Years Experience</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="30">0</span><span class="stat-label" data-i18n="hero.stat_proj">Projects Shipped</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="99">0</span><span class="stat-label" data-i18n="hero.stat_uptime">% Uptime Mindset</span></div>
       </div>
     </div>
-    <div class="scroll-cue" aria-hidden="true"><span></span> Scroll</div>
+    <div class="scroll-cue" aria-hidden="true"><span></span> <span data-i18n="hero.scroll">Scroll</span></div>
   </section>
 
   <!-- ============ ABOUT ============ -->
@@ -112,19 +113,19 @@
         <div class="about-frame">
           <div class="about-photo" id="aboutPhoto" data-cursor="hover">
             <img src="img/me.jpg" alt="Mobin Shakeri" loading="lazy" />
-          </div>           <div class="about-frame-tag"><span class="online-dot"></span>system.online</div>
+          </div>           <div class="about-frame-tag"><span class="online-dot"></span><span data-i18n="about.tag">system.online</span></div>
         </div>
       </div>
       <div class="about-copy">
-        <h2 class="section-title reveal-up">The engine behind the interface.</h2>
-        <p class="about-text reveal-up">
+        <h2 class="section-title reveal-up" data-i18n="about.title">The engine behind the interface.</h2>
+        <p class="about-text reveal-up" data-i18n="about.p1">
           I'm Mobin Shakeri — a 17-year-old backend developer and CS student at
           Sampad Amirkabir High School in Mashhad, Iran. For over three years I've
           worked deep in the backend stack, shipping production systems across
           remote and in-person teams — designing APIs, modeling databases, and
           debugging race conditions at 2am.
         </p>
-        <p class="about-text reveal-up">
+        <p class="about-text reveal-up" data-i18n="about.p2">
           Beyond writing code, I'm obsessed with understanding how things actually
           work under the hood — the computer science fundamentals, the software
           architecture decisions, and the internals of the tools I use every day.
@@ -132,19 +133,19 @@
           frameworks, but the one who knows why a database chooses one index over
           another, why a message queue beats a cron job, and when not to microservice.
         </p>
-        <p class="about-text reveal-up">
+        <p class="about-text reveal-up" data-i18n="about.p3">
           I love building. Taking a raw idea and turning it into something real —
           something that runs, scales, and solves a problem — that's what gets me
           excited. Every project is a chance to learn something new, break something
           old, and build it back better.
         </p>
-        <blockquote class="about-philosophy reveal-up">
+        <blockquote class="about-philosophy reveal-up" data-i18n="about.quote">
           My philosophy — "Programming is understanding."
         </blockquote>
         <div class="about-meta reveal-up">
-          <div class="meta-item"><span class="meta-label">Based in</span><span class="meta-value">Mashhad, Iran</span></div>
-          <div class="meta-item"><span class="meta-label">Focus</span><span class="meta-value">APIs · Databases · Infra</span></div>
-          <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value"><i class="status-dot"></i> Open to work</span></div>
+          <div class="meta-item"><span class="meta-label" data-i18n="about.meta_based">Based in</span><span class="meta-value" data-i18n="about.meta_loc">Mashhad, Iran</span></div>
+          <div class="meta-item"><span class="meta-label" data-i18n="about.meta_focus">Focus</span><span class="meta-value" data-i18n="about.meta_focus_val">APIs · Databases · Infra</span></div>
+          <div class="meta-item"><span class="meta-label" data-i18n="about.meta_status">Status</span><span class="meta-value"><i class="status-dot"></i> <span data-i18n="about.meta_status_val">Open to work</span></span></div>
         </div>
       </div>
     </div>
@@ -153,8 +154,8 @@
   <!-- ============ TECH STACK ============ -->
   <section id="techstack" class="section stack">
     <div class="container">
-      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> TECH STACK</p>
-      <h2 class="section-title reveal-up center">Tools that run in production.</h2>
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="stack.eyebrow">TECH STACK</span></p>
+      <h2 class="section-title reveal-up center" data-i18n="stack.title">Tools that run in production.</h2>
       <div class="stack-grid" id="tech-grid"><!-- injected by JS --></div>
     </div>
   </section>
@@ -162,8 +163,8 @@
   <!-- ============ SKILLS ============ -->
   <section id="skills" class="section skills">
     <div class="container">
-      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> SKILLS</p>
-      <h2 class="section-title reveal-up center">Organized by layer, not by hype.</h2>
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="skills.eyebrow">SKILLS</span></p>
+      <h2 class="section-title reveal-up center" data-i18n="skills.title">Organized by layer, not by hype.</h2>
       <div class="skills-grid" id="skillsGrid"><!-- injected by JS --></div>
     </div>
   </section>
@@ -171,8 +172,8 @@
   <!-- ============ FEATURED PROJECTS ============ -->
   <section id="projects" class="section projects">
     <div class="container">
-      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> FEATURED PROJECTS</p>
-      <h2 class="section-title reveal-up center">Systems, not just screens.</h2>
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="projects.eyebrow">FEATURED PROJECTS</span></p>
+      <h2 class="section-title reveal-up center" data-i18n="projects.title">Systems, not just screens.</h2>
       <div class="projects-list" id="projectsList"><!-- injected by JS --></div>
     </div>
   </section>
@@ -180,8 +181,8 @@
   <!-- ============ EXPERIENCE ============ -->
   <section id="experience" class="section experience">
     <div class="container">
-      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> EXPERIENCE</p>
-      <h2 class="section-title reveal-up center">A timeline of shipped systems.</h2>
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="experience.eyebrow">EXPERIENCE</span></p>
+      <h2 class="section-title reveal-up center" data-i18n="experience.title">A timeline of shipped systems.</h2>
       <div class="timeline" id="timeline"><!-- injected by JS --></div>
     </div>
   </section>
@@ -195,53 +196,53 @@
           <div class="contact-terminal">
             <div class="term-header">
               <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
-              <span class="term-title">contact.sh</span>
+              <span class="term-title" data-i18n="contact.term_title">contact.sh</span>
             </div>
             <div class="term-body">
-              <p class="term-line"><span class="term-prompt">$</span> ssh mobin@backend.dev</p>
-              <p class="term-line"><span class="term-prompt">$</span> echo <span class="term-cmd">"Let's collaborate"</span> &gt; proposal.md</p>
-              <p class="term-line"><span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span></p>
-              <p class="term-line term-wait"><span class="term-blink">▌</span> Ready for your message...</p>
+              <p class="term-line" data-i18n="contact.term_line1"><span class="term-prompt">$</span> ssh mobin@backend.dev</p>
+              <p class="term-line" data-i18n="contact.term_line2"><span class="term-prompt">$</span> echo <span class="term-cmd">"Let's collaborate"</span> &gt; proposal.md</p>
+              <p class="term-line" data-i18n="contact.term_line3"><span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span></p>
+              <p class="term-line term-wait" data-i18n="contact.term_line4"><span class="term-blink">▌</span> Ready for your message...</p>
             </div>
           </div>
-          <div class="contact-frame-tag"><span class="online-dot"></span>inbox.open</div>
+          <div class="contact-frame-tag"><span class="online-dot"></span><span data-i18n="contact.term_tag">inbox.open</span></div>
         </div>
 
         <div class="contact-links" id="contactLinks"><!-- injected by JS --></div>
       </div>
       <!-- Right: text + form -->
       <div class="contact-copy">
-        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> CONTACT</p>
-        <h2 class="section-title reveal-up">Let's build something that scales.</h2>
-        <p class="contact-desc reveal-up">
+        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> <span data-i18n="contact.eyebrow">CONTACT</span></p>
+        <h2 class="section-title reveal-up" data-i18n="contact.title">Let's build something that scales.</h2>
+        <p class="contact-desc reveal-up" data-i18n="contact.desc">
           Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch?
           I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a
           long-term build, I'll bring the same energy to both.
         </p>
-        <p class="contact-note reveal-up">
+        <p class="contact-note reveal-up" data-i18n="contact.note">
           I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.
         </p>
 
         <form class="contact-form reveal-up" id="contactForm">
           <div class="form-row">
             <div class="form-group">
-              <label for="cf-name">Name</label>
-              <input type="text" id="cf-name" name="name" placeholder="Your name" required />
+              <label for="cf-name" data-i18n="contact.form_name">Name</label>
+              <input type="text" id="cf-name" name="name" data-i18n-ph="contact.ph_name" placeholder="Your name" required />
             </div>
             <div class="form-group">
-              <label for="cf-email">Email</label>
-              <input type="email" id="cf-email" name="email" placeholder="you@email.com" required />
+              <label for="cf-email" data-i18n="contact.form_email">Email</label>
+              <input type="email" id="cf-email" name="email" data-i18n-ph="contact.ph_email" placeholder="you@email.com" required />
             </div>
           </div>
           <div class="form-group">
-            <label for="cf-subject">Subject</label>
-            <input type="text" id="cf-subject" name="subject" placeholder="What's this about?" required />
+            <label for="cf-subject" data-i18n="contact.form_subject">Subject</label>
+            <input type="text" id="cf-subject" name="subject" data-i18n-ph="contact.ph_subject" placeholder="What's this about?" required />
           </div>
           <div class="form-group">
-            <label for="cf-message">Message</label>
-            <textarea id="cf-message" name="message" rows="5" placeholder="Tell me about your project..." required></textarea>
+            <label for="cf-message" data-i18n="contact.form_message">Message</label>
+            <textarea id="cf-message" name="message" rows="5" data-i18n-ph="contact.ph_message" placeholder="Tell me about your project..." required></textarea>
           </div>
-          <button type="submit" class="btn btn-primary magnetic" data-cursor="hover"><span>Send Message</span></button>
+          <button type="submit" class="btn btn-primary magnetic" data-cursor="hover"><span data-i18n="contact.btn_send">Send Message</span></button>
           <p class="form-status" id="formStatus" aria-live="polite"></p>
         </form>
       </div>
@@ -255,18 +256,18 @@
       <div class="footer-top">
         <a href="#hero" class="footer-logo"><img src="img/logo.png" alt="M.S" /></a>
         <nav class="footer-nav">
-          <a href="#about" data-cursor="hover">About</a>
-          <a href="#techstack" data-cursor="hover">Stack</a>
-          <a href="#skills" data-cursor="hover">Skills</a>
-          <a href="#projects" data-cursor="hover">Projects</a>
-          <a href="#experience" data-cursor="hover">Experience</a>
-          <a href="#contact" data-cursor="hover">Contact</a>
+          <a href="#about" data-cursor="hover" data-i18n="nav.about">About</a>
+          <a href="#techstack" data-cursor="hover" data-i18n="nav.stack">Stack</a>
+          <a href="#skills" data-cursor="hover" data-i18n="nav.skills">Skills</a>
+          <a href="#projects" data-cursor="hover" data-i18n="nav.projects">Projects</a>
+          <a href="#experience" data-cursor="hover" data-i18n="nav.experience">Experience</a>
+          <a href="#contact" data-cursor="hover" data-i18n="nav.contact">Contact</a>
         </nav>
       </div>
       <div class="footer-divider"></div>
       <div class="footer-bottom">
-        <p class="footer-copy">© <span id="footerYear"></span> Mobin Shakeri. All systems operational.</p>
-        <p class="footer-built">Designed &amp; Built by <strong>Mobin</strong></p>
+        <p class="footer-copy" id="footerCopy" data-i18n="footer.copy">© {year} Mobin Shakeri. All systems operational.</p>
+        <p class="footer-built" data-i18n="footer.built">Designed &amp; Built by <strong>Mobin</strong></p>
       </div>
     </div>
   </footer>
