@@ -542,7 +542,7 @@ const SKILLS = [
   { title: 'English', icon: '🌐', items: ['B2 — Upper Intermediate'], lang: true, scores: [
     { label: 'Reading', value: 4.0 },
     { label: 'Writing', value: 3.5 },
-    { label: 'Speaking', value: 3.5 },
+    { label: 'Speaking', value: 4.0 },
     { label: 'Listening', value: 4.0 },
     { label: 'Grammar', value: 3.5 },
   ]},
