@@ -725,13 +725,50 @@ p{margin:0;}
 }
 
 /* ==========================================================================
-   FOOTER
+   FOOTER — floating glass card like scrolled navbar
    ========================================================================== */
-.footer{position:relative;padding:80px 0 34px;border-top:1px solid var(--border);overflow:hidden;background:var(--bg-section);}
-#footer-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5;}
-.footer-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;}
-.footer-text{color:var(--text-secondary);font-size:.92rem;}
-.footer-copy{color:var(--text-disabled);font-size:.78rem;font-family:var(--font-mono);}
+.footer{position:relative;padding:0 0 40px;overflow:hidden;}
+#footer-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none;}
+.footer-card{
+  position:relative;z-index:1;
+  max-width:var(--container);margin:0 auto;
+  width:calc(100% - 36px);
+  background:rgba(9,9,11,.78);
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(63,63,70,.45);
+  border-radius:20px;
+  padding:40px 40px 32px;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,.55),
+    0 1px 0 rgba(255,255,255,.04) inset;
+}
+.footer-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.footer-nav{display:flex;gap:28px;flex-wrap:wrap;}
+.footer-nav a{
+  font-size:.84rem;color:var(--text-muted);
+  transition:color .25s;
+}
+.footer-nav a:hover{color:var(--accent-hover);}
+.footer-divider{
+  width:100%;height:1px;
+  background:linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+  margin:28px 0;
+}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-copy{color:var(--text-disabled);font-size:.76rem;font-family:var(--font-mono);}
+.footer-built{color:var(--text-muted);font-size:.82rem;}
+
+@media (max-width:900px){
+  .footer-card{
+    width:calc(100% - 16px);
+    border-radius:14px;
+    padding:30px 24px 26px;
+  }
+  .footer-top{flex-direction:column;align-items:flex-start;}
+  .footer-nav{gap:18px;}
+  .footer-bottom{flex-direction:column;align-items:flex-start;}
+}
 
 /* ==========================================================================
    BACK TO TOP
