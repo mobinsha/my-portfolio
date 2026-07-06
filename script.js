@@ -408,6 +408,7 @@ function initHeroScene(){
     return charTexCache[ch];
   }
   WORDS.forEach(function(w){ w.chars.forEach(function(c){ getCharTex(c); }); });
+  getCharTex('0'); getCharTex('1'); // sprite pool placeholders
 
   const sprites = [];
   const spriteMats = [];
@@ -518,14 +519,13 @@ function initHeroScene(){
         gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
       }
 
-      // emergence target: just outside the sphere surface
-      var emergeDist = SPHERE_R + 1.0 + gatherP * 0.6;
+      // emergence target: fixed distance just outside the sphere surface
+      var emergeDist = SPHERE_R + 1.3;
       var targetCenter = dir.clone().multiplyScalar(emergeDist);
 
-      // perpendicular vectors for laying out chars horizontally
+      // perpendicular vector for laying out chars horizontally
       var right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
       if (right.length() < 0.1) right.set(1, 0, 0);
-      var up = dir.clone().cross(right).normalize();
 
       for (var i = 0; i < MAX_LEN; i++){
         var sprite = sprites[i];
