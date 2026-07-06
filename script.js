@@ -166,11 +166,30 @@ function initScrollReveal(){
     items.forEach(i => i.classList.add('in-view'));
     return;
   }
+  // track which items currently have pending in-view timeouts
+  var pendingTimeouts = {};
+  var timeoutIdCounter = 0;
+
   const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry, idx) => {
+    entries.forEach(function(entry){
+      var el = entry.target;
       if (entry.isIntersecting){
-        setTimeout(() => entry.target.classList.add('in-view'), (idx % 6) * 70);
-        io.unobserve(entry.target);
+        // cancel any pending removal for this element
+        if (pendingTimeouts[el._revealId]){
+          clearTimeout(pendingTimeouts[el._revealId]);
+          delete pendingTimeouts[el._revealId];
+        }
+        // stagger in: add in-view after a short delay
+        var id = ++timeoutIdCounter;
+        el._revealInId = id;
+        setTimeout(function(){
+          if (el._revealInId === id){
+            el.classList.add('in-view');
+          }
+        }, (id % 6) * 70);
+      } else {
+        // scrolled out — remove in-view so animation replays on re-entry
+        el.classList.remove('in-view');
       }
     });
   }, { threshold: 0.15 });
@@ -184,19 +203,35 @@ function initCounters(){
   const nums = document.querySelectorAll('.stat-num');
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
       const el = entry.target;
-      const target = parseInt(el.dataset.count, 10);
-      const duration = 1400;
-      const start = performance.now();
-      function step(now){
-        const p = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(eased * target);
-        if (p < 1) requestAnimationFrame(step);
+      if (entry.isIntersecting){
+        // cancel any previous animation frame
+        if (el._counterRaf){
+          cancelAnimationFrame(el._counterRaf);
+          el._counterRaf = null;
+        }
+        const target = parseInt(el.dataset.count, 10);
+        const duration = 1400;
+        const start = performance.now();
+        function step(now){
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(eased * target);
+          if (p < 1){
+            el._counterRaf = requestAnimationFrame(step);
+          } else {
+            el._counterRaf = null;
+          }
+        }
+        el._counterRaf = requestAnimationFrame(step);
+      } else {
+        // scrolled out — reset to zero so it replays on re-entry
+        if (el._counterRaf){
+          cancelAnimationFrame(el._counterRaf);
+          el._counterRaf = null;
+        }
+        el.textContent = '0';
       }
-      requestAnimationFrame(step);
-      io.unobserve(el);
     });
   }, { threshold: 0.6 });
   nums.forEach(n => io.observe(n));
