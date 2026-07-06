@@ -618,29 +618,32 @@ function initHeroScene(){
    ========================================================================== */
 function initAboutBgText(){
   const section = document.getElementById('about');
-  const container = document.getElementById('aboutBgText');
-  if (!section || !container) return;
+  if (!section) return;
 
-  const chars = container.querySelectorAll('.abt-char');
-  if (!chars.length) return;
-
-  // set initial direction classes
-  chars.forEach(function(ch){
-    var dir = ch.getAttribute('data-dir') || 'top';
-    ch.classList.add(dir);
+  var allChars = [];
+  ['aboutBgTop', 'aboutBgBot'].forEach(function(id){
+    var container = document.getElementById(id);
+    if (!container) return;
+    var chars = container.querySelectorAll('.abt-char');
+    chars.forEach(function(ch){
+      var dir = ch.getAttribute('data-dir') || 'top';
+      ch.classList.add(dir);
+      allChars.push(ch);
+    });
   });
+
+  if (!allChars.length) return;
 
   var progress = 0;
 
   function updateProgress(){
     var rect = section.getBoundingClientRect();
     var vh = window.innerHeight;
-    // 0 when section fully below viewport, 1 when section fills viewport
     var raw = (vh - rect.top) / (vh + rect.height);
     progress = Math.max(0, Math.min(1, raw));
 
-    chars.forEach(function(ch, i){
-      var threshold = 0.08 + i * 0.06; // cascade: 0.08, 0.14, 0.20...
+    allChars.forEach(function(ch, i){
+      var threshold = 0.08 + i * 0.06;
       if (progress > threshold){
         ch.classList.add('in-place');
       } else {
