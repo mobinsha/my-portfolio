@@ -568,25 +568,36 @@ function initAboutBgText(){
   });
 
   var progress = 0;
+  var targetProgress = 0;
+  var rafId = null;
 
   function updateProgress(){
     var rect = section.getBoundingClientRect();
     var vh = window.innerHeight;
     var raw = (vh - rect.top) / (vh + rect.height);
-    progress = Math.max(0, Math.min(1, raw));
+    targetProgress = Math.max(0, Math.min(1, raw));
+  }
+
+  function applyProgress(){
+    // smooth lerp toward target — bidirectional, no snapping
+    progress += (targetProgress - progress) * 0.08;
+    if (Math.abs(targetProgress - progress) < 0.0005) progress = targetProgress;
 
     chars.forEach(function(ch, i){
-      var threshold = 0.04 + i * 0.03; // 0.04, 0.07, 0.10, 0.13, 0.16 — all in place early
+      var threshold = 0.04 + i * 0.03; // 0.04, 0.07, 0.10, 0.13, 0.16, 0.19, 0.22
       if (progress > threshold){
         ch.classList.add('in-place');
       } else {
         ch.classList.remove('in-place');
       }
     });
+
+    rafId = requestAnimationFrame(applyProgress);
   }
 
   window.addEventListener('scroll', updateProgress, { passive: true });
   updateProgress();
+  rafId = requestAnimationFrame(applyProgress);
 }
 
 /* ==========================================================================
