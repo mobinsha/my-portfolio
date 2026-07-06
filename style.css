@@ -896,6 +896,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 [dir="rtl"] body,[dir="rtl"] button,[dir="rtl"] input,[dir="rtl"] textarea{font-family:'Tahoma',var(--font-body);}
 [dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] h4{font-family:'Tahoma',var(--font-display);}
 
+/* ── about bg text font for Farsi ── */
+[dir="rtl"] .about-bg-text{font-family:'Tahoma',var(--font-display);}
+
 /* ── nav ── */
 [dir="rtl"] .nav-links{flex-direction:row;}
 [dir="rtl"] .mobile-menu{right:auto;left:0;transform:translateX(-100%);border-left:none;border-right:1px solid var(--border);}
