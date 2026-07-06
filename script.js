@@ -170,20 +170,15 @@ function initScrollReveal(){
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach(function(entry){
-      var el = entry.target;
-      if (entry.isIntersecting){
-        // stagger in: add in-view after a short delay
-        var id = ++timeoutIdCounter;
-        el._revealInId = id;
-        setTimeout(function(){
-          if (el._revealInId === id){
-            el.classList.add('in-view');
-          }
-        }, (id % 6) * 100);
-      } else {
-        // scrolled out — remove in-view so animation replays on re-entry
-        el.classList.remove('in-view');
-      }
+      if (!entry.isIntersecting) return;
+      var id = ++timeoutIdCounter;
+      entry.target._revealInId = id;
+      setTimeout(function(){
+        if (entry.target._revealInId === id){
+          entry.target.classList.add('in-view');
+        }
+      }, (id % 6) * 100);
+      io.unobserve(entry.target);
     });
   }, { threshold: 0.15 });
   items.forEach(i => io.observe(i));
@@ -196,35 +191,19 @@ function initCounters(){
   const nums = document.querySelectorAll('.stat-num');
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
       const el = entry.target;
-      if (entry.isIntersecting){
-        // cancel any previous animation frame
-        if (el._counterRaf){
-          cancelAnimationFrame(el._counterRaf);
-          el._counterRaf = null;
-        }
-        const target = parseInt(el.dataset.count, 10);
-        const duration = 1400;
-        const start = performance.now();
-        function step(now){
-          const p = Math.min((now - start) / duration, 1);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(eased * target);
-          if (p < 1){
-            el._counterRaf = requestAnimationFrame(step);
-          } else {
-            el._counterRaf = null;
-          }
-        }
-        el._counterRaf = requestAnimationFrame(step);
-      } else {
-        // scrolled out — reset to zero so it replays on re-entry
-        if (el._counterRaf){
-          cancelAnimationFrame(el._counterRaf);
-          el._counterRaf = null;
-        }
-        el.textContent = '0';
+      const target = parseInt(el.dataset.count, 10);
+      const duration = 1400;
+      const start = performance.now();
+      function step(now){
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(eased * target);
+        if (p < 1) requestAnimationFrame(step);
       }
+      requestAnimationFrame(step);
+      io.unobserve(el);
     });
   }, { threshold: 0.6 });
   nums.forEach(n => io.observe(n));
@@ -463,21 +442,20 @@ function initAboutBgText(){
       needsUpdate = false;
     }
 
-    // smooth lerp toward target — bidirectional, no snapping
+    // smooth lerp toward target — one-shot: progress only goes up, never down
     progress += (targetProgress - progress) * 0.12;
     if (Math.abs(targetProgress - progress) < 0.0005) progress = targetProgress;
 
     chars.forEach(function(ch, i){
       var threshold = 0.04 + i * 0.03;
-      if (progress > threshold){
+      if (progress > threshold || ch.classList.contains('in-place')){
         ch.classList.add('in-place');
-      } else {
-        ch.classList.remove('in-place');
       }
     });
 
-    // pause RAF when settled at boundaries to save CPU
-    var settled = Math.abs(targetProgress - progress) < 0.0005 && (targetProgress < 0.001 || targetProgress > 0.999);
+    // pause RAF when all chars are placed or settled at zero
+    var allPlaced = Array.from(chars).every(function(ch){ return ch.classList.contains('in-place'); });
+    var settled = Math.abs(targetProgress - progress) < 0.0005 && (targetProgress < 0.001 || allPlaced);
     if (settled){
       rafId = null;
       return;
