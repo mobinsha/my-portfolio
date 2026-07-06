@@ -571,7 +571,9 @@ function initHeroScene(){
 }
 
 /* ==========================================================================
-   9. ABOUT — PARTICLE MORPH (engine particles -> portrait silhouette)
+   9. ABOUT — PARTICLE MORPH (engine particles -> photo portrait)
+   Particles scatter as an abstract cloud, then morph into the user's photo
+   as the user scrolls into the About section.
    ========================================================================== */
 function initMorphScene(){
   const canvas = document.getElementById('morph-canvas');
@@ -588,7 +590,7 @@ function initMorphScene(){
 
   const COUNT = window.innerWidth < 900 ? 700 : 1400;
 
-  // Shape A: scattered "engine" cloud (echoes the hero's diagram energy)
+  // Shape A: scattered "engine" cloud
   const engine = new Float32Array(COUNT * 3);
   for (let i = 0; i < COUNT; i++){
     const angle = Math.random() * Math.PI * 2;
@@ -598,30 +600,91 @@ function initMorphScene(){
     engine[i*3+2] = (Math.random() - 0.5) * 3;
   }
 
-  // Shape B: a bust silhouette (head + shoulders) built via rejection sampling
-  function inBust(x, y){
-    // head: ellipse centered (0, 1.5)
-    const headX = x / 1.15, headY = (y - 1.55) / 1.35;
-    if (headX*headX + headY*headY <= 1) return true;
-    // shoulders: trapezoid below y ~ 0.4
-    if (y < 0.45 && y > -2.6){
-      const widthAtY = 1.6 + (0.45 - y) * 0.55;
-      if (Math.abs(x) <= widthAtY) return true;
-    }
-    return false;
-  }
+  // Shape B: positions sampled from user's photo (filled async)
+  // target coordinate space: x∈[-2.2, 2.2], y∈[-2.8, 3.2] — matches 3:4 aspect
   const portrait = new Float32Array(COUNT * 3);
   for (let i = 0; i < COUNT; i++){
-    let x, y, tries = 0;
-    do {
-      x = (Math.random() - 0.5) * 4.4;
-      y = (Math.random() - 0.5) * 6 + 0.2;
-      tries++;
-    } while (!inBust(x, y) && tries < 30);
-    portrait[i*3] = x;
-    portrait[i*3+1] = y;
-    portrait[i*3+2] = (Math.random() - 0.5) * 0.6;
+    portrait[i*3]   = engine[i*3];   // fallback: stay scattered until photo loads
+    portrait[i*3+1] = engine[i*3+1];
+    portrait[i*3+2] = engine[i*3+2];
   }
+
+  var photoLoaded = false;
+
+  function loadPhotoAndFillPortrait(){
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function(){
+      // draw to small canvas to sample pixels
+      const sampleW = 110, sampleH = 147; // ~3:4
+      const c = document.createElement('canvas');
+      c.width = sampleW; c.height = sampleH;
+      const ctx = c.getContext('2d');
+      // fit image into sample canvas maintaining aspect ratio
+      var iw = img.width, ih = img.height;
+      var scale = Math.min(sampleW / iw, sampleH / ih);
+      var sw = iw * scale, sh = ih * scale;
+      var sx = (sampleW - sw) / 2, sy = (sampleH - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh);
+      var imgData = ctx.getImageData(0, 0, sampleW, sampleH);
+      var pixels = imgData.data;
+
+      // rejection sampling: only place particles on bright pixels (face/skin)
+      var placed = 0;
+      var maxAttempts = COUNT * 6;
+      var attempts = 0;
+      while (placed < COUNT && attempts < maxAttempts){
+        var px = Math.floor(Math.random() * sampleW);
+        var py = Math.floor(Math.random() * sampleH);
+        var idx = (py * sampleW + px) * 4;
+        var r = pixels[idx], g = pixels[idx+1], b = pixels[idx+2];
+        var brightness = (r + g + b) / 3;
+        // dynamic threshold based on overall image brightness
+        if (brightness > 55){
+          // map pixel coords to portrait coordinate space
+          portrait[placed*3]   = (px / sampleW - 0.5) * 4.4;
+          portrait[placed*3+1] = (0.5 - py / sampleH) * 6 + 0.2;
+          portrait[placed*3+2] = (Math.random() - 0.5) * 0.4;
+          placed++;
+        }
+        attempts++;
+      }
+      // fill remaining with noise near the photo area
+      while (placed < COUNT){
+        portrait[placed*3]   = (Math.random() - 0.5) * 4.4;
+        portrait[placed*3+1] = (Math.random() - 0.5) * 6 + 0.2;
+        portrait[placed*3+2] = (Math.random() - 0.5) * 0.4;
+        placed++;
+      }
+      photoLoaded = true;
+    };
+    img.onerror = function(){
+      // fallback: use the old bust silhouette
+      function inBust(x, y){
+        var headX = x / 1.15, headY = (y - 1.55) / 1.35;
+        if (headX*headX + headY*headY <= 1) return true;
+        if (y < 0.45 && y > -2.6){
+          var w = 1.6 + (0.45 - y) * 0.55;
+          if (Math.abs(x) <= w) return true;
+        }
+        return false;
+      }
+      for (var i = 0; i < COUNT; i++){
+        var x, y, tries = 0;
+        do {
+          x = (Math.random() - 0.5) * 4.4;
+          y = (Math.random() - 0.5) * 6 + 0.2;
+          tries++;
+        } while (!inBust(x, y) && tries < 30);
+        portrait[i*3] = x;
+        portrait[i*3+1] = y;
+        portrait[i*3+2] = (Math.random() - 0.5) * 0.6;
+      }
+      photoLoaded = true;
+    };
+    img.src = 'img/me.jpg?' + Date.now(); // cache-bust
+  }
+  loadPhotoAndFillPortrait();
 
   const geo = new THREE.BufferGeometry();
   const current = new Float32Array(engine); // start at engine shape
@@ -644,12 +707,11 @@ function initMorphScene(){
   let running = true;
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
 
-  // scroll-driven morph progress: 0 at section top entering, 1 once well into view
+  // scroll-driven morph progress
   let morphProgress = 0;
   function updateProgress(){
     const rect = section.getBoundingClientRect();
     const vh = window.innerHeight;
-    // progress 0 when section top at bottom of viewport, 1 when section top reaches 25% viewport height
     const raw = (vh - rect.top) / (vh * 0.9);
     morphProgress = Math.max(0, Math.min(1, raw));
   }
@@ -662,7 +724,8 @@ function initMorphScene(){
     requestAnimationFrame(animate);
     if (!running) return;
     const t = clock.getElapsedTime();
-    const ease = prefersReducedMotion ? morphProgress : (morphProgress * morphProgress * (3 - 2 * morphProgress));
+    // don't morph until photo has loaded (or fallback is ready)
+    const ease = (!photoLoaded || prefersReducedMotion) ? 0 : (morphProgress * morphProgress * (3 - 2 * morphProgress));
 
     for (let i = 0; i < COUNT; i++){
       const ix = i*3, iy = i*3+1, iz = i*3+2;
