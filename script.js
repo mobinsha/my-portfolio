@@ -250,279 +250,130 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — GLOBAL REQUEST NETWORK
-   A wireframe globe with high-speed request beams flying between
-   distributed points — the backend that connects the world.
+   8. HERO — SPARSE BINARY CANVAS WITH MOUSE WAVE
+   A light scattering of 0 and 1 characters that gently part when the
+   mouse passes through — like a subtle ripple in calm water.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
-  if (!canvas || !window.THREE) return;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
   const isMobile = window.innerWidth < 900;
+  const CHAR_COUNT = isMobile ? 22 : 35;
+  const REPEL_RADIUS = isMobile ? 100 : 160;
+  const REPEL_FORCE = isMobile ? 2.5 : 3.5;
+  const SPRING = 0.015;
+  const DAMPING = 0.92;
 
-  const accentC = new THREE.Color(COLORS.accent);
-
-  /* ---- setup ---- */
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#09090B');
-  scene.fog = new THREE.Fog(0x09090B, 6, 30);
-
-  const GLOBE_R = isMobile ? 2.2 : 2.8;
-  const GLOBE_X = isMobile ? 2.5 : 4.5;
-  const GLOBE_Y = 0.15;
-
-  const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth/canvas.clientHeight, 0.1, 50);
-  camera.position.set(GLOBE_X - 1, GLOBE_Y + 0.8, isMobile ? 10 : 9);
-  camera.lookAt(GLOBE_X, GLOBE_Y, 0);
-
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-
-  /* ---- lighting ---- */
-  scene.add(new THREE.AmbientLight(0x1a1612, 0.5));
-
-  var keyLight = new THREE.PointLight(0xffc97a, 1.6, 18, 1.5);
-  keyLight.position.set(GLOBE_X + 3, 3, 4);
-  scene.add(keyLight);
-
-  var fillLight = new THREE.PointLight(0xffb866, 0.4, 14, 2);
-  fillLight.position.set(GLOBE_X - 4, 2, 5);
-  scene.add(fillLight);
-
-  var rimLight = new THREE.PointLight(0xD4AF37, 0.45, 10, 2);
-  rimLight.position.set(GLOBE_X, -2, -4);
-  scene.add(rimLight);
-
-  /* ---- background stars ---- */
-  var starCount = isMobile ? 120 : 300;
-  var starGeo = new THREE.BufferGeometry();
-  var starPos = new Float32Array(starCount * 3);
-  for (var si = 0; si < starCount; si++){
-    starPos[si*3]   = GLOBE_X - 8 + Math.random() * 16;
-    starPos[si*3+1] = -5 + Math.random() * 10;
-    starPos[si*3+2] = -7 + Math.random() * 14;
-  }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  var starMat = new THREE.PointsMaterial({ color: 0xcccccc, size: 0.04, transparent: true, opacity: 0.4, depthWrite: false });
-  var stars = new THREE.Points(starGeo, starMat);
-  scene.add(stars);
-
-  /* ---- globe group ---- */
-  var globeGroup = new THREE.Group();
-  globeGroup.position.set(GLOBE_X, GLOBE_Y, 0);
-  scene.add(globeGroup);
-
-  /* ---- globe wireframe: horizontal + vertical rings ---- */
-  var ringMat = new THREE.MeshBasicMaterial({ color: 0x2a2a35, wireframe: false, transparent: true, opacity: 0.15 });
-  var ringMatAccent = new THREE.MeshBasicMaterial({ color: accentC, wireframe: false, transparent: true, opacity: 0.06 });
-
-  // horizontal parallels
-  var ringCount = 8;
-  for (var ri = 0; ri < ringCount; ri++){
-    var lat = (ri / (ringCount-1) - 0.5) * Math.PI;
-    var r = GLOBE_R * Math.cos(lat);
-    var y = GLOBE_R * Math.sin(lat);
-    var ringGeo = new THREE.TorusGeometry(r, 0.015, 8, 64);
-    var ring = new THREE.Mesh(ringGeo, ri === 0 || ri === ringCount-1 ? ringMat : (ri % 3 === 0 ? ringMatAccent : ringMat));
-    ring.position.y = y;
-    ring.rotation.x = Math.PI / 2;
-    globeGroup.add(ring);
-  }
-
-  // vertical meridians
-  var merCount = 10;
-  for (var mi = 0; mi < merCount; mi++){
-    var angle = (mi / merCount) * Math.PI * 2;
-    var merGeo = new THREE.TorusGeometry(GLOBE_R, 0.012, 6, 64);
-    var mer = new THREE.Mesh(merGeo, mi % 2 === 0 ? ringMat : ringMatAccent);
-    mer.position.set(Math.cos(angle) * GLOBE_R, 0, Math.sin(angle) * GLOBE_R);
-    mer.rotation.y = -angle;
-    mer.rotation.z = Math.PI / 2;
-    globeGroup.add(mer);
-  }
-
-  /* ---- surface points (distributed globally) ---- */
-  var POINT_COUNT = isMobile ? 12 : 20;
-  var surfacePoints = [];
-  for (var pi = 0; pi < POINT_COUNT; pi++){
-    // fibonacci sphere distribution
-    var phi = Math.acos(1 - 2 * (pi + 0.5) / POINT_COUNT);
-    var theta = Math.PI * (1 + Math.sqrt(5)) * pi;
-    var sx = GLOBE_R * Math.sin(phi) * Math.cos(theta);
-    var sy = GLOBE_R * Math.cos(phi);
-    var sz = GLOBE_R * Math.sin(phi) * Math.sin(theta);
-
-    var dotGeo = new THREE.SphereGeometry(0.06, 8, 8);
-    var dotMat = new THREE.MeshBasicMaterial({ color: accentC, transparent: true, opacity: 0.7 });
-    var dot = new THREE.Mesh(dotGeo, dotMat);
-    dot.position.set(sx, sy, sz);
-    globeGroup.add(dot);
-
-    // small glow ring around point
-    var glowGeo = new THREE.RingGeometry(0.1, 0.15, 16);
-    var glowMat = new THREE.MeshBasicMaterial({ color: accentC, side: THREE.DoubleSide, transparent: true, opacity: 0.3, depthWrite: false });
-    var glow = new THREE.Mesh(glowGeo, glowMat);
-    glow.position.copy(dot.position);
-    glow.lookAt(new THREE.Vector3(0, 0, 0));
-    globeGroup.add(glow);
-
-    surfacePoints.push({ x: sx, y: sy, z: sz, dot: dot, glow: glow });
-  }
-
-  /* ---- request beams (arcs between surface points) ---- */
-  var BEAM_COUNT = isMobile ? 8 : 16;
-  var beams = [];
-  var beamMat = new THREE.LineBasicMaterial({ color: accentC, transparent: true, opacity: 0.22 });
-
-  function makeArc(a, b, arcHeight){
-    var midX = (a.x + b.x) / 2;
-    var midY = (a.y + b.y) / 2;
-    var midZ = (a.z + b.z) / 2;
-    var dist = Math.sqrt((midX*midX + midY*midY + midZ*midZ));
-    if (dist < 0.01) { dist = 0.01; midX = 0; midY = 1; midZ = 0; }
-    var normX = midX / dist, normY = midY / dist, normZ = midZ / dist;
-    var ctrlX = midX + normX * arcHeight;
-    var ctrlY = midY + normY * arcHeight;
-    var ctrlZ = midZ + normZ * arcHeight;
-
-    var segments = 30;
-    var pts = [];
-    for (var s = 0; s <= segments; s++){
-      var t = s / segments;
-      var ix = (1-t)*(1-t)*a.x + 2*(1-t)*t*ctrlX + t*t*b.x;
-      var iy = (1-t)*(1-t)*a.y + 2*(1-t)*t*ctrlY + t*t*b.y;
-      var iz = (1-t)*(1-t)*a.z + 2*(1-t)*t*ctrlZ + t*t*b.z;
-      pts.push(ix, iy, iz);
-    }
-    return pts;
-  }
-
-  for (var bi = 0; bi < BEAM_COUNT; bi++){
-    var ai = Math.floor(Math.random() * POINT_COUNT);
-    var bj = Math.floor(Math.random() * POINT_COUNT);
-    if (ai === bj) { bj = (ai + 1) % POINT_COUNT; }
-    var arcPts = makeArc(surfacePoints[ai], surfacePoints[bj], 1.0 + Math.random() * 1.5);
-    var beamGeo = new THREE.BufferGeometry();
-    beamGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(arcPts), 3));
-    var beamLine = new THREE.Line(beamGeo, beamMat);
-    globeGroup.add(beamLine);
-    beams.push({ line: beamLine, a: ai, b: bj });
-  }
-
-  /* ---- request particles flying along beams at high speed ---- */
-  var PKT_COUNT = isMobile ? 18 : 35;
-  var packets = [];
-  var pktGeo = new THREE.SphereGeometry(0.04, 4, 4);
-  var pktMat = new THREE.MeshBasicMaterial({ color: accentC });
-
-  for (var ki = 0; ki < PKT_COUNT; ki++){
-    var beamIdx = Math.floor(Math.random() * beams.length);
-    var mesh = new THREE.Mesh(pktGeo, pktMat);
-    globeGroup.add(mesh);
-    packets.push({
-      mesh: mesh,
-      beamIdx: beamIdx,
-      progress: Math.random(),
-      speed: 0.008 + Math.random() * 0.03,
-      dir: Math.random() < 0.5 ? 1 : -1
-    });
-  }
-
-  /* ---- PS5 easter egg ---- */
-  var ps5Group = new THREE.Group();
-  ps5Group.position.set(GLOBE_X - 4, -3.5, -2);
-  ps5Group.rotation.y = -0.25;
-  var matWhite = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.65 });
-  ps5Group.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.2), matWhite));
-  var gGeo = new THREE.CylinderGeometry(0.08, 0.05, 0.3, 10);
-  [-0.16, 0.16].forEach(function(gx){
-    var g = new THREE.Mesh(gGeo, matWhite);
-    g.position.set(gx, 0.01, 0.09);
-    g.rotation.set(0, Math.PI/2 + 0.35, gx < 0 ? 0.35 : -0.35);
-    ps5Group.add(g);
-  });
-  var dpad = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.12), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
-  dpad.position.y = 0.02;
-  ps5Group.add(dpad);
-  scene.add(ps5Group);
-
-  /* ---- mouse parallax ---- */
-  var targetMX = 0, targetMY = 0;
-  window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 0.8;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.5;
-  });
+  var w, h;
+  var chars = [];
+  var mouseX = -999, mouseY = -999;
+  var running = true;
 
   function resize(){
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    camera.aspect = w / h; camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
+    w = canvas.width = canvas.clientWidth;
+    h = canvas.height = canvas.clientHeight;
+    // reposition characters that are now off-screen
+    for (var i = 0; i < chars.length; i++){
+      var c = chars[i];
+      if (c.baseX > w || c.baseY > h){
+        c.baseX = Math.random() * w * 0.9 + w * 0.05;
+        c.baseY = Math.random() * h * 0.85 + h * 0.08;
+        c.x = c.baseX; c.y = c.baseY;
+      }
+    }
   }
-  window.addEventListener('resize', resize);
+
+  // init characters — spread across the whole viewport, sparse
+  for (var i = 0; i < CHAR_COUNT; i++){
+    chars.push({
+      baseX: 0, baseY: 0,
+      x: 0, y: 0,
+      vx: 0, vy: 0,
+      ch: Math.random() < 0.5 ? '0' : '1',
+      size: 13 + Math.random() * 10,
+      opacity: 0.08 + Math.random() * 0.12
+    });
+  }
   resize();
+  // now set base positions after resize gives w,h
+  for (var i = 0; i < chars.length; i++){
+    chars[i].baseX = Math.random() * w * 0.9 + w * 0.05;
+    chars[i].baseY = Math.random() * h * 0.85 + h * 0.08;
+    chars[i].x = chars[i].baseX;
+    chars[i].y = chars[i].baseY;
+  }
 
-  var running = true;
-  document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
+  window.addEventListener('resize', resize);
 
-  var clock = new THREE.Clock();
-  var smX = 0, smY = 0;
+  // track mouse on the hero section
+  var heroEl = document.getElementById('hero');
+  heroEl.addEventListener('mousemove', function(e){
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+  heroEl.addEventListener('mouseleave', function(){
+    mouseX = -999; mouseY = -999;
+  });
 
-  function animate(){
-    requestAnimationFrame(animate);
-    if (!running) return;
-    var t = clock.getElapsedTime();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
 
-    smX += (targetMX - smX) * 0.025;
-    smY += (targetMY - smY) * 0.025;
-    camera.position.x = (GLOBE_X - 1) + smX * 2;
-    camera.position.y = (GLOBE_Y + 0.8) + smY * 1.4;
-    camera.lookAt(GLOBE_X + smX * 0.3, GLOBE_Y + smY * 0.2, 0);
+  function draw(){
+    if (!running) { requestAnimationFrame(draw); return; }
 
-    if (!prefersReducedMotion){
-      // globe rotation
-      globeGroup.rotation.y += 0.0018;
-      globeGroup.rotation.x = Math.sin(t * 0.2) * 0.08;
+    ctx.clearRect(0, 0, w, h);
 
-      // surface point pulsing
-      for (var pi = 0; pi < surfacePoints.length; pi++){
-        var s = 1 + Math.sin(t * 3 + pi) * 0.2;
-        surfacePoints[pi].dot.scale.setScalar(s);
-        surfacePoints[pi].glow.material.opacity = 0.2 + Math.sin(t * 2.5 + pi) * 0.15;
+    // update physics
+    for (var i = 0; i < chars.length; i++){
+      var c = chars[i];
+
+      // spring force toward base
+      c.vx += (c.baseX - c.x) * SPRING;
+      c.vy += (c.baseY - c.y) * SPRING;
+
+      // mouse repulsion
+      var dx = c.x - mouseX;
+      var dy = c.y - mouseY;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < REPEL_RADIUS && dist > 0.5){
+        var force = (REPEL_RADIUS - dist) / REPEL_RADIUS * REPEL_FORCE;
+        c.vx += (dx / dist) * force;
+        c.vy += (dy / dist) * force;
       }
 
-      // request particles zipping along beams
-      for (var ki = 0; ki < packets.length; ki++){
-        var pkt = packets[ki];
-        pkt.progress += pkt.speed * pkt.dir;
-        if (pkt.progress > 1) { pkt.progress = 1; pkt.dir = -1; }
-        if (pkt.progress < 0) { pkt.progress = 0; pkt.dir = 1; }
+      // damping
+      c.vx *= DAMPING;
+      c.vy *= DAMPING;
 
-        var beam = beams[pkt.beamIdx];
-        var arr = beam.line.geometry.attributes.position.array;
-        var segCount = (arr.length / 3) - 1;
-        var idx = pkt.progress * segCount;
-        var i0 = Math.floor(idx);
-        var frac = idx - i0;
-        if (i0 >= segCount) { i0 = segCount - 1; frac = 1; }
+      // apply velocity
+      c.x += c.vx;
+      c.y += c.vy;
 
-        pkt.mesh.position.set(
-          arr[i0*3]     + (arr[(i0+1)*3]     - arr[i0*3])     * frac,
-          arr[i0*3+1]   + (arr[(i0+1)*3+1]   - arr[i0*3+1])   * frac,
-          arr[i0*3+2]   + (arr[(i0+1)*3+2]   - arr[i0*3+2])   * frac
-        );
-      }
-
-      // stars rotation
-      stars.rotation.y += 0.0002;
-
-      // PS5 float
-      ps5Group.position.y = -3.5 + Math.sin(t * 0.4) * 0.08;
+      // draw
+      ctx.font = c.size + 'px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(' + ACCENT_RGB + ',' + c.opacity.toFixed(2) + ')';
+      ctx.fillText(c.ch, c.x, c.y);
     }
 
-    renderer.render(scene, camera);
+    requestAnimationFrame(draw);
   }
 
-  animate();
+  document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
+  requestAnimationFrame(draw);
+}
+
+/* ---- hero text stagger entrance ---- */
+function initHeroTextEntrance(){
+  var items = document.querySelectorAll('.hero-content .reveal-up');
+  items.forEach(function(el, i){
+    el.style.transitionDelay = (0.25 + i * 0.12) + 's';
+  });
+  // trigger after a short moment
+  setTimeout(function(){
+    items.forEach(function(el){ el.classList.add('in-view'); });
+  }, 600);
 }
 
 /* ==========================================================================
@@ -905,6 +756,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMagneticButtons();
   initBackgroundParticles();
   initHeroScene();
+  initHeroTextEntrance();
   initAboutBgText();
   initFooterScene();
 
