@@ -716,16 +716,33 @@ function initFooterScene(){
 /* ==========================================================================
    11. CONTENT DATA + INJECTION
    ========================================================================== */
-const ICON = (label) => {
-  // consistent monogram-style icon used across the tech stack grid
-  const initials = label.replace(/[^A-Za-z0-9. ]/g,'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  return `<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700">${initials}</text></svg>`;
-};
+const SI = (name) => `https://cdn.simpleicons.org/${name}/${COLORS.accent.replace('#','')}`;
 
-const STACK = [
-  'Python','JavaScript','TypeScript','C#','Java','Django','DRF','Express.js','NestJS','Node.js',
-  'HTML5','CSS3','PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch','Docker','Linux','RabbitMQ',
-  'Git','GitHub','GitLab','npm','Yarn','Socket.IO','WordPress'
+const TECH_STACK = [
+  { name: 'Python', icon: 'python' },
+  { name: 'JavaScript', icon: 'javascript' },
+  { name: 'TypeScript', icon: 'typescript' },
+  { name: 'C#', icon: 'csharp' },
+  { name: 'Java', icon: 'openjdk' },
+  { name: 'Django', icon: 'django' },
+  { name: 'Node.js', icon: 'nodedotjs' },
+  { name: 'NestJS', icon: 'nestjs' },
+  { name: 'Express', icon: 'express' },
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MongoDB', icon: 'mongodb' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'Redis', icon: 'redis' },
+  { name: 'Elasticsearch', icon: 'elasticsearch' },
+  { name: 'Docker', icon: 'docker' },
+  { name: 'Linux', icon: 'linux' },
+  { name: 'RabbitMQ', icon: 'rabbitmq' },
+  { name: 'Git', icon: 'git' },
+  { name: 'GitHub', icon: 'github' },
+  { name: 'GitLab', icon: 'gitlab' },
+  { name: 'HTML5', icon: 'html5' },
+  { name: 'CSS3', icon: 'css3' },
+  { name: 'WordPress', icon: 'wordpress' },
+  { name: 'Socket.IO', icon: 'socketdotio' }
 ];
 
 const SKILLS = [
@@ -794,11 +811,12 @@ const CONTACT_ICONS = {
 };
 
 function injectStack(){
-  const grid = document.getElementById('stackGrid');
-  grid.innerHTML = STACK.map(name => `
+  const grid = document.getElementById('tech-grid');
+  if (!grid) return;
+  grid.innerHTML = TECH_STACK.map(t => `
     <div class="stack-card" data-cursor="hover">
-      <div class="stack-icon">${ICON(name)}</div>
-      <div class="stack-name">${name}</div>
+      <div class="stack-icon"><img src="${SI(t.icon)}" alt="${t.name}" loading="lazy" /></div>
+      <div class="stack-name">${t.name}</div>
     </div>
   `).join('');
 }
