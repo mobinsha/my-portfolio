@@ -489,7 +489,10 @@ function initHeroScene(){
     epAttempts++;
   }
 
-  /* ---- timing ---- */
+  // fallback: fill any remaining slots
+  while (emergePoints.length < WORDS.length){
+    emergePoints.push({x: (Math.random()-0.5)*MAP_W + MAP_X, y: (Math.random()-0.5)*MAP_H});
+  }
   const CYCLE_TOTAL   = 32;
   const WORD_DURATION = CYCLE_TOTAL / WORDS.length;
   const GATHER_DUR    = 1.2;
@@ -534,8 +537,10 @@ function initHeroScene(){
     camera.lookAt(MAP_X + smX * 0.5, smY * 0.5, 0);
 
     // gentle floating of the map
-    bgPoints.rotation.z += dt * 0.015;
-    bgPoints.position.y = Math.sin(t * 0.3) * 0.15;
+    if (!prefersReducedMotion){
+      bgPoints.rotation.z += dt * 0.015;
+      bgPoints.position.y = Math.sin(t * 0.3) * 0.15;
+    }
 
     if (prefersReducedMotion){ renderer.render(scene, camera); return; }
 
@@ -562,9 +567,9 @@ function initHeroScene(){
         gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
       }
 
-      // target: horizontal line above the map surface
+      // target: horizontal line just above the map surface
       var ty = ep.y;
-      var tz = 0.8 + gatherP * 0.4;
+      var tz = 1.0;
 
       for (var i = 0; i < MAX_LEN; i++){
         var sprite = sprites[i];
