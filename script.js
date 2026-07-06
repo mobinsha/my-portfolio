@@ -367,24 +367,27 @@ function initHeroScene(){
 
 /* ---- hero text stagger entrance ---- */
 function initHeroTextEntrance(){
-  // eyebrow, subtitle, buttons, stats — staggered reveal via CSS transition
+  // name + tagline + eyebrow + subtitle + buttons + stats — cinematic entrance
   var groups = [
-    '.hero-content .eyebrow',
-    '.hero-content .hero-sub',
-    '.hero-content .hero-cta',
-    '.hero-content .hero-stats'
+    { sel: '.hero-title .line:first-child', y: 40, blur: 8, delay: 0.15 },
+    { sel: '.hero-title-accent',            y: 30, blur: 4, delay: 0.40 },
+    { sel: '.hero-content .eyebrow',        y: 20, blur: 0, delay: 0.65 },
+    { sel: '.hero-content .hero-sub',       y: 24, blur: 0, delay: 0.80 },
+    { sel: '.hero-content .hero-cta',       y: 24, blur: 0, delay: 0.95 },
+    { sel: '.hero-content .hero-stats',     y: 20, blur: 0, delay: 1.10 },
   ];
-  groups.forEach(function(sel, i){
-    var el = document.querySelector(sel);
-    if (el){
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(24px)';
-      el.style.transition = 'opacity .8s var(--ease-out) ' + (0.55 + i * 0.14) + 's, transform .8s var(--ease-out) ' + (0.55 + i * 0.14) + 's';
-      setTimeout(function(){
-        el.style.opacity = '1';
-        el.style.transform = 'translateY(0)';
-      }, 50);
-    }
+  groups.forEach(function(g){
+    var el = document.querySelector(g.sel);
+    if (!el) return;
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(' + g.y + 'px)';
+    if (g.blur > 0) el.style.filter = 'blur(' + g.blur + 'px)';
+    el.style.transition = 'opacity 1s var(--ease-out) ' + g.delay + 's, transform 1s var(--ease-out) ' + g.delay + 's' + (g.blur > 0 ? ', filter 1s var(--ease-out) ' + g.delay + 's' : '');
+    setTimeout(function(){
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+      if (g.blur > 0) el.style.filter = 'blur(0)';
+    }, 80);
   });
 }
 
