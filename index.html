@@ -193,7 +193,7 @@
   <!-- ============ CONTACT ============ -->
   <section id="contact" class="section contact section-alt">
     <div class="container contact-grid">
-      <!-- Left: terminal + form -->
+      <!-- Left: terminal + social links -->
       <div class="contact-visual reveal-up">
         <div class="contact-frame">
           <div class="contact-terminal">
@@ -211,7 +211,22 @@
           <div class="contact-frame-tag"><span class="online-dot"></span>inbox.open</div>
         </div>
 
-        <form class="contact-form" id="contactForm">
+        <div class="contact-links" id="contactLinks"><!-- injected by JS --></div>
+      </div>
+      <!-- Right: text + form -->
+      <div class="contact-copy">
+        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> CONTACT</p>
+        <h2 class="section-title reveal-up">Let's build something that scales.</h2>
+        <p class="contact-desc reveal-up">
+          Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch?
+          I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a
+          long-term build, I'll bring the same energy to both.
+        </p>
+        <p class="contact-note reveal-up">
+          I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.
+        </p>
+
+        <form class="contact-form reveal-up" id="contactForm">
           <div class="form-row">
             <div class="form-group">
               <label for="cf-name">Name</label>
@@ -233,21 +248,6 @@
           <button type="submit" class="btn btn-primary magnetic" data-cursor="hover"><span>Send Message</span></button>
           <p class="form-status" id="formStatus" aria-live="polite"></p>
         </form>
-      </div>
-      <!-- Right: copy + social links -->
-      <div class="contact-copy">
-        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> CONTACT</p>
-        <h2 class="section-title reveal-up">Let's build something that scales.</h2>
-        <p class="contact-desc reveal-up">
-          Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch?
-          I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a
-          long-term build, I'll bring the same energy to both.
-        </p>
-        <p class="contact-note reveal-up">
-          I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.
-        </p>
-
-        <div class="contact-links" id="contactLinks"><!-- injected by JS --></div>
       </div>
     </div>
   </section>
