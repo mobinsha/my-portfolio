@@ -367,14 +367,25 @@ function initHeroScene(){
 
 /* ---- hero text stagger entrance ---- */
 function initHeroTextEntrance(){
-  var items = document.querySelectorAll('.hero-content .reveal-up');
-  items.forEach(function(el, i){
-    el.style.transitionDelay = (0.25 + i * 0.12) + 's';
+  // eyebrow, subtitle, buttons, stats — staggered reveal via CSS transition
+  var groups = [
+    '.hero-content .eyebrow',
+    '.hero-content .hero-sub',
+    '.hero-content .hero-cta',
+    '.hero-content .hero-stats'
+  ];
+  groups.forEach(function(sel, i){
+    var el = document.querySelector(sel);
+    if (el){
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity .8s var(--ease-out) ' + (0.55 + i * 0.14) + 's, transform .8s var(--ease-out) ' + (0.55 + i * 0.14) + 's';
+      setTimeout(function(){
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 50);
+    }
   });
-  // trigger after a short moment
-  setTimeout(function(){
-    items.forEach(function(el){ el.classList.add('in-view'); });
-  }, 600);
 }
 
 /* ==========================================================================
