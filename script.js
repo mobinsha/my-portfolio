@@ -323,7 +323,8 @@ function initHeroScene(){
   function draw(){
     if (!running) { requestAnimationFrame(draw); return; }
 
-    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#09090B';
+    ctx.fillRect(0, 0, w, h);
 
     // update physics
     for (var i = 0; i < chars.length; i++){
@@ -756,7 +757,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initMagneticButtons();
   initBackgroundParticles();
   initHeroScene();
-  initHeroTextEntrance();
   initAboutBgText();
   initFooterScene();
 
@@ -765,5 +765,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('app').classList.add('app-visible');
     initScrollReveal();
     initCounters();
+    initHeroTextEntrance();
   });
 });
