@@ -248,10 +248,10 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — BINARY GLOBE
-   A sphere of 0s and 1s gently rotating. Tech words periodically emerge
-   from different points on the sphere surface, hold, then dissolve back.
-   Metaphor: the digital world is a living globe of binary code.
+   8. HERO — FLAT WORLD MAP
+   A flat rectangular world map made of 0s and 1s, positioned on the right.
+   Tech words emerge outward from different points on the map.
+   Metaphor: the digital world mapped in binary.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
@@ -260,12 +260,15 @@ function initHeroScene(){
 
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x09090B, 0.00025);
+  scene.fog = new THREE.FogExp2(0x09090B, 0.0002);
+
+  const MAP_W = isMobile ? 5 : 7.5;
+  const MAP_H = MAP_W / 2; // 2:1 world map ratio
+  const MAP_X = isMobile ? 1.5 : 3.5; // shift to right side
 
   const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 60);
-  const GLOBE_X = isMobile ? 1.2 : 3.8; // shift globe to right side
-  camera.position.set(0, 0, 15);
-  camera.lookAt(GLOBE_X * 0.5, 0, 0);
+  camera.position.set(MAP_X * 0.6, 0.3, 14);
+  camera.lookAt(MAP_X, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -274,10 +277,7 @@ function initHeroScene(){
   const accentC = new THREE.Color(COLORS.accent);
   const dimC = new THREE.Color('#52525B');
 
-  /* ---- sphere radius ---- */
-  const SPHERE_R = isMobile ? 2.8 : 3.2;
-
-  /* ---- texture atlas: "0" (left half) and "1" (right half) ---- */
+  /* ---- texture atlas: "0" and "1" ---- */
   function makeBinaryAtlas(){
     const c = document.createElement('canvas');
     c.width = 256; c.height = 128;
@@ -294,7 +294,6 @@ function initHeroScene(){
     return tex;
   }
 
-  /* ---- single-character sprite texture ---- */
   function makeCharTex(ch){
     const c = document.createElement('canvas');
     c.width = 64; c.height = 64;
@@ -311,121 +310,75 @@ function initHeroScene(){
     return tex;
   }
 
-  /* ---- Earth land/ocean mask (procedural, equirectangular 256x128) ---- */
+  /* ---- Earth land/ocean mask (procedural 256x128) ---- */
   function makeEarthMask(){
     var c = document.createElement('canvas');
     c.width = 256; c.height = 128;
     var ctx = c.getContext('2d');
-    ctx.fillStyle = '#000000'; // ocean = no particles
-    ctx.fillRect(0, 0, 256, 128);
-    ctx.fillStyle = '#FFFFFF'; // land = particles
-
-    // North America
-    ctx.beginPath(); ctx.ellipse(56, 34, 26, 22, -0.1, 0, Math.PI*2); ctx.fill();
-    // Central America
-    ctx.beginPath(); ctx.ellipse(54, 54, 6, 8, 0.1, 0, Math.PI*2); ctx.fill();
-    // South America
-    ctx.beginPath(); ctx.ellipse(62, 68, 10, 20, 0.05, 0, Math.PI*2); ctx.fill();
-    // Europe
-    ctx.beginPath(); ctx.ellipse(126, 32, 16, 12, 0, 0, Math.PI*2); ctx.fill();
-    // Africa (tall ellipse)
-    ctx.beginPath(); ctx.ellipse(128, 64, 16, 34, 0, 0, Math.PI*2); ctx.fill();
-    // Asia (large)
-    ctx.beginPath(); ctx.ellipse(170, 34, 38, 18, 0, 0, Math.PI*2); ctx.fill();
-    // India subcontinent
-    ctx.beginPath(); ctx.ellipse(166, 50, 8, 10, 0, 0, Math.PI*2); ctx.fill();
-    // Southeast Asia / Indonesia
-    ctx.beginPath(); ctx.ellipse(190, 56, 10, 6, 0.5, 0, Math.PI*2); ctx.fill();
-    // Australia
-    ctx.beginPath(); ctx.ellipse(200, 82, 12, 10, 0, 0, Math.PI*2); ctx.fill();
-    // Greenland
-    ctx.beginPath(); ctx.ellipse(86, 14, 10, 8, 0, 0, Math.PI*2); ctx.fill();
-    // Antarctica (bottom strip)
-    ctx.fillRect(0, 114, 256, 14);
-    // UK/Ireland
-    ctx.beginPath(); ctx.ellipse(116, 28, 4, 5, 0, 0, Math.PI*2); ctx.fill();
-    // Japan
-    ctx.beginPath(); ctx.ellipse(212, 36, 4, 8, 0.3, 0, Math.PI*2); ctx.fill();
-    // Madagascar
-    ctx.beginPath(); ctx.ellipse(142, 80, 3, 6, 0.2, 0, Math.PI*2); ctx.fill();
-    // New Zealand
-    ctx.beginPath(); ctx.ellipse(228, 90, 3, 5, -0.3, 0, Math.PI*2); ctx.fill();
-
+    ctx.fillStyle = '#000000'; ctx.fillRect(0,0,256,128);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.ellipse(56,34,26,22,-0.1,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(54,54,6,8,0.1,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(62,68,10,20,0.05,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(126,32,16,12,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(128,64,16,34,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(170,34,38,18,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(166,50,8,10,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(190,56,10,6,0.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(200,82,12,10,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(86,14,10,8,0,0,Math.PI*2); ctx.fill();
+    ctx.fillRect(0,114,256,14);
+    ctx.beginPath(); ctx.ellipse(116,28,4,5,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(212,36,4,8,0.3,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(142,80,3,6,0.2,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(228,90,3,5,-0.3,0,Math.PI*2); ctx.fill();
     return c;
   }
 
   var earthMaskCanvas = makeEarthMask();
-  var earthMaskCtx = earthMaskCanvas.getContext('2d');
-  var earthMaskData = earthMaskCtx.getImageData(0, 0, 256, 128).data;
+  var earthMaskData = earthMaskCanvas.getContext('2d').getImageData(0,0,256,128).data;
 
-  // convert sphere point to equirectangular UV, sample earth mask
-  function isLand(x, y, z, radius){
-    var lat = Math.asin(y / radius); // -PI/2 to PI/2
-    var lon = Math.atan2(z, x);     // -PI to PI
-    var u = Math.round(((lon / Math.PI + 1) / 2) * 255);
-    var v = Math.round(((0.5 - lat / Math.PI)) * 127);
-    u = Math.max(0, Math.min(255, u));
-    v = Math.max(0, Math.min(127, v));
-    var idx = (v * 256 + u) * 4;
-    return earthMaskData[idx] > 100; // white=land
+  function sampleMask(u, v){
+    var px = Math.max(0, Math.min(255, Math.round(u * 255)));
+    var py = Math.max(0, Math.min(127, Math.round(v * 127)));
+    return earthMaskData[(py * 256 + px) * 4] > 100;
   }
 
-  /* ---- fibonacci sphere: uniformly distributed points on sphere surface ---- */
-  function fibonacciSphere(n, radius, jitter, landOnly){
-    const pts = new Float32Array(n * 3);
-    const phi = Math.PI * (3 - Math.sqrt(5)); // golden angle
-    for (let i = 0; i < n; i++){
-      const y = 1 - (i / (n - 1)) * 2;
-      const radiusAtY = Math.sqrt(1 - y * y);
-      const theta = phi * i;
-      var r = radius + (Math.random() - 0.5) * (jitter || 0);
-      var px = Math.cos(theta) * radiusAtY * r;
-      var py = y * r;
-      var pz = Math.sin(theta) * radiusAtY * r;
-      // if land-only mode, skip ocean points and retry
-      if (landOnly && !isLand(px, py, pz, radius)){
-        var retries = 0;
-        while (retries < 12){
-          r = radius + (Math.random() - 0.5) * (jitter * 3);
-          var rt = theta + (Math.random() - 0.5) * 0.6;
-          py = (y + (Math.random() - 0.5) * 0.3) * r;
-          var ryAt = Math.sqrt(Math.max(0, 1 - (py/r) * (py/r)));
-          px = Math.cos(rt) * ryAt * r;
-          pz = Math.sin(rt) * ryAt * r;
-          if (isLand(px, py, pz, radius)) break;
-          retries++;
-        }
-        // fallback: if still ocean, pick a known land direction
-        if (retries >= 12 && !isLand(px, py, pz, radius)){
-          var landDirs = [
-            [0.53,0.38],[0.48,0.5],[0.65,0.3],[-0.2,-0.7],[0.22,0.28],[0.24,0.53]
-          ];
-          var ld = landDirs[Math.floor(Math.random() * landDirs.length)];
-          var plat = ld[1] * Math.PI, plon = ld[0] * Math.PI * 2;
-          px = Math.cos(plat) * Math.cos(plon) * radius;
-          py = Math.sin(plat) * radius;
-          pz = Math.cos(plat) * Math.sin(plon) * radius;
-        }
-      }
-      pts[i*3]   = px;
-      pts[i*3+1] = py;
-      pts[i*3+2] = pz;
-    }
-    return pts;
-  }
-
-  /* ---- binary globe: Points on sphere + ShaderMaterial ---- */
+  /* ---- flat map grid: place particles only on land ---- */
   const BG_COUNT = isMobile ? 1000 : 2600;
   const atlasTex = makeBinaryAtlas();
+  const gridRes = Math.ceil(Math.sqrt(BG_COUNT * 3)); // oversample grid
 
   const bgGeo = new THREE.BufferGeometry();
-  const bgPos = fibonacciSphere(BG_COUNT, SPHERE_R, 0.12, true); // landOnly=true
+  const bgPos = new Float32Array(BG_COUNT * 3);
   const bgFlag = new Float32Array(BG_COUNT);
   const bgSizes = new Float32Array(BG_COUNT);
 
-  for (let i = 0; i < BG_COUNT; i++){
-    bgFlag[i]  = Math.random() < 0.5 ? 0 : 1;
-    bgSizes[i] = 0.18 + Math.random() * 0.45;
+  var placed = 0, attempts = 0, maxAttempts = BG_COUNT * 10;
+  while (placed < BG_COUNT && attempts < maxAttempts){
+    var u = Math.random();
+    var v = Math.random();
+    if (sampleMask(u, v)){
+      var px = (u - 0.5) * MAP_W + MAP_X;
+      var py = (0.5 - v) * MAP_H;
+      var pz = (Math.random() - 0.5) * 0.3; // slight depth variation
+      bgPos[placed*3]   = px;
+      bgPos[placed*3+1] = py;
+      bgPos[placed*3+2] = pz;
+      bgFlag[placed]    = Math.random() < 0.5 ? 0 : 1;
+      bgSizes[placed]   = 0.18 + Math.random() * 0.45;
+      placed++;
+    }
+    attempts++;
+  }
+  // fill remaining with random land-like positions if sampling fails
+  while (placed < BG_COUNT){
+    bgPos[placed*3]   = (Math.random() - 0.5) * MAP_W + MAP_X;
+    bgPos[placed*3+1] = (Math.random() - 0.5) * MAP_H;
+    bgPos[placed*3+2] = (Math.random() - 0.5) * 0.3;
+    bgFlag[placed]    = Math.random() < 0.5 ? 0 : 1;
+    bgSizes[placed]   = 0.15 + Math.random() * 0.3;
+    placed++;
   }
 
   bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
@@ -437,7 +390,7 @@ function initHeroScene(){
       uAtlas: { value: atlasTex },
       uAccent: { value: accentC },
       uDim: { value: dimC },
-      uFogDensity: { value: 0.00025 },
+      uFogDensity: { value: 0.0002 },
     },
     vertexShader: [
       'attribute float binaryFlag;',
@@ -474,8 +427,9 @@ function initHeroScene(){
     blending: THREE.AdditiveBlending,
   });
 
-  const bgPoints = new THREE.Points(bgGeo, bgMat);
-  bgPoints.position.x = GLOBE_X;
+  var bgPoints = new THREE.Points(bgGeo, bgMat);
+  // slight tilt on X axis for perspective
+  bgPoints.rotation.x = -0.25;
   scene.add(bgPoints);
 
   /* ---- word data & sprite pool ---- */
@@ -497,18 +451,16 @@ function initHeroScene(){
     return charTexCache[ch];
   }
   WORDS.forEach(function(w){ w.chars.forEach(function(c){ getCharTex(c); }); });
-  getCharTex('0'); getCharTex('1'); // sprite pool placeholders
+  getCharTex('0'); getCharTex('1');
 
   const sprites = [];
   const spriteMats = [];
   for (let i = 0; i < MAX_LEN; i++){
     const mat = new THREE.SpriteMaterial({
       map: getCharTex('0'),
-      transparent: true,
-      opacity: 0,
+      transparent: true, opacity: 0,
       blending: THREE.NormalBlending,
-      depthTest: false,
-      depthWrite: false,
+      depthTest: false, depthWrite: false,
     });
     const sprite = new THREE.Sprite(mat);
     sprite.scale.set(0.7, 0.7, 1);
@@ -518,23 +470,23 @@ function initHeroScene(){
     spriteMats.push(mat);
   }
 
-  /* ---- emerge points: only from right/front-facing sphere surface ---- */
-  var emergeDirs = [];
-  var phi = Math.PI * (3 - Math.sqrt(5));
-  var totalGenerated = 0;
-  for (var ew = 0; emergeDirs.length < WORDS.length && totalGenerated < 64; ew++, totalGenerated++){
-    var ey = 1 - (ew / 63) * 2;
-    var eRadiusAtY = Math.sqrt(1 - ey * ey);
-    var eTheta = phi * ew;
-    var dir = new THREE.Vector3(
-      Math.cos(eTheta) * eRadiusAtY,
-      ey,
-      Math.sin(eTheta) * eRadiusAtY
-    ).normalize();
-    // only keep directions facing right and forward (not hidden behind globe or facing left)
-    if (dir.z > 0.15 && dir.x > -0.3){
-      emergeDirs.push(dir);
+  /* ---- find land positions on the map for word emergence ---- */
+  var emergePoints = [];
+  var epAttempts = 0;
+  while (emergePoints.length < WORDS.length && epAttempts < 500){
+    var eu = Math.random(), ev = Math.random();
+    if (sampleMask(eu, ev)){
+      var epx = (eu - 0.5) * MAP_W + MAP_X;
+      var epy = (0.5 - ev) * MAP_H;
+      // ensure points are spread out
+      var tooClose = false;
+      for (var epi = 0; epi < emergePoints.length; epi++){
+        var dx = epx - emergePoints[epi].x, dy = epy - emergePoints[epi].y;
+        if (Math.sqrt(dx*dx + dy*dy) < MAP_W * 0.2){ tooClose = true; break; }
+      }
+      if (!tooClose) emergePoints.push({x: epx, y: epy});
     }
+    epAttempts++;
   }
 
   /* ---- timing ---- */
@@ -551,11 +503,10 @@ function initHeroScene(){
   /* ---- mouse parallax ---- */
   let targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.5;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 1.2;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.2;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.8;
   });
 
-  /* ---- resize ---- */
   function resize(){
     var w = canvas.clientWidth, h = canvas.clientHeight;
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -564,11 +515,9 @@ function initHeroScene(){
   window.addEventListener('resize', resize);
   resize();
 
-  /* ---- visibility ---- */
   var running = true;
   document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
 
-  /* ---- animate ---- */
   var clock = new THREE.Clock();
   var smX = 0, smY = 0;
 
@@ -578,16 +527,15 @@ function initHeroScene(){
     var t = clock.getElapsedTime();
     var dt = Math.min(clock.getDelta(), 0.05);
 
-    // smooth parallax
     smX += (targetMX - smX) * 0.02;
     smY += (targetMY - smY) * 0.02;
-    camera.position.x = smX * 2;
-    camera.position.y = smY * 1.5;
-    camera.lookAt(GLOBE_X * 0.5 + smX * 0.4, smY * 0.4, 0);
+    camera.position.x = MAP_X * 0.6 + smX * 1.5;
+    camera.position.y = 0.3 + smY * 1.2;
+    camera.lookAt(MAP_X + smX * 0.5, smY * 0.5, 0);
 
-    // gentle globe rotation
-    bgPoints.rotation.y += dt * 0.12;
-    bgPoints.rotation.x += dt * 0.04;
+    // gentle floating of the map
+    bgPoints.rotation.z += dt * 0.015;
+    bgPoints.position.y = Math.sin(t * 0.3) * 0.15;
 
     if (prefersReducedMotion){ renderer.render(scene, camera); return; }
 
@@ -598,10 +546,11 @@ function initHeroScene(){
       var word      = WORDS[w];
       var wordStart = w * WORD_DURATION;
       var localT    = cycleT - wordStart;
-      var dir       = emergeDirs[w];
       var len       = word.chars.length;
-
       if (localT < 0 || localT >= WORD_DURATION) continue;
+      if (!emergePoints[w]) continue;
+
+      var ep = emergePoints[w];
 
       var gatherP = 0, holdP = 0;
       if (localT < GATHER_DUR){
@@ -613,14 +562,9 @@ function initHeroScene(){
         gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
       }
 
-      // emergence target: fixed distance just outside the sphere surface
-      var emergeDist = SPHERE_R + 1.3;
-      var targetCenter = dir.clone().multiplyScalar(emergeDist);
-      targetCenter.x += GLOBE_X; // offset for right-side globe
-
-      // perpendicular vector for laying out chars horizontally
-      var right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
-      if (right.length() < 0.1) right.set(1, 0, 0);
+      // target: horizontal line above the map surface
+      var ty = ep.y;
+      var tz = 0.8 + gatherP * 0.4;
 
       for (var i = 0; i < MAX_LEN; i++){
         var sprite = sprites[i];
@@ -630,17 +574,14 @@ function initHeroScene(){
           mat.map = getCharTex(word.chars[i]);
           mat.needsUpdate = true;
 
-          var charWidth = 0.7;
-          var tx = targetCenter.x + (i - (len-1)/2) * charWidth * right.x;
-          var ty = targetCenter.y + (i - (len-1)/2) * charWidth * right.y;
-          var tz = targetCenter.z + (i - (len-1)/2) * charWidth * right.z;
+          var charW = 0.7;
+          var tx = ep.x + (i - (len-1)/2) * charW;
 
-          // scattered origin — further out from sphere, offset to match
+          // scattered origin
           var seed = w * 113 + i * 37;
-          var scatterDist = SPHERE_R + 2 + Math.sin(seed) * 1.5;
-          var sx = dir.x * scatterDist + Math.cos(seed * 2.1) * 2 + GLOBE_X;
-          var sy = dir.y * scatterDist + Math.sin(seed * 1.7) * 1.8;
-          var sz = dir.z * scatterDist + Math.cos(seed * 0.9) * 2;
+          var sx = tx + Math.cos(seed) * 3;
+          var sy = ty + Math.sin(seed * 1.3) * 2.5;
+          var sz = 2.5 + Math.sin(seed * 0.7) * 1.5;
 
           sprite.position.set(
             sx + (tx - sx) * gatherP,
