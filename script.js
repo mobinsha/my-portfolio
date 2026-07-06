@@ -492,6 +492,16 @@ function initHeroScene(){
         }
       }
 
+      /* ---- sync connection lines to breathing nodes ---- */
+      for (var ci = 0; ci < connections.length; ci++){
+        var conn = connections[ci];
+        var posArr = conn.line.geometry.attributes.position.array;
+        var na = nodes[conn.a], nb = nodes[conn.b];
+        posArr[0] = na.position.x; posArr[1] = na.position.y; posArr[2] = na.position.z;
+        posArr[3] = nb.position.x; posArr[4] = nb.position.y; posArr[5] = nb.position.z;
+        conn.line.geometry.attributes.position.needsUpdate = true;
+      }
+
       /* ---- data packet flow ---- */
       for (var pi = 0; pi < packets.length; pi++){
         var pkt = packets[pi];
