@@ -248,239 +248,213 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — LIVING FILE SYSTEM
-   A minimal 3D file tree representing a backend project structure.
-   Each folder maps to a portfolio section. Theme colors from CSS vars.
-   Metaphor: this developer builds systems, understands structure.
+   8. HERO — THE RESILIENT NODE LATTICE
+   A 3D network topology representing distributed backend systems.
+   Interconnected geometric nodes with flowing golden data packets —
+   the invisible infrastructure that keeps systems running.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
   if (!canvas || !window.THREE) return;
   const isMobile = window.innerWidth < 900;
 
-  /* ---- theme colors ---- */
-  const accentHex = COLORS.accent;
-  const accentC = new THREE.Color(accentHex);
-  const bgC = new THREE.Color('#09090B');
+  const accentC = new THREE.Color(COLORS.accent);
 
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.background = bgC;
-  scene.fog = new THREE.Fog(0x0d0a07, 3, 22);
+  scene.background = new THREE.Color('#09090B');
+  scene.fog = new THREE.Fog(0x09090B, 5, 28);
 
-  const DESK_X = isMobile ? 1.2 : 3.2;
+  const LATTICE_X = isMobile ? 2.0 : 4.8;
 
-  const camera = new THREE.PerspectiveCamera(isMobile ? 55 : 45, canvas.clientWidth/canvas.clientHeight, 0.1, 30);
-  camera.position.set(DESK_X - 0.8, 1.2, isMobile ? 8 : 7);
-  camera.lookAt(DESK_X, 0, 0);
+  const camera = new THREE.PerspectiveCamera(48, canvas.clientWidth/canvas.clientHeight, 0.1, 40);
+  camera.position.set(LATTICE_X - 2.5, 0.6, isMobile ? 11 : 10);
+  camera.lookAt(LATTICE_X, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
-  /* ---- warm lighting ---- */
-  scene.add(new THREE.AmbientLight(0x3a2a18, 0.5));
+  /* ---- warm layered lighting ---- */
+  scene.add(new THREE.AmbientLight(0x1a1410, 0.55));
 
-  var light1 = new THREE.PointLight(0xffc97a, 1.2, 12, 1.5);
-  light1.position.set(DESK_X + 2, 2, 1.5);
-  scene.add(light1);
+  var keyLight = new THREE.PointLight(0xffc97a, 1.8, 16, 1.5);
+  keyLight.position.set(LATTICE_X + 3, 3, 4);
+  scene.add(keyLight);
 
-  var light2 = new THREE.PointLight(0xffb866, 0.5, 8, 2);
-  light2.position.set(DESK_X - 2, 3, 3);
-  scene.add(light2);
+  var fillLight = new THREE.PointLight(0xffb866, 0.5, 12, 2);
+  fillLight.position.set(LATTICE_X - 4, 2.5, 5);
+  scene.add(fillLight);
 
-  /* ---- materials ---- */
-  var matDesk = new THREE.MeshStandardMaterial({ color: 0x1e1e24, roughness: 0.5, metalness: 0.3 });
-  var matFolderBody = new THREE.MeshStandardMaterial({ color: 0x2a2a35, roughness: 0.4, metalness: 0.15 });
-  var matFolderHover = new THREE.MeshStandardMaterial({ color: 0x3a3a48, roughness: 0.35, metalness: 0.2 });
+  var rimLight = new THREE.PointLight(0xD4AF37, 0.55, 10, 2);
+  rimLight.position.set(LATTICE_X + 1, -1.5, -3.5);
+  scene.add(rimLight);
 
-  /* ---- helper to make a text sprite ---- */
-  function makeLabel(text, fontSize, color){
-    var c = document.createElement('canvas');
-    c.width = 256; c.height = 64;
-    var ctx = c.getContext('2d');
-    ctx.font = fontSize + ' "JetBrains Mono", monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = color;
-    ctx.fillText(text, 128, 32);
-    var tex = new THREE.CanvasTexture(c);
-    tex.minFilter = THREE.LinearFilter;
-    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false });
-    var sprite = new THREE.Sprite(mat);
-    sprite.scale.set(1.8, 0.45, 1);
-    return sprite;
+  /* ---- subtle background gold dust ---- */
+  var bgCount = isMobile ? 100 : 250;
+  var bgGeo = new THREE.BufferGeometry();
+  var bgPositions = new Float32Array(bgCount * 3);
+  for (var bi = 0; bi < bgCount; bi++){
+    bgPositions[bi*3]   = LATTICE_X - 7 + Math.random() * 14;
+    bgPositions[bi*3+1] = -4.5 + Math.random() * 9;
+    bgPositions[bi*3+2] = -6 + Math.random() * 12;
+  }
+  bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPositions, 3));
+  var bgDust = new THREE.Points(bgGeo, new THREE.PointsMaterial({
+    color: accentC, size: 0.028, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  scene.add(bgDust);
+
+  /* ---- node positions — balanced 3D cluster ---- */
+  var NODE_COUNT = isMobile ? 7 : 11;
+  var nodeBasePositions = [];
+  var goldenAngles = [];
+  for (var ni = 0; ni < NODE_COUNT; ni++){
+    var angle = (ni / NODE_COUNT) * Math.PI * 2 + Math.random() * 0.25;
+    var radius = 1.8 + Math.random() * 3.2;
+    var nx = LATTICE_X + Math.cos(angle) * radius * (0.5 + Math.random() * 0.4);
+    var ny = (Math.random() - 0.5) * 3.5;
+    var nz = (Math.random() - 0.5) * 3.5;
+    nodeBasePositions.push({ x: nx, y: ny, z: nz });
+    goldenAngles.push(angle);
   }
 
-  /* ---- desk surface ---- */
-  var deskGeo = new THREE.BoxGeometry(isMobile ? 7 : 10, 0.15, isMobile ? 3 : 4.5);
-  var desk = new THREE.Mesh(deskGeo, matDesk);
-  desk.position.set(DESK_X, -1.5, 0);
-  desk.receiveShadow = true;
-  scene.add(desk);
+  /* ---- node meshes (icosahedrons) ---- */
+  var nodeMat  = new THREE.MeshStandardMaterial({ color: 0x252530, roughness: 0.3, metalness: 0.45 });
+  var nodeHoverMat = new THREE.MeshStandardMaterial({ color: 0x3a3520, roughness: 0.22, metalness: 0.55, emissive: accentC, emissiveIntensity: 0.35 });
+  var nodeGeo = new THREE.IcosahedronGeometry(0.2, 2);
+  var nodes = [];
+  var nodeMeshes = [];
 
-  /* ---- file system nodes ---- */
-  var nodes = [
-    { id: 'readme',  label: 'README.md', target: 'about',    x: DESK_X,        y: 0.35,  z: 0.6,  w: 1.1, h: 0.15, d: 0.7, dominant: true },
-    { id: 'src',     label: 'src/',       target: 'projects', x: DESK_X + 2.4,  y: 0.05,  z: -0.5, w: 0.9, h: 0.18, d: 0.65, dominant: true },
-    { id: 'docs',    label: 'docs/',      target: 'experience',    x: DESK_X - 2.1,  y: 0.35,  z: 0,    w: 0.8, h: 0.13, d: 0.6, dominant: false },
-    { id: 'tools',   label: 'tools/',     target: 'skills',   x: DESK_X + 3.8,  y: 0,     z: 0.4,  w: 0.75, h: 0.12, d: 0.55, dominant: false },
-  ];
+  for (var ni = 0; ni < NODE_COUNT; ni++){
+    var bp = nodeBasePositions[ni];
+    var mesh = new THREE.Mesh(nodeGeo, nodeMat);
+    mesh.position.set(bp.x, bp.y, bp.z);
+    mesh.userData = { nodeIndex: ni, baseX: bp.x, baseY: bp.y, baseZ: bp.z };
+    scene.add(mesh);
+    nodes.push(mesh);
+    nodeMeshes.push(mesh);
 
-  var nodeGroups = [];
-  var nodeMeshes = []; // flat list for raycaster
+    // inner glow sphere
+    var glowGeo = new THREE.SphereGeometry(0.32, 12, 12);
+    var glowMat = new THREE.MeshBasicMaterial({ color: accentC, transparent: true, opacity: 0, depthWrite: false });
+    var glow = new THREE.Mesh(glowGeo, glowMat);
+    mesh.add(glow);
+    mesh.userData.glowMat = glowMat;
+  }
 
-  nodes.forEach(function(nd){
-    var grp = new THREE.Group();
-    grp.position.set(nd.x, nd.y, nd.z);
-    grp.userData = { id: nd.id, target: nd.target, baseY: nd.y, baseZ: nd.z };
+  /* ---- connections — build a small-world network ---- */
+  var connGeoLookup = {};
+  for (var ni = 0; ni < NODE_COUNT; ni++){
+    var numConns = 2 + (ni % 3); // 2-4 connections per node
+    var used = {};
+    for (var c = 0; c < numConns; c++){
+      var target = Math.floor(Math.random() * NODE_COUNT);
+      if (target === ni || used[target]) continue;
+      used[target] = true;
+      var key = Math.min(ni, target) + '_' + Math.max(ni, target);
+      if (connGeoLookup[key]) continue;
+      connGeoLookup[key] = { a: ni, b: target };
+    }
+  }
 
-    // folder body
-    var bodyGeo = new THREE.BoxGeometry(nd.w, nd.h, nd.d);
-    var body = new THREE.Mesh(bodyGeo, matFolderBody);
-    body.position.y = 0;
-    body.userData = { folderId: nd.id };
-    grp.add(body);
-    nodeMeshes.push(body);
+  var connKeys = Object.keys(connGeoLookup);
+  var connections = [];
+  var connMaterial = new THREE.LineBasicMaterial({ color: 0x3a3525, transparent: true, opacity: 0.28 });
 
-    // folder tab (small protruding element on top-left)
-    var tabGeo = new THREE.BoxGeometry(nd.w * 0.35, nd.h * 0.6, nd.d * 0.2);
-    var tab = new THREE.Mesh(tabGeo, matFolderBody);
-    tab.position.set(-nd.w * 0.2, nd.h * 0.7, -nd.d * 0.35);
-    tab.userData = { folderId: nd.id };
-    grp.add(tab);
-    nodeMeshes.push(tab);
+  for (var ci = 0; ci < connKeys.length; ci++){
+    var pair = connGeoLookup[connKeys[ci]];
+    var a = nodeBasePositions[pair.a], b = nodeBasePositions[pair.b];
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+      a.x, a.y, a.z, b.x, b.y, b.z
+    ]), 3));
+    var line = new THREE.Line(geo, connMaterial);
+    scene.add(line);
+    connections.push({ line: line, a: pair.a, b: pair.b, key: connKeys[ci] });
+  }
 
-    // label sprite
-    var sprite = makeLabel(nd.label, 'bold 32px', accentHex);
-    sprite.position.set(0, nd.h * 1.2, 0);
-    sprite.scale.set(nd.w * 1.3, nd.w * 0.35, 1);
-    sprite.userData = { folderId: nd.id };
-    grp.add(sprite);
-    nodeMeshes.push(sprite);
+  /* ---- data packets — golden spheres flowing along connections ---- */
+  var PACKET_COUNT = isMobile ? 10 : 22;
+  var packets = [];
+  var packetGeo = new THREE.SphereGeometry(0.045, 6, 6);
+  var packetMat = new THREE.MeshBasicMaterial({ color: accentC });
 
-    // glow ring (initially hidden)
-    var ringGeo = new THREE.RingGeometry(nd.w * 0.55, nd.w * 0.65, 32);
-    var ringMat = new THREE.MeshBasicMaterial({ color: accentC, side: THREE.DoubleSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
-    var ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -nd.h * 0.6;
-    grp.add(ring);
-    grp.userData.glowRing = ring;
-    grp.userData.glowMat = ringMat;
+  for (var pi = 0; pi < PACKET_COUNT; pi++){
+    var connIdx = Math.floor(Math.random() * connections.length);
+    var conn = connections[connIdx];
+    var mesh = new THREE.Mesh(packetGeo, packetMat);
+    scene.add(mesh);
+    packets.push({
+      mesh: mesh,
+      connIdx: connIdx,
+      progress: Math.random(),
+      speed: 0.002 + Math.random() * 0.01,
+      direction: Math.random() < 0.5 ? 1 : -1
+    });
+  }
 
-    scene.add(grp);
-    nodeGroups.push(grp);
-  });
-
-  /* ---- PS5 easter egg (under desk) ---- */
+  /* ---- PS5 easter egg — subtle, under the lattice ---- */
   var ps5Group = new THREE.Group();
-  ps5Group.position.set(DESK_X - 1.5, -2.2, 0.5);
-  ps5Group.rotation.y = -0.4;
+  ps5Group.position.set(LATTICE_X - 4, -3.2, -1.8);
+  ps5Group.rotation.y = -0.25;
   var matWhite = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.65 });
-  ps5Group.add(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.18), matWhite));
-  var gGeo = new THREE.CylinderGeometry(0.07, 0.045, 0.26, 10);
-  [-0.14, 0.14].forEach(function(gx){
+  ps5Group.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.2), matWhite));
+  var gGeo = new THREE.CylinderGeometry(0.08, 0.05, 0.3, 10);
+  [-0.16, 0.16].forEach(function(gx){
     var g = new THREE.Mesh(gGeo, matWhite);
-    g.position.set(gx, 0, 0.08);
+    g.position.set(gx, 0.01, 0.09);
     g.rotation.set(0, Math.PI/2 + 0.35, gx < 0 ? 0.35 : -0.35);
     ps5Group.add(g);
   });
-  var pad = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.11), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
-  pad.position.y = 0.01;
-  ps5Group.add(pad);
+  var dpad = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.09, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5 }));
+  dpad.position.y = 0.02;
+  ps5Group.add(dpad);
   scene.add(ps5Group);
-
-  /* ---- dust particles ---- */
-  var dustCount = isMobile ? 15 : 35;
-  var dustGeo = new THREE.BufferGeometry();
-  var dustPositions = new Float32Array(dustCount * 3);
-  for (var di = 0; di < dustCount; di++){
-    dustPositions[di*3]   = DESK_X - 1 + Math.random() * 6;
-    dustPositions[di*3+1] = 0.3 + Math.random() * 1.5;
-    dustPositions[di*3+2] = -1 + Math.random() * 2.5;
-  }
-  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-  var dustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: accentC, size: 0.02, transparent: true, opacity: 0.3, depthWrite: false }));
-  scene.add(dustPoints);
 
   /* ---- mouse parallax ---- */
   var targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.2;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.7;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.0;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.6;
   });
 
-  /* ---- raycaster for hover + click ---- */
+  /* ---- raycaster for hover ---- */
   var raycaster = new THREE.Raycaster();
   var mouse = new THREE.Vector2();
-  var hoveredNode = null;
-  var activeNode = null;
+  var hoveredIdx = -1;
 
-  function getIntersectedNode(e){
+  canvas.addEventListener('mousemove', function(e){
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
     var hits = raycaster.intersectObjects(nodeMeshes, false);
-    if (hits.length > 0 && hits[0].object.userData.folderId){
-      var fid = hits[0].object.userData.folderId;
-      for (var i = 0; i < nodeGroups.length; i++){
-        if (nodeGroups[i].userData.id === fid) return nodeGroups[i];
+
+    var newHovered = -1;
+    if (hits.length > 0 && hits[0].object.userData.nodeIndex !== undefined){
+      newHovered = hits[0].object.userData.nodeIndex;
+    }
+
+    if (hoveredIdx !== newHovered){
+      if (hoveredIdx >= 0){
+        nodes[hoveredIdx].material = nodeMat;
+        nodes[hoveredIdx].userData.glowMat.opacity = 0;
+        nodes[hoveredIdx].scale.set(1, 1, 1);
       }
-    }
-    return null;
-  }
-
-  canvas.addEventListener('mousemove', function(e){
-    var nd = getIntersectedNode(e);
-    if (hoveredNode && hoveredNode !== nd){
-      // unhover
-      hoveredNode.userData.glowMat.opacity = 0;
-      hoveredNode.scale.set(1, 1, 1);
-      hoveredNode.position.z = hoveredNode.userData.baseZ;
-      hoveredNode.children.forEach(function(ch){
-        if (ch.material && ch.material === matFolderHover) ch.material = matFolderBody;
-      });
-      hoveredNode = null;
-      canvas.style.cursor = 'default';
-    }
-    if (nd && nd !== hoveredNode){
-      hoveredNode = nd;
-      nd.userData.glowMat.opacity = 0.35;
-      nd.scale.set(1.08, 1.08, 1.08);
-      nd.position.z = nd.userData.baseZ + 0.15;
-      nd.children.forEach(function(ch){
-        if (ch.userData && ch.userData.folderId && ch.material === matFolderBody) ch.material = matFolderHover;
-      });
-      canvas.style.cursor = 'pointer';
+      if (newHovered >= 0){
+        nodes[newHovered].material = nodeHoverMat;
+        nodes[newHovered].userData.glowMat.opacity = 0.45;
+        nodes[newHovered].scale.set(1.35, 1.35, 1.35);
+        canvas.style.cursor = 'pointer';
+      } else {
+        canvas.style.cursor = 'default';
+      }
+      hoveredIdx = newHovered;
     }
   });
 
-  canvas.addEventListener('click', function(e){
-    var nd = getIntersectedNode(e);
-    if (!nd) return;
-
-    // clear previous active
-    if (activeNode && activeNode !== nd){
-      activeNode.userData.glowMat.opacity = 0;
-    }
-    activeNode = nd;
-    nd.userData.glowMat.opacity = 0.45;
-
-    var target = nd.userData.target;
-    var el = document.getElementById(target);
-    if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-
-    // camera transition toward active node
-    camTargetX = nd.position.x;
-    camTargetY = nd.position.y;
-    camTrans = 0.3;
-
-    // dim inactive nodes — just kill their glow
-    nodeGroups.forEach(function(g){
-      if (g !== nd) g.userData.glowMat.opacity = 0;
-    });
-  });
-
+  /* ---- resize ---- */
   function resize(){
     var w = canvas.clientWidth, h = canvas.clientHeight;
     camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -493,10 +467,6 @@ function initHeroScene(){
   document.addEventListener('visibilitychange', function(){ running = !document.hidden; });
 
   var clock = new THREE.Clock();
-  /* ---- camera target for click transition ---- */
-  var camTargetX = DESK_X, camTargetY = 0, camTargetZ = 0;
-  var camTrans = 0;
-
   var smX = 0, smY = 0;
 
   function animate(){
@@ -504,43 +474,51 @@ function initHeroScene(){
     if (!running) return;
     var t = clock.getElapsedTime();
 
-    smX += (targetMX - smX) * 0.025;
-    smY += (targetMY - smY) * 0.025;
-
-    // lerp camera toward active node target
-    if (camTrans > 0.001){
-      camTrans *= 0.93;
-      var lx = (DESK_X - 0.8) + smX * 0.4;
-      var ly = 1.2 + smY * 0.5;
-      camera.position.x = lx + (camTargetX - lx) * camTrans;
-      camera.position.y = ly + (camTargetY - ly) * camTrans;
-    } else {
-      camera.position.x = (DESK_X - 0.8) + smX * 0.4;
-      camera.position.y = 1.2 + smY * 0.5;
-    }
-    camera.lookAt(DESK_X + smX * 0.15, smY * 0.12, 0);
+    smX += (targetMX - smX) * 0.022;
+    smY += (targetMY - smY) * 0.022;
+    camera.position.x = (LATTICE_X - 2.5) + smX * 2;
+    camera.position.y = 0.6 + smY * 1.6;
+    camera.lookAt(LATTICE_X + smX * 0.45, smY * 0.35, 0);
 
     if (!prefersReducedMotion){
-      // subtle floating for file nodes
-      nodeGroups.forEach(function(grp, i){
-        var phase = i * 0.8;
-        grp.position.y = grp.userData.baseY + Math.sin(t * 0.6 + phase) * 0.04;
-      });
-
-      // dust animation
-      var arr = dustPoints.geometry.attributes.position.array;
-      for (var di = 0; di < dustCount; di++){
-        arr[di*3+1] += Math.sin(t * 1.5 + di) * 0.0004;
-        if (arr[di*3+1] > 2) arr[di*3+1] = 0.3;
-        if (arr[di*3+1] < 0.2) arr[di*3+1] = 1.5;
+      /* ---- node breathing ---- */
+      for (var ni = 0; ni < NODE_COUNT; ni++){
+        var n = nodes[ni];
+        var bp = nodeBasePositions[ni];
+        if (hoveredIdx !== ni){
+          n.position.y = bp.y + Math.sin(t * 0.65 + ni * 1.1) * 0.18;
+          n.position.x = bp.x + Math.cos(t * 0.5 + ni * 0.85) * 0.1;
+          n.position.z = bp.z + Math.cos(t * 0.55 + ni * 1.3) * 0.08;
+        }
       }
-      dustPoints.geometry.attributes.position.needsUpdate = true;
 
-      // active node pulse
-      if (activeNode){
-        var pulse = 0.35 + Math.sin(t * 3) * 0.15;
-        activeNode.userData.glowMat.opacity = pulse;
+      /* ---- data packet flow ---- */
+      for (var pi = 0; pi < packets.length; pi++){
+        var pkt = packets[pi];
+        var conn = connections[pkt.connIdx];
+        pkt.progress += pkt.speed * pkt.direction;
+        if (pkt.progress > 1) { pkt.progress = 1; pkt.direction = -1; }
+        if (pkt.progress < 0) { pkt.progress = 0; pkt.direction = 1; }
+
+        // smooth ease-in-out
+        var ep = pkt.progress < 0.5
+          ? 2 * pkt.progress * pkt.progress
+          : -1 + (4 - 2 * pkt.progress) * pkt.progress;
+
+        var na = nodes[conn.a], nb = nodes[conn.b];
+        pkt.mesh.position.set(
+          na.position.x + (nb.position.x - na.position.x) * ep,
+          na.position.y + (nb.position.y - na.position.y) * ep,
+          na.position.z + (nb.position.z - na.position.z) * ep
+        );
       }
+
+      /* ---- background dust rotation ---- */
+      bgDust.rotation.y += 0.00035;
+      bgDust.rotation.x += 0.00012;
+
+      /* ---- PS5 subtle float ---- */
+      ps5Group.position.y = -3.2 + Math.sin(t * 0.4) * 0.1;
     }
 
     renderer.render(scene, camera);
