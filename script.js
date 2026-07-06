@@ -179,7 +179,7 @@ function initScrollReveal(){
           if (el._revealInId === id){
             el.classList.add('in-view');
           }
-        }, (id % 6) * 70);
+        }, (id % 6) * 100);
       } else {
         // scrolled out — remove in-view so animation replays on re-entry
         el.classList.remove('in-view');
