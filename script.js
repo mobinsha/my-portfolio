@@ -295,7 +295,22 @@ function initHeroScene(){
 
   /* ---- materials ---- */
   const matWood    = new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.85, metalness: 0.05 });
-  const matWoodTop = new THREE.MeshStandardMaterial({ color: 0x5c3d2a, roughness: 0.7,  metalness: 0.05 });
+  var deskSurfCanvas = document.createElement('canvas');
+  deskSurfCanvas.width = 512; deskSurfCanvas.height = 512;
+  var dctx = deskSurfCanvas.getContext('2d');
+  dctx.fillStyle = '#5c3d2a'; dctx.fillRect(0,0,512,512);
+  dctx.fillStyle = '#4a3222';
+  for(var si = 0; si < 500; si++){
+    dctx.fillRect(Math.random()*512, Math.random()*512, Math.random()*60+10, 1);
+  }
+  dctx.fillStyle = '#3a2518';
+  for(var si = 0; si < 100; si++){
+    dctx.fillRect(Math.random()*512, Math.random()*512, Math.random()*30+5, 0.5);
+  }
+  var deskTex = new THREE.CanvasTexture(deskSurfCanvas);
+  deskTex.wrapS = deskTex.wrapT = THREE.RepeatWrapping;
+  deskTex.repeat.set(4, 2);
+  const matWoodTop = new THREE.MeshStandardMaterial({ map: deskTex, roughness: 0.75, metalness: 0.05 });
   const matBeige   = new THREE.MeshStandardMaterial({ color: 0xd4c8b0, roughness: 0.55, metalness: 0.02 });
   const matDark    = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5,  metalness: 0.1 });
   const matScreen  = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.3,  metalness: 0.2, emissive: 0x0a1a0a, emissiveIntensity: 0.5 });
@@ -467,14 +482,28 @@ function initHeroScene(){
   bookGroup.userData = { name: 'books' };
   scene.add(bookGroup);
 
-  /* ---- papers on desk ---- */
+  /* ---- papers on desk (enhanced with diagrams) ---- */
   var paperCanvas = document.createElement('canvas');
-  paperCanvas.width = 128; paperCanvas.height = 96;
+  paperCanvas.width = 256; paperCanvas.height = 128;
   var pctx = paperCanvas.getContext('2d');
-  pctx.fillStyle = '#f5f0e8'; pctx.fillRect(0,0,128,96);
-  pctx.fillStyle = '#2a2a3a'; pctx.font = '8px "JetBrains Mono", monospace';
-  var algoLines = ['function sort(arr) {', '  for(let i=0;', '    i<arr.len;', '    i++) {', '    // partition', '  }', '}'];
-  algoLines.forEach(function(l, i){ pctx.fillText(l, 6, 14 + i*10); });
+  pctx.fillStyle = '#f5f0e8'; pctx.fillRect(0,0,256,128);
+  pctx.fillStyle = '#2a2a3a'; pctx.font = '9px "JetBrains Mono", monospace';
+  // left column: code
+  [
+    'function buildTree(n){',
+    '  if(!n) return null;',
+    '  let node = new Node(n);',
+    '  return node;',
+    '}'
+  ].forEach(function(l, i){ pctx.save(); pctx.translate(8, 18 + i*14); pctx.rotate((Math.random()-0.5)*0.02); pctx.fillText(l, 0, 0); pctx.restore(); });
+  // right column: ASCII tree diagram
+  [
+    '    (root)    ',
+    '    /    \\   ',
+    '  (a)    (b)  ',
+    '  / \\    / \\  ',
+    '(c)(d) (e)(f) '
+  ].forEach(function(l, i){ pctx.save(); pctx.translate(132, 18 + i*14); pctx.rotate((Math.random()-0.5)*0.02); pctx.fillText(l, 0, 0); pctx.restore(); });
   var paperTex = new THREE.CanvasTexture(paperCanvas);
   paperTex.minFilter = THREE.LinearFilter;
   var paperMat = new THREE.MeshStandardMaterial({ map: paperTex, roughness: 0.9, metalness: 0 });
@@ -528,6 +557,54 @@ function initHeroScene(){
   pen.rotation.y = 0.4;
   scene.add(pen);
 
+  /* ---- physical mouse on desk ---- */
+  var mouseGroup = new THREE.Group();
+  mouseGroup.position.set(DESK_X + 2.0, -1.27, -0.15);
+  mouseGroup.rotation.y = -0.2;
+  var mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.22), matDark);
+  mouseGroup.add(mouseBody);
+  var mWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.02, 8), matLamp);
+  mWheel.rotation.z = Math.PI/2;
+  mWheel.position.set(0, 0.035, -0.06);
+  mouseGroup.add(mWheel);
+  scene.add(mouseGroup);
+
+  /* ---- PS5 controller easter egg (under desk) ---- */
+  var ps5Group = new THREE.Group();
+  ps5Group.position.set(DESK_X - 1.5, -2.2, 0.5);
+  ps5Group.rotation.y = -0.4;
+  var matWhite = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.65 });
+  var ctrlBody = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.07, 0.18), matWhite);
+  ps5Group.add(ctrlBody);
+  var gripGeo = new THREE.CylinderGeometry(0.07, 0.045, 0.26, 10);
+  [
+    { x: -0.14, z: 0.08, ry: Math.PI/2+0.35, rz: 0.35 },
+    { x: 0.14, z: 0.08, ry: Math.PI/2+0.35, rz: -0.35 }
+  ].forEach(function(g){
+    var grip = new THREE.Mesh(gripGeo, matWhite);
+    grip.position.set(g.x, 0, g.z);
+    grip.rotation.set(0, g.ry, g.rz);
+    ps5Group.add(grip);
+  });
+  var pad = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.11), matDark);
+  pad.position.y = 0.01;
+  ps5Group.add(pad);
+  scene.add(ps5Group);
+
+  /* ---- dust particles in lamp light ---- */
+  var dustCount = isMobile ? 20 : 40;
+  var dustGeo = new THREE.BufferGeometry();
+  var dustPos = new Float32Array(dustCount * 3);
+  for(var di = 0; di < dustCount; di++){
+    dustPos[di*3]   = DESK_X + 2.5 + Math.random() * 2;
+    dustPos[di*3+1] = 0.5 + Math.random() * 2;
+    dustPos[di*3+2] = -0.3 + Math.random() * 1.2;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  var dustMat = new THREE.PointsMaterial({ color: 0xffd700, size: 0.025, transparent: true, opacity: 0.35, depthWrite: false });
+  var dustPoints = new THREE.Points(dustGeo, dustMat);
+  scene.add(dustPoints);
+
   /* ---- wall / ambient elements ---- */
   // subtle back wall texture (procedural)
   var wallCanvas = document.createElement('canvas');
@@ -556,17 +633,47 @@ function initHeroScene(){
     targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.9;
   });
 
-  /* ---- raycaster for book clicks ---- */
+  /* ---- tag CRT for raycaster ---- */
+  crtGroup.traverse(function(child){ if(child.isMesh) child.userData.isCRT = true; });
+
+  /* ---- terminal overlay ---- */
+  function showTerminalOverlay(){
+    if (document.getElementById('crt-terminal-overlay')) return;
+    var overlay = document.createElement('div');
+    overlay.id = 'crt-terminal-overlay';
+    overlay.innerHTML = [
+      '<div style="max-width:600px;padding:40px;border:1px solid #33cc33;box-shadow:0 0 20px rgba(51,204,51,.15);">',
+      '<div style="font-size:0.75em;opacity:0.5;margin-bottom:8px;">~/workspace $ cat whoami.txt</div>',
+      '<div style="font-size:1.1em;margin-bottom:6px;">> <strong>Mobin Shakeri</strong></div>',
+      '<div style="margin-bottom:6px;">> Backend Developer</div>',
+      '<div style="margin-bottom:20px;opacity:0.7;">> Specializing in APIs, Distributed Systems &amp; Infrastructure</div>',
+      '<div style="font-size:0.75em;opacity:0.5;margin-bottom:8px;">~/workspace $ cat philosophy.txt</div>',
+      '<div style="font-style:italic;margin-bottom:20px;font-size:1.05em;">"I see code as a craft,<br/>not just a tool for rapid production."</div>',
+      '<div style="font-size:0.75em;opacity:0.5;margin-bottom:8px;">~/workspace $ ls -la stack/</div>',
+      '<div style="display:flex;flex-wrap:wrap;gap:10px;"><span>.py</span><span>.js</span><span>.cs</span><span>.sql</span><span>Docker</span><span>Redis</span><span>RabbitMQ</span><span>Linux</span></div>',
+      '<div style="text-align:center;margin-top:30px;font-size:0.7em;opacity:0.4;">[ Click anywhere to close ]</div>',
+      '</div>'
+    ].join('');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(6,20,6,.94);color:#33cc33;font-family:"JetBrains Mono",monospace;z-index:10000;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.95rem;line-height:1.7;';
+    overlay.onclick = function(){ overlay.remove(); };
+    document.body.appendChild(overlay);
+  }
+
+  /* ---- raycaster: CRT → terminal, books → projects ---- */
   var raycaster = new THREE.Raycaster();
   var mouse = new THREE.Vector2();
   canvas.addEventListener('click', function(e){
     mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
-    var intersects = raycaster.intersectObjects(bookGroup.children, true);
+    var intersects = raycaster.intersectObjects([bookGroup, crtGroup], true);
     if (intersects.length > 0){
-      var projectSection = document.getElementById('projects');
-      if (projectSection) projectSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      if (intersects[0].object.userData.isCRT){
+        showTerminalOverlay();
+      } else {
+        var projectSection = document.getElementById('projects');
+        if (projectSection) projectSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      }
     }
   });
   canvas.style.cursor = 'pointer';
@@ -600,6 +707,17 @@ function initHeroScene(){
     // screen typing animation
     if (!prefersReducedMotion){
       updateCrtText(t);
+      // animate dust particles
+      var posAttr = dustPoints.geometry.attributes.position;
+      var arr = posAttr.array;
+      for (var di = 0; di < dustCount; di++){
+        arr[di*3+1] += Math.sin(t * 1.8 + di) * 0.0005;
+        arr[di*3]   += Math.cos(t * 1.3 + di) * 0.0003;
+        // keep particles in range
+        if (arr[di*3+1] > 2.5) arr[di*3+1] = 0.5;
+        if (arr[di*3+1] < 0.3) arr[di*3+1] = 2.0;
+      }
+      posAttr.needsUpdate = true;
     }
 
     renderer.render(scene, camera);
