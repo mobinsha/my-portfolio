@@ -260,7 +260,7 @@ function initHeroScene(){
   const ctx = canvas.getContext('2d');
 
   const isMobile = window.innerWidth < 900;
-  const CHAR_COUNT = isMobile ? 22 : 35;
+  const CHAR_COUNT = isMobile ? 30 : 50;
   const REPEL_RADIUS = isMobile ? 100 : 160;
   const REPEL_FORCE = isMobile ? 2.5 : 3.5;
   const SPRING = 0.015;
