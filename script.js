@@ -248,10 +248,10 @@ function initBackgroundParticles(){
 }
 
 /* ==========================================================================
-   8. HERO — CODE → ARCHITECTURE
-   A cinematic left-to-right pipeline: code lines transform into server blocks,
-   cloud infrastructure, and a system architecture diagram.
-   Metaphor: "From code to scalable systems"
+   8. HERO — BINARY UNIVERSE
+   Entire screen filled with 0s and 1s. Clusters periodically morph into
+   tech words (API, REST, Docker, Redis, Linux, Node, Postgres) then dissolve.
+   Metaphor: the entire digital world is made of zeros and ones.
    ========================================================================== */
 function initHeroScene(){
   const canvas = document.getElementById('hero-canvas');
@@ -260,40 +260,46 @@ function initHeroScene(){
 
   /* ---- setup ---- */
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x09090B, 0.00018);
+  scene.fog = new THREE.FogExp2(0x09090B, 0.00022);
 
-  const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 60);
-  camera.position.set(isMobile ? 2 : 4, 0.3, 16);
-  camera.lookAt(-2, 0, 0);
+  const camera = new THREE.PerspectiveCamera(55, canvas.clientWidth/canvas.clientHeight, 0.1, 80);
+  camera.position.set(0, 0.5, 16);
+  camera.lookAt(0, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
-  /* ---- lights ---- */
-  scene.add(new THREE.AmbientLight(0x1a2744, 0.45));
-  const dir = new THREE.DirectionalLight(0x4488cc, 0.7);
-  dir.position.set(5, 5, 5);
-  scene.add(dir);
+  const accentC = new THREE.Color(COLORS.accent);
+  const dimC = new THREE.Color('#52525B');
 
-  /* ---- palette ---- */
-  const cyan    = new THREE.Color('#06B6D4');
-  const blue    = new THREE.Color('#3B82F6');
-  const indigo  = new THREE.Color('#6366F1');
-  const sky     = new THREE.Color('#22D3EE');
-  const accentG = new THREE.Color(COLORS.accent);
-
-  /* ---- make code-line sprite texture ---- */
-  function makeCodeTex(text){
+  /* ---- texture atlas: "0" (left half) and "1" (right half) ---- */
+  function makeBinaryAtlas(){
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 64;
+    c.width = 256; c.height = 128;
     const ctx = c.getContext('2d');
-    ctx.clearRect(0,0,512,64);
-    ctx.font = '20px "JetBrains Mono", monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#06B6D4';
-    ctx.fillText(text, 16, 32);
+    ctx.fillStyle = '#09090B'; ctx.fillRect(0,0,256,128);
+    ctx.font = 'bold 80px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#D4AF37';
+    ctx.fillText('0', 64, 64);
+    ctx.fillText('1', 192, 64);
+    const tex = new THREE.CanvasTexture(c);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    return tex;
+  }
+
+  /* ---- single-character sprite texture ---- */
+  function makeCharTex(ch){
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0,0,64,64);
+    ctx.font = 'bold 48px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#D4AF37';
+    ctx.fillText(ch, 32, 34);
     const tex = new THREE.CanvasTexture(c);
     tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
@@ -301,172 +307,149 @@ function initHeroScene(){
     return tex;
   }
 
-  /* ---- code-line sprites (5) ---- */
-  const codeData = [
-    { text: 'const app = express()',            codePos: [-5,  3.2, 0], archPos: [-2,  3.6, 0] },
-    { text: 'app.get("/api/users",',            codePos: [-5,  1.8, 0], archPos: [-4.5, 1.1, 1] },
-    { text: '  async (req, res) => {',           codePos: [-5,  0.4, 0], archPos: [ 0.5, 1.1, 1] },
-    { text: '  const rows = await db',           codePos: [-5, -1.0, 0], archPos: [-3,  -2.8, 0.3] },
-    { text: '    .find({ active: true })',       codePos: [-5, -2.4, 0], archPos: [-1,  -2.8, 0.3] },
+  /* ---- binary background: single Points + ShaderMaterial ---- */
+  const BG_COUNT = isMobile ? 800 : 2200;
+  const atlasTex = makeBinaryAtlas();
+
+  const bgGeo = new THREE.BufferGeometry();
+  const bgPos = new Float32Array(BG_COUNT * 3);
+  const bgSpreadPos = new Float32Array(BG_COUNT * 3);
+  const bgFlag = new Float32Array(BG_COUNT);
+  const bgSizes = new Float32Array(BG_COUNT);
+
+  for (let i = 0; i < BG_COUNT; i++){
+    // initial: tightly clustered on the RIGHT side
+    bgPos[i*3]   = 4.5 + (Math.random() - 0.5) * 5;
+    bgPos[i*3+1] = (Math.random() - 0.5) * 7;
+    bgPos[i*3+2] = (Math.random() - 0.5) * 6;
+    // target: full-screen spread
+    bgSpreadPos[i*3]   = (Math.random() - 0.5) * 22;
+    bgSpreadPos[i*3+1] = (Math.random() - 0.5) * 14;
+    bgSpreadPos[i*3+2] = (Math.random() - 0.5) * 12 - 1;
+    bgFlag[i]    = Math.random() < 0.5 ? 0 : 1;
+    bgSizes[i]   = 0.25 + Math.random() * 0.55;
+  }
+
+  bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+  bgGeo.setAttribute('spreadPos', new THREE.BufferAttribute(bgSpreadPos, 3));
+  bgGeo.setAttribute('binaryFlag', new THREE.BufferAttribute(bgFlag, 1));
+  bgGeo.setAttribute('size', new THREE.BufferAttribute(bgSizes, 1));
+
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uAtlas: { value: atlasTex },
+      uAccent: { value: accentC },
+      uDim: { value: dimC },
+      uFogDensity: { value: 0.00022 },
+      uSpread: { value: 0 },
+    },
+    vertexShader: [
+      'attribute float binaryFlag;',
+      'attribute float size;',
+      'attribute vec3 spreadPos;',
+      'uniform float uSpread;',
+      'varying float vFlag;',
+      'varying float vDepth;',
+      'void main() {',
+      '  vec3 mixedPos = mix(position, spreadPos, uSpread);',
+      '  vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);',
+      '  vFlag = binaryFlag;',
+      '  vDepth = -mvPosition.z;',
+      '  gl_PointSize = size * (280.0 / -mvPosition.z);',
+      '  gl_Position = projectionMatrix * mvPosition;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying float vFlag;',
+      'varying float vDepth;',
+      'uniform sampler2D uAtlas;',
+      'uniform vec3 uAccent;',
+      'uniform vec3 uDim;',
+      'uniform float uFogDensity;',
+      'void main() {',
+      '  vec2 uv = gl_PointCoord;',
+      '  uv.x = uv.x * 0.5 + (vFlag < 0.5 ? 0.0 : 0.5);',
+      '  float alpha = texture2D(uAtlas, uv).r;',
+      '  if (alpha < 0.1) discard;',
+      '  float fog = exp(-uFogDensity * vDepth * vDepth);',
+      '  vec3 color = mix(uDim, uAccent, alpha);',
+      '  gl_FragColor = vec4(color, alpha * fog * 0.85);',
+      '}'
+    ].join('\n'),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const bgPoints = new THREE.Points(bgGeo, bgMat);
+  scene.add(bgPoints);
+
+  /* ---- word data & sprite pool ---- */
+  const WORDS = [
+    { text: 'API',      chars: ['A','P','I'] },
+    { text: 'REST',     chars: ['R','E','S','T'] },
+    { text: 'Docker',   chars: ['D','o','c','k','e','r'] },
+    { text: 'Redis',    chars: ['R','e','d','i','s'] },
+    { text: 'Linux',    chars: ['L','i','n','u','x'] },
+    { text: 'Node',     chars: ['N','o','d','e'] },
+    { text: 'Postgres', chars: ['P','o','s','t','g','r','e','s'] },
   ];
 
-  const codeSprites = [];
-  codeData.forEach(function(d){
-    const tex = makeCodeTex(d.text);
+  const MAX_LEN = 8; // longest word = "Postgres"
+  const charTexCache = {};
+  function getCharTex(ch){
+    if (!charTexCache[ch]) charTexCache[ch] = makeCharTex(ch);
+    return charTexCache[ch];
+  }
+  // pre-bake all needed char textures
+  '01APIRESTDockerdisLinuxNodePostgres'.split('').forEach(function(c){ getCharTex(c); });
+
+  const sprites = [];
+  const spriteMats = [];
+  for (let i = 0; i < MAX_LEN; i++){
     const mat = new THREE.SpriteMaterial({
-      map: tex,
+      map: getCharTex('0'),
       transparent: true,
-      opacity: 0.9,
+      opacity: 0,
+      blending: THREE.NormalBlending,
       depthTest: false,
       depthWrite: false,
     });
     const sprite = new THREE.Sprite(mat);
-    sprite.position.set(d.codePos[0], d.codePos[1], d.codePos[2]);
-    sprite.scale.set(4.5, 0.56, 1);
+    sprite.scale.set(0.7, 0.7, 1);
+    sprite.visible = false;
     scene.add(sprite);
-    codeSprites.push({
-      sprite: sprite,
-      mat: mat,
-      codePos: new THREE.Vector3(d.codePos[0], d.codePos[1], d.codePos[2]),
-      archPos: new THREE.Vector3(d.archPos[0], d.archPos[1], d.archPos[2]),
-    });
-  });
-
-  /* ---- helper: wireframe box with emissive fill ---- */
-  function makeBlock(w, h, d, color, pos, emissiveIntensity){
-    const geo = new THREE.BoxGeometry(w, h, d);
-    const mat = new THREE.MeshPhongMaterial({
-      color: color,
-      emissive: color,
-      emissiveIntensity: emissiveIntensity || 0.25,
-      specular: 0x222222,
-      shininess: 30,
-      transparent: true,
-      opacity: 0,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(pos[0], pos[1], pos[2]);
-    mesh.userData = { targetOpacity: 0, basePos: new THREE.Vector3(pos[0], pos[1], pos[2]) };
-
-    // wireframe edges
-    const edges = new THREE.EdgesGeometry(geo);
-    const lineMat = new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0 });
-    const wire = new THREE.LineSegments(edges, lineMat);
-    mesh.add(wire);
-    mesh.userData.wireMat = lineMat;
-
-    scene.add(mesh);
-    return mesh;
+    sprites.push(sprite);
+    spriteMats.push(mat);
   }
 
-  function makeCylinder(rTop, rBot, h, color, pos, emissiveIntensity){
-    const geo = new THREE.CylinderGeometry(rTop, rBot, h, 20);
-    const mat = new THREE.MeshPhongMaterial({
-      color: color,
-      emissive: color,
-      emissiveIntensity: emissiveIntensity || 0.25,
-      specular: 0x222222,
-      shininess: 30,
-      transparent: true,
-      opacity: 0,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(pos[0], pos[1], pos[2]);
-    mesh.userData = { targetOpacity: 0, basePos: new THREE.Vector3(pos[0], pos[1], pos[2]) };
-
-    const edges = new THREE.EdgesGeometry(geo);
-    const lineMat = new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0 });
-    const wire = new THREE.LineSegments(edges, lineMat);
-    mesh.add(wire);
-    mesh.userData.wireMat = lineMat;
-
-    scene.add(mesh);
-    return mesh;
-  }
-
-  function makeSphere(r, color, pos, emissiveIntensity){
-    const geo = new THREE.SphereGeometry(r, 20, 14);
-    const mat = new THREE.MeshPhongMaterial({
-      color: color,
-      emissive: color,
-      emissiveIntensity: emissiveIntensity || 0.25,
-      specular: 0x222222,
-      shininess: 30,
-      transparent: true,
-      opacity: 0,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(pos[0], pos[1], pos[2]);
-    mesh.userData = { targetOpacity: 0, basePos: new THREE.Vector3(pos[0], pos[1], pos[2]) };
-
-    const edges = new THREE.EdgesGeometry(geo);
-    const lineMat = new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0 });
-    const wire = new THREE.LineSegments(edges, lineMat);
-    mesh.add(wire);
-    mesh.userData.wireMat = lineMat;
-
-    scene.add(mesh);
-    return mesh;
-  }
-
-  /* ---- architecture blocks (6) ---- */
-  var archMeshes = [
-    makeBlock(1.5, 0.7, 1.1, cyan,   [-2,  3.6, 0], 0.35),   // API Gateway
-    makeBlock(1.1, 0.8, 0.9, blue,   [-4.5, 1.1, 1], 0.25),   // Server A
-    makeBlock(1.1, 0.8, 0.9, blue,   [ 0.5, 1.1, 1], 0.25),   // Server B
-    makeSphere(0.65, sky,            [-2, -0.3, -2.2], 0.3),   // Cloud
-    makeCylinder(0.42, 0.42, 1.0, indigo, [-3, -2.8, 0.3], 0.25), // DB 1
-    makeCylinder(0.35, 0.35, 0.75, indigo,[-1, -2.8, 0.3], 0.3),  // Cache
+  /* ---- cluster positions (where words appear in 3D space) ---- */
+  const clusterCenters = [
+    new THREE.Vector3( 4.5,  3,  0),
+    new THREE.Vector3( 5.5, -1,  1),
+    new THREE.Vector3( 3.5,  0, -1),
+    new THREE.Vector3( 6,    2,  1),
+    new THREE.Vector3( 4,   -2,  0),
+    new THREE.Vector3( 5,    1, -1),
+    new THREE.Vector3( 3.5, -1,  1),
   ];
 
-  /* ---- connection lines (link mesh indices) ---- */
-  function makeLine(fromIdx, toIdx, color){
-    var geo = new THREE.BufferGeometry();
-    var pts = new Float32Array(6); // will be updated each frame
-    geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
-    var mat = new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: 0 });
-    var line = new THREE.Line(geo, mat);
-    scene.add(line);
-    line.userData = { mat: mat, targetOpacity: 0, fromIdx: fromIdx, toIdx: toIdx };
-    return line;
+  /* ---- timing: modulo state machine ---- */
+  const CYCLE_TOTAL   = 28;  // seconds for all 7 words
+  const WORD_DURATION = CYCLE_TOTAL / WORDS.length; // 4s each
+  const GATHER_DUR    = 1.2;
+  const HOLD_DUR      = 1.6;
+  const DISSOLVE_DUR  = 1.2;
+
+  function easeInOutCubic(t){
+    return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
   }
 
-  var lines = [
-    makeLine(0, 1, cyan),   // Gateway → Server A
-    makeLine(0, 2, cyan),   // Gateway → Server B
-    makeLine(1, 4, indigo), // Server A → DB 1
-    makeLine(2, 5, indigo), // Server B → Cache
-  ];
-
-  /* ---- ambient particles (subtle floating dots around the diagram) ---- */
-  var dotCount = isMobile ? 60 : 120;
-  var dotGeo = new THREE.BufferGeometry();
-  var dotPos = new Float32Array(dotCount * 3);
-  for (var i = 0; i < dotCount; i++){
-    dotPos[i*3]   = (Math.random() - 0.5) * 8 - 1;
-    dotPos[i*3+1] = (Math.random() - 0.5) * 8;
-    dotPos[i*3+2] = (Math.random() - 0.5) * 5;
-  }
-  dotGeo.setAttribute('position', new THREE.BufferAttribute(dotPos, 3));
-  var dotMat = new THREE.PointsMaterial({ color: cyan, size: 0.04, transparent: true, opacity: 0.3, depthWrite: false });
-  var dots = new THREE.Points(dotGeo, dotMat);
-  scene.add(dots);
-
-  /* ---- timing constants ---- */
-  var CYCLE = 19;
-  var CODE_HOLD = 4;
-  var TRANSFORM_DUR = 4;
-  var ARCH_HOLD = 7;
-  var REVERSE_DUR = 4;
-  // 4 + 4 + 7 + 4 = 19 ✓
-
-  function easeInOutCubic(t){ return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
-
-  /* ---- mouse parallax (subtle) ---- */
-  var targetMX = 0, targetMY = 0;
+  /* ---- mouse parallax ---- */
+  let targetMX = 0, targetMY = 0;
   window.addEventListener('mousemove', function(e){
-    targetMX = (e.clientX / window.innerWidth - 0.5) * 1.2;
-    targetMY = -(e.clientY / window.innerHeight - 0.5) * 0.8;
+    targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetMY = -(e.clientY / window.innerHeight - 0.5) * 1.5;
   });
 
   /* ---- resize ---- */
@@ -492,87 +475,80 @@ function initHeroScene(){
     var t = clock.getElapsedTime();
     var dt = Math.min(clock.getDelta(), 0.05);
 
-    // smooth parallax
-    smX += (targetMX - smX) * 0.025;
-    smY += (targetMY - smY) * 0.025;
-    camera.position.x = (isMobile ? 2 : 4) + smX * 1.5;
-    camera.position.y = 0.3 + smY * 1.2;
-    camera.lookAt(-2, 0, 0);
+    // smooth mouse parallax
+    smX += (targetMX - smX) * 0.03;
+    smY += (targetMY - smY) * 0.03;
+    camera.position.x = smX * 2.5;
+    camera.position.y = 0.5 + smY * 1.8;
+    camera.lookAt(0, 0, 0);
 
-    /* ---- morph progress (0 = code, 1 = architecture) ---- */
-    var cycleT = t % CYCLE;
-    var morph = 0;
+    // gradual dispersal: 0→1 over 30s — cluster spreads across full screen
+    var spread = Math.min(t / 30, 1);
+    bgMat.uniforms.uSpread.value = spread;
 
-    if (cycleT < CODE_HOLD){
-      morph = 0;
-    } else if (cycleT < CODE_HOLD + TRANSFORM_DUR){
-      morph = easeInOutCubic((cycleT - CODE_HOLD) / TRANSFORM_DUR);
-    } else if (cycleT < CODE_HOLD + TRANSFORM_DUR + ARCH_HOLD){
-      morph = 1;
-    } else {
-      morph = 1 - easeInOutCubic((cycleT - CODE_HOLD - TRANSFORM_DUR - ARCH_HOLD) / REVERSE_DUR);
+    // gentle rotation of binary field
+    bgPoints.rotation.y += dt * 0.015;
+    bgPoints.rotation.x += dt * 0.005;
+
+    if (prefersReducedMotion){ renderer.render(scene, camera); return; }
+
+    /* ---- word cycle ---- */
+    var cycleT = t % CYCLE_TOTAL;
+
+    for (var w = 0; w < WORDS.length; w++){
+      var word     = WORDS[w];
+      var wordStart = w * WORD_DURATION;
+      var localT   = cycleT - wordStart;
+      var center   = clusterCenters[w];
+      var len      = word.chars.length;
+
+      if (localT < 0 || localT >= WORD_DURATION) continue;
+
+      var gatherP = 0, holdP = 0;
+      if (localT < GATHER_DUR){
+        gatherP = easeInOutCubic(localT / GATHER_DUR);
+      } else if (localT < GATHER_DUR + HOLD_DUR){
+        gatherP = 1;
+        holdP = (localT - GATHER_DUR) / HOLD_DUR;
+      } else if (localT < GATHER_DUR + HOLD_DUR + DISSOLVE_DUR){
+        gatherP = 1 - easeInOutCubic((localT - GATHER_DUR - HOLD_DUR) / DISSOLVE_DUR);
+      }
+
+      for (var i = 0; i < MAX_LEN; i++){
+        var sprite = sprites[i];
+        var mat    = spriteMats[i];
+
+        if (i < len){
+          mat.map = getCharTex(word.chars[i]);
+          mat.needsUpdate = true;
+
+          var charWidth = 0.65;
+          var tx = center.x + (i - (len-1)/2) * charWidth;
+          var ty = center.y;
+          var tz = center.z;
+
+          // scattered origin (unique per sprite per word)
+          var seed = w * 113 + i * 37;
+          var sx = center.x + Math.sin(seed * 1.7) * 3.5;
+          var sy = center.y + Math.cos(seed * 2.3) * 2.5;
+          var sz = center.z + Math.sin(seed * 0.9) * 4 - 2;
+
+          sprite.position.set(
+            sx + (tx - sx) * gatherP,
+            sy + (ty - sy) * gatherP,
+            sz + (tz - sz) * gatherP
+          );
+
+          var glowAlpha = gatherP * (0.7 + holdP * 0.3);
+          mat.opacity = glowAlpha;
+          sprite.visible = glowAlpha > 0.02;
+          sprite.scale.setScalar(0.55 + gatherP * 0.25 + holdP * 0.1);
+        } else {
+          mat.opacity = 0;
+          sprite.visible = false;
+        }
+      }
     }
-
-    if (prefersReducedMotion) morph = 0;
-
-    /* ---- update code sprites ---- */
-    codeSprites.forEach(function(cs, i){
-      var x = cs.codePos.x + (cs.archPos.x - cs.codePos.x) * morph;
-      var y = cs.codePos.y + (cs.archPos.y - cs.codePos.y) * morph;
-      var z = cs.codePos.z + (cs.archPos.z - cs.codePos.z) * morph;
-      cs.sprite.position.set(x, y, z);
-
-      // scale: code sprites are wide, shrink slightly in architecture mode
-      var s = 1 - morph * 0.35;
-      cs.sprite.scale.set(4.5 * s, 0.56 * s, 1);
-
-      // opacity: fade code text slightly as architecture appears
-      cs.mat.opacity = 0.9 - morph * 0.5;
-    });
-
-    /* ---- update architecture meshes ---- */
-    var staggerDelays = [0, 0.1, 0.2, 0.15, 0.1, 0.05];
-    archMeshes.forEach(function(m, i){
-      var delay = staggerDelays[i];
-      var localMorph = Math.max(0, Math.min(1, (morph - delay) / (1 - delay)));
-      m.userData.targetOpacity = localMorph;
-
-      // smooth opacity
-      m.material.opacity += (m.userData.targetOpacity - m.material.opacity) * 0.12;
-      m.userData.wireMat.opacity += (m.userData.targetOpacity * 0.7 - m.userData.wireMat.opacity) * 0.12;
-
-      // floating
-      var fp = m.userData.basePos;
-      m.position.y = fp.y + Math.sin(t * 0.6 + i * 1.3) * 0.2;
-      m.position.x = fp.x + Math.cos(t * 0.5 + i * 0.9) * 0.15;
-
-      // slight scale pulse when visible
-      var pulse = 1 + Math.sin(t * 1.5 + i) * 0.04 * localMorph;
-      m.scale.setScalar(pulse);
-    });
-
-    /* ---- update connection lines ---- */
-    lines.forEach(function(l, i){
-      var delay = 0.3 + i * 0.08;
-      var localMorph = Math.max(0, Math.min(1, (morph - delay) / (1 - delay)));
-      l.userData.targetOpacity = localMorph * 0.6;
-      l.userData.mat.opacity += (l.userData.targetOpacity - l.userData.mat.opacity) * 0.1;
-
-      // follow the connected meshes as they float
-      var fromMesh = archMeshes[l.userData.fromIdx];
-      var toMesh   = archMeshes[l.userData.toIdx];
-      var fp = fromMesh.position, tp = toMesh.position;
-      // offset endpoints to mesh edges (half-extents)
-      var arr = l.geometry.attributes.position.array;
-      arr[0] = fp.x; arr[1] = fp.y - 0.15; arr[2] = fp.z + 0.45;
-      arr[3] = tp.x; arr[4] = tp.y + 0.15; arr[5] = tp.z - 0.45;
-      l.geometry.attributes.position.needsUpdate = true;
-    });
-
-    /* ---- ambient dots ---- */
-    dots.rotation.y += dt * 0.04;
-    dots.rotation.x += dt * 0.02;
-    dotMat.opacity = 0.15 + morph * 0.25;
 
     renderer.render(scene, camera);
   }
@@ -743,30 +719,30 @@ function initFooterScene(){
 const SI = (name) => `https://cdn.simpleicons.org/${name}/${COLORS.accent.replace('#','')}`;
 
 const TECH_STACK = [
-  { name: "Python", icon: "python" },
-  { name: "JavaScript", icon: "javascript" },
-  { name: "TypeScript", icon: "typescript" },
-  { name: "C#", icon: "dotnet" },
-  { name: "Java", icon: "openjdk" },
-  { name: "Django", icon: "django" },
-  { name: "Node.js", icon: "nodedotjs" },
-  { name: "NestJS", icon: "nestjs" },
-  { name: "Express", icon: "express" },
-  { name: "PostgreSQL", icon: "postgresql" },
-  { name: "MongoDB", icon: "mongodb" },
-  { name: "MySQL", icon: "mysql" },
-  { name: "Redis", icon: "redis" },
-  { name: "Elasticsearch", icon: "elasticsearch" },
-  { name: "Docker", icon: "docker" },
-  { name: "Linux", icon: "linux" },
-  { name: "RabbitMQ", icon: "rabbitmq" },
-  { name: "Git", icon: "git" },
-  { name: "GitHub", icon: "github" },
-  { name: "GitLab", icon: "gitlab" },
-  { name: "HTML5", icon: "html5" },
-  { name: "CSS3", icon: "css3" },
-  { name: "WordPress", icon: "wordpress" },
-  { name: "Socket.IO", icon: "socketdotio" },
+  { name: 'Python', icon: 'python' },
+  { name: 'JavaScript', icon: 'javascript' },
+  { name: 'TypeScript', icon: 'typescript' },
+  { name: 'C#', icon: 'csharp' },
+  { name: 'Java', icon: 'openjdk' },
+  { name: 'Django', icon: 'django' },
+  { name: 'Node.js', icon: 'nodedotjs' },
+  { name: 'NestJS', icon: 'nestjs' },
+  { name: 'Express', icon: 'express' },
+  { name: 'PostgreSQL', icon: 'postgresql' },
+  { name: 'MongoDB', icon: 'mongodb' },
+  { name: 'MySQL', icon: 'mysql' },
+  { name: 'Redis', icon: 'redis' },
+  { name: 'Elasticsearch', icon: 'elasticsearch' },
+  { name: 'Docker', icon: 'docker' },
+  { name: 'Linux', icon: 'linux' },
+  { name: 'RabbitMQ', icon: 'rabbitmq' },
+  { name: 'Git', icon: 'git' },
+  { name: 'GitHub', icon: 'github' },
+  { name: 'GitLab', icon: 'gitlab' },
+  { name: 'HTML5', icon: 'html5' },
+  { name: 'CSS3', icon: 'css3' },
+  { name: 'WordPress', icon: 'wordpress' },
+  { name: 'Socket.IO', icon: 'socketdotio' }
 ];
 
 const SKILLS = [
