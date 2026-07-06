@@ -17,7 +17,7 @@ if (LANG === 'fa') {
 var T = {
   en: {
     nav: { about:'About', stack:'Stack', skills:'Skills', projects:'Projects', experience:'Experience', contact:'Contact', cta:"Let's talk" },
-    contact_links: { email:'Email', linkedin:'LinkedIn', gitlab:'GitLab', telegram:'Telegram', discord:'Discord', instagram:'Instagram', facebook:'Facebook' },
+    contact_links: { mail:'Email', linkedin:'LinkedIn', gitlab:'GitLab', telegram:'Telegram', discord:'Discord', instagram:'Instagram', facebook:'Facebook' },
     hero: { eyebrow:'SENIOR BACKEND ENGINEER', tagline:'architecting resilient<br/>backend infrastructure.', sub:'Backend Engineer specializing in distributed systems, high-throughput APIs,<br/>and event-driven architectures — the quiet infrastructure that powers products at scale.', btn_projects:'View Projects', btn_cv:'Download CV', stat_exp:'Years Experience', stat_proj:'Projects Shipped', stat_uptime:'% Uptime Mindset', scroll:'Scroll' },
     about: { title:'The engine behind the interface.',
       p1:"I'm Mobin Shakeri — a 17-year-old backend developer and CS student at Sampad Amirkabir High School in Mashhad, Iran. For over three years I've worked deep in the backend stack, shipping production systems across remote and in-person teams — designing APIs, modeling databases, and debugging race conditions at 2am.",
@@ -54,19 +54,19 @@ var T = {
     contact: { eyebrow:'CONTACT', title:"Let's build something that scales.",
       desc:"Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch? I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a long-term build, I'll bring the same energy to both.",
       note:"I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.",
-      term_title:'contact.sh', term_line1:'$ ssh mobin@backend.dev', term_line2:'$ echo "Let\'s collaborate" > proposal.md', term_line3:'$ ./ship.sh --production', term_line4:'▌ Ready for your message...',
+      term_title:'contact.sh',      term_line1:'<span class="term-prompt">$</span> ssh mobin@backend.dev', term_line2:'<span class="term-prompt">$</span> echo <span class="term-cmd">"Let\'s collaborate"</span> &gt; proposal.md', term_line3:'<span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span>', term_line4:'<span class="term-blink">▌</span> Ready for your message...',
       term_tag:'inbox.open',
       form_name:'Name', form_email:'Email', form_subject:'Subject', form_message:'Message',
       ph_name:'Your name', ph_email:'you@email.com', ph_subject:"What's this about?", ph_message:'Tell me about your project...',
       btn_send:'Send Message', form_sending:'Opening your email client…' },
     footer: { copy:'© {year} Mobin Shakeri. All systems operational.', built:'Designed & Built by <strong>Mobin</strong>' },
-    loader: { l1:'$ ssh mobin@resume.shakeri.dev', l2:'Connecting...', l3:'Access granted.', l4:'All systems operational. Welcome, Mobin Shakeri.' },
+    loader: { l1:'<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev', l2:'Connecting...', l3:'Access granted.', l4:'All systems operational. Welcome, Mobin Shakeri.' },
     lang_toggle:'FA'
   },
 
   fa: {
     nav: { about:'درباره من', stack:'تکنولوژی‌ها', skills:'مهارت‌ها', projects:'پروژه‌ها', experience:'تجربیات', contact:'تماس', cta:'ارتباط با من' },
-    contact_links: { email:'ایمیل', linkedin:'لینکدین', gitlab:'گیت‌لب', telegram:'تلگرام', discord:'دیسکورد', instagram:'اینستاگرام', facebook:'فیسبوک' },
+    contact_links: { mail:'ایمیل', linkedin:'لینکدین', gitlab:'گیت‌لب', telegram:'تلگرام', discord:'دیسکورد', instagram:'اینستاگرام', facebook:'فیسبوک' },
     hero: { eyebrow:'مهندس ارشد بک‌اند', tagline:'معماری زیرساخت‌های بک‌اند<br/>مقاوم و مقیاس‌پذیر.', sub:'مهندس بک‌اند متخصص در سیستم‌های توزیع‌شده، APIهای پرترافیک<br/>و معماری‌های رویدادمحور — زیرساخت آرامی که محصولات را در مقیاس بالا قدرت می‌بخشد.', btn_projects:'مشاهده پروژه‌ها', btn_cv:'دانلود رزومه', stat_exp:'سال تجربه', stat_proj:'پروژه انجام‌شده', stat_uptime:'٪ ذهنیت آپتایم', scroll:'اسکرول' },
     about: { title:'موتور پشت رابط کاربری.',
       p1:'من مبین شاکری هستم — توسعه‌دهنده ۱۷ ساله بک‌اند و دانشجوی علوم کامپیوتر در هنرستان سمپاد امیرکبیر مشهد. بیش از سه سال است که در لایه‌های عمیق بک‌اند کار می‌کنم، سیستم‌های پروداکشن را در تیم‌های راه دور و حضوری تحویل داده‌ام — طراحی API، مدل‌سازی دیتابیس، و دیباگ کردن race conditionها ساعت ۲ نصف شب.',
@@ -103,13 +103,13 @@ var T = {
     contact: { eyebrow:'تماس', title:'بیایید چیزی بسازیم که مقیاس بگیرد.',
       desc:'یه چالش بک‌اند داری، یه API که نیاز به نجات داره، یا یه سیستم که منتظر طراحی از صفره؟ من همیشه برای مسائل جذاب و پروژه‌های مشارکتی باز هستم — چه یه مشاوره سریع باشه چه یه پروژه بلندمدت، با همون انرژی میام سراغش.',
       note:'معمولاً زیر ۲۴ ساعت پاسخ می‌دم. اگر پیامت فوریه، توی عنوان اشاره کن — اولویت‌بندیش می‌کنم.',
-      term_title:'contact.sh', term_line1:'$ ssh mobin@backend.dev', term_line2:'$ echo "بیا همکاری کنیم" > proposal.md', term_line3:'$ ./ship.sh --production', term_line4:'▌ آماده دریافت پیام شما...',
+      term_title:'contact.sh',      term_line1:'<span class="term-prompt">$</span> ssh mobin@backend.dev', term_line2:'<span class="term-prompt">$</span> echo <span class="term-cmd">"بیا همکاری کنیم"</span> &gt; proposal.md', term_line3:'<span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span>', term_line4:'<span class="term-blink">▌</span> آماده دریافت پیام شما...',
       term_tag:'inbox.open',
       form_name:'نام', form_email:'ایمیل', form_subject:'موضوع', form_message:'پیام',
       ph_name:'نام شما', ph_email:'you@email.com', ph_subject:'موضوع چیه؟', ph_message:'درباره پروژه‌ات بگو...',
       btn_send:'ارسال پیام', form_sending:'در حال باز کردن ایمیل شما…' },
     footer: { copy:'© {year} مبین شاکری. تمام سیستم‌ها عملیاتی است.', built:'طراحی و توسعه توسط <strong>مبین</strong>' },
-    loader: { l1:'$ ssh mobin@resume.shakeri.dev', l2:'در حال اتصال...', l3:'دسترسی مجاز است.', l4:'تمام سیستم‌ها عملیاتی است. خوش آمدید، مبین شاکری.' },
+    loader: { l1:'<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev', l2:'در حال اتصال...', l3:'دسترسی مجاز است.', l4:'تمام سیستم‌ها عملیاتی است. خوش آمدید، مبین شاکری.' },
     lang_toggle:'EN'
   }
 };
