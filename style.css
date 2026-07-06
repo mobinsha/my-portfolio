@@ -679,7 +679,14 @@ p{margin:0;}
 
 /* ---- right: copy + form ---- */
 .contact-copy{display:flex;flex-direction:column;}
-.contact-desc{font-size:1rem;color:var(--text-secondary);line-height:1.8;margin-bottom:28px;}
+.contact-desc{font-size:1rem;color:var(--text-secondary);line-height:1.8;margin-bottom:18px;}
+.contact-note{
+  font-size:.88rem;color:var(--text-muted);line-height:1.65;
+  padding:16px 20px;margin-bottom:28px;
+  border-left:2px solid var(--accent);
+  background:rgba(var(--accent-rgb),.04);
+  border-radius:0 10px 10px 0;
+}
 
 .contact-form{
   width:100%;max-width:400px;
