@@ -263,8 +263,9 @@ function initHeroScene(){
   scene.fog = new THREE.FogExp2(0x09090B, 0.00025);
 
   const camera = new THREE.PerspectiveCamera(50, canvas.clientWidth/canvas.clientHeight, 0.1, 60);
+  const GLOBE_X = isMobile ? 1.2 : 3.8; // shift globe to right side
   camera.position.set(0, 0, 15);
-  camera.lookAt(0, 0, 0);
+  camera.lookAt(GLOBE_X * 0.5, 0, 0);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -310,28 +311,103 @@ function initHeroScene(){
     return tex;
   }
 
+  /* ---- Earth land/ocean mask (procedural, equirectangular 256x128) ---- */
+  function makeEarthMask(){
+    var c = document.createElement('canvas');
+    c.width = 256; c.height = 128;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#000000'; // ocean = no particles
+    ctx.fillRect(0, 0, 256, 128);
+    ctx.fillStyle = '#FFFFFF'; // land = particles
+
+    // North America
+    ctx.beginPath(); ctx.ellipse(56, 34, 26, 22, -0.1, 0, Math.PI*2); ctx.fill();
+    // Central America
+    ctx.beginPath(); ctx.ellipse(54, 54, 6, 8, 0.1, 0, Math.PI*2); ctx.fill();
+    // South America
+    ctx.beginPath(); ctx.ellipse(62, 68, 10, 20, 0.05, 0, Math.PI*2); ctx.fill();
+    // Europe
+    ctx.beginPath(); ctx.ellipse(126, 32, 16, 12, 0, 0, Math.PI*2); ctx.fill();
+    // Africa (tall ellipse)
+    ctx.beginPath(); ctx.ellipse(128, 64, 16, 34, 0, 0, Math.PI*2); ctx.fill();
+    // Asia (large)
+    ctx.beginPath(); ctx.ellipse(170, 34, 38, 18, 0, 0, Math.PI*2); ctx.fill();
+    // India subcontinent
+    ctx.beginPath(); ctx.ellipse(166, 50, 8, 10, 0, 0, Math.PI*2); ctx.fill();
+    // Southeast Asia / Indonesia
+    ctx.beginPath(); ctx.ellipse(190, 56, 10, 6, 0.5, 0, Math.PI*2); ctx.fill();
+    // Australia
+    ctx.beginPath(); ctx.ellipse(200, 82, 12, 10, 0, 0, Math.PI*2); ctx.fill();
+    // Greenland
+    ctx.beginPath(); ctx.ellipse(86, 14, 10, 8, 0, 0, Math.PI*2); ctx.fill();
+    // Antarctica (bottom strip)
+    ctx.fillRect(0, 114, 256, 14);
+    // UK/Ireland
+    ctx.beginPath(); ctx.ellipse(116, 28, 4, 5, 0, 0, Math.PI*2); ctx.fill();
+    // Japan
+    ctx.beginPath(); ctx.ellipse(212, 36, 4, 8, 0.3, 0, Math.PI*2); ctx.fill();
+    // Madagascar
+    ctx.beginPath(); ctx.ellipse(142, 80, 3, 6, 0.2, 0, Math.PI*2); ctx.fill();
+    // New Zealand
+    ctx.beginPath(); ctx.ellipse(228, 90, 3, 5, -0.3, 0, Math.PI*2); ctx.fill();
+
+    return c;
+  }
+
+  var earthMaskCanvas = makeEarthMask();
+  var earthMaskCtx = earthMaskCanvas.getContext('2d');
+  var earthMaskData = earthMaskCtx.getImageData(0, 0, 256, 128).data;
+
+  // convert sphere point to equirectangular UV, sample earth mask
+  function isLand(x, y, z, radius){
+    var lat = Math.asin(y / radius); // -PI/2 to PI/2
+    var lon = Math.atan2(z, x);     // -PI to PI
+    var u = Math.floor(((lon / Math.PI + 1) / 2) * 255.99);
+    var v = Math.floor(((0.5 - lat / Math.PI) * 127.99));
+    u = Math.max(0, Math.min(255, u));
+    v = Math.max(0, Math.min(127, v));
+    var idx = (v * 256 + u) * 4;
+    return earthMaskData[idx] > 100; // white=land
+  }
+
   /* ---- fibonacci sphere: uniformly distributed points on sphere surface ---- */
-  function fibonacciSphere(n, radius, jitter){
+  function fibonacciSphere(n, radius, jitter, landOnly){
     const pts = new Float32Array(n * 3);
     const phi = Math.PI * (3 - Math.sqrt(5)); // golden angle
     for (let i = 0; i < n; i++){
       const y = 1 - (i / (n - 1)) * 2;
       const radiusAtY = Math.sqrt(1 - y * y);
       const theta = phi * i;
-      const r = radius + (Math.random() - 0.5) * (jitter || 0);
-      pts[i*3]   = Math.cos(theta) * radiusAtY * r;
-      pts[i*3+1] = y * r;
-      pts[i*3+2] = Math.sin(theta) * radiusAtY * r;
+      var r = radius + (Math.random() - 0.5) * (jitter || 0);
+      var px = Math.cos(theta) * radiusAtY * r;
+      var py = y * r;
+      var pz = Math.sin(theta) * radiusAtY * r;
+      // if land-only mode, skip ocean points and retry
+      if (landOnly && !isLand(px, py, pz, radius)){
+        // retry with different jitter near this position
+        var retries = 0;
+        while (retries < 8){
+          r = radius + (Math.random() - 0.5) * (jitter * 3);
+          px = Math.cos(theta + Math.random()*0.3) * radiusAtY * r;
+          py = y * r;
+          pz = Math.sin(theta + Math.random()*0.3) * radiusAtY * r;
+          if (isLand(px, py, pz, radius)) break;
+          retries++;
+        }
+      }
+      pts[i*3]   = px;
+      pts[i*3+1] = py;
+      pts[i*3+2] = pz;
     }
     return pts;
   }
 
   /* ---- binary globe: Points on sphere + ShaderMaterial ---- */
-  const BG_COUNT = isMobile ? 1000 : 2500;
+  const BG_COUNT = isMobile ? 800 : 2000;
   const atlasTex = makeBinaryAtlas();
 
   const bgGeo = new THREE.BufferGeometry();
-  const bgPos = fibonacciSphere(BG_COUNT, SPHERE_R, 0.15);
+  const bgPos = fibonacciSphere(BG_COUNT, SPHERE_R, 0.12, true); // landOnly=true
   const bgFlag = new Float32Array(BG_COUNT);
   const bgSizes = new Float32Array(BG_COUNT);
 
@@ -387,6 +463,7 @@ function initHeroScene(){
   });
 
   const bgPoints = new THREE.Points(bgGeo, bgMat);
+  bgPoints.position.x = GLOBE_X;
   scene.add(bgPoints);
 
   /* ---- word data & sprite pool ---- */
@@ -429,18 +506,23 @@ function initHeroScene(){
     spriteMats.push(mat);
   }
 
-  /* ---- emerge points on sphere surface (fibonacci-distributed) ---- */
+  /* ---- emerge points: only from right/front-facing sphere surface ---- */
   var emergeDirs = [];
   var phi = Math.PI * (3 - Math.sqrt(5));
-  for (var ew = 0; ew < WORDS.length; ew++){
-    var ey = 1 - (ew / (WORDS.length - 1)) * 2;
+  var totalGenerated = 0;
+  for (var ew = 0; emergeDirs.length < WORDS.length && totalGenerated < 64; ew++, totalGenerated++){
+    var ey = 1 - (ew / 63) * 2;
     var eRadiusAtY = Math.sqrt(1 - ey * ey);
     var eTheta = phi * ew;
-    emergeDirs.push(new THREE.Vector3(
+    var dir = new THREE.Vector3(
       Math.cos(eTheta) * eRadiusAtY,
       ey,
       Math.sin(eTheta) * eRadiusAtY
-    ).normalize());
+    ).normalize();
+    // only keep directions facing right and forward (not hidden behind globe or facing left)
+    if (dir.z > 0.15 && dir.x > -0.3){
+      emergeDirs.push(dir);
+    }
   }
 
   /* ---- timing ---- */
@@ -489,7 +571,7 @@ function initHeroScene(){
     smY += (targetMY - smY) * 0.02;
     camera.position.x = smX * 2;
     camera.position.y = smY * 1.5;
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(GLOBE_X * 0.5, 0, 0);
 
     // gentle globe rotation
     bgPoints.rotation.y += dt * 0.12;
@@ -522,6 +604,7 @@ function initHeroScene(){
       // emergence target: fixed distance just outside the sphere surface
       var emergeDist = SPHERE_R + 1.3;
       var targetCenter = dir.clone().multiplyScalar(emergeDist);
+      targetCenter.x += GLOBE_X; // offset for right-side globe
 
       // perpendicular vector for laying out chars horizontally
       var right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
@@ -540,10 +623,10 @@ function initHeroScene(){
           var ty = targetCenter.y + (i - (len-1)/2) * charWidth * right.y;
           var tz = targetCenter.z + (i - (len-1)/2) * charWidth * right.z;
 
-          // scattered origin — further out from sphere
+          // scattered origin — further out from sphere, offset to match
           var seed = w * 113 + i * 37;
           var scatterDist = SPHERE_R + 2 + Math.sin(seed) * 1.5;
-          var sx = dir.x * scatterDist + Math.cos(seed * 2.1) * 2;
+          var sx = dir.x * scatterDist + Math.cos(seed * 2.1) * 2 + GLOBE_X;
           var sy = dir.y * scatterDist + Math.sin(seed * 1.7) * 1.8;
           var sz = dir.z * scatterDist + Math.cos(seed * 0.9) * 2;
 
