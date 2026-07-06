@@ -266,8 +266,8 @@ p{margin:0;}
   font-size:clamp(1.9rem,3.4vw,2.9rem);color:var(--text-main);margin-bottom:20px;
 }
 .section-title.center{text-align:center;margin-left:auto;margin-right:auto;}
-.stack .section-title,.skills .section-title,.projects .section-title,.experience .section-title,.certificates .section-title{max-width:640px;margin-left:auto;margin-right:auto;text-align:center;}
-.stack p.eyebrow,.skills p.eyebrow,.projects p.eyebrow,.experience p.eyebrow,.certificates p.eyebrow{display:flex;}
+.stack .section-title,.skills .section-title,.projects .section-title,.experience .section-title{max-width:640px;margin-left:auto;margin-right:auto;text-align:center;}
+.stack p.eyebrow,.skills p.eyebrow,.projects p.eyebrow,.experience p.eyebrow{display:flex;}
 
 .section-alt{background:var(--bg-section);}
 

@@ -513,10 +513,14 @@ function initFooterScene(){
   // Pause rendering when footer is offscreen
   var footerEl = document.querySelector('.footer');
   if (footerEl) {
-    var footerIO = new IntersectionObserver(function(entries){
-      inView = entries[0].isIntersecting;
-    }, { threshold: 0 });
-    footerIO.observe(footerEl);
+    if (window.IntersectionObserver) {
+      var footerIO = new IntersectionObserver(function(entries){
+        inView = entries[0].isIntersecting;
+      }, { threshold: 0 });
+      footerIO.observe(footerEl);
+    } else {
+      inView = true; // fallback for old browsers
+    }
   }
 
   function animate(){
