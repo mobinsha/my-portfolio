@@ -313,18 +313,25 @@ function initHeroScene(){
 
   const bgGeo = new THREE.BufferGeometry();
   const bgPos = new Float32Array(BG_COUNT * 3);
+  const bgSpreadPos = new Float32Array(BG_COUNT * 3);
   const bgFlag = new Float32Array(BG_COUNT);
   const bgSizes = new Float32Array(BG_COUNT);
 
   for (let i = 0; i < BG_COUNT; i++){
-    bgPos[i*3]   = (Math.random() - 0.5) * 22;
-    bgPos[i*3+1] = (Math.random() - 0.5) * 14;
-    bgPos[i*3+2] = (Math.random() - 0.5) * 12 - 1;
+    // initial: tightly clustered on the RIGHT side
+    bgPos[i*3]   = 4.5 + (Math.random() - 0.5) * 5;
+    bgPos[i*3+1] = (Math.random() - 0.5) * 7;
+    bgPos[i*3+2] = (Math.random() - 0.5) * 6;
+    // target: full-screen spread
+    bgSpreadPos[i*3]   = (Math.random() - 0.5) * 22;
+    bgSpreadPos[i*3+1] = (Math.random() - 0.5) * 14;
+    bgSpreadPos[i*3+2] = (Math.random() - 0.5) * 12 - 1;
     bgFlag[i]    = Math.random() < 0.5 ? 0 : 1;
     bgSizes[i]   = 0.25 + Math.random() * 0.55;
   }
 
   bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+  bgGeo.setAttribute('spreadPos', new THREE.BufferAttribute(bgSpreadPos, 3));
   bgGeo.setAttribute('binaryFlag', new THREE.BufferAttribute(bgFlag, 1));
   bgGeo.setAttribute('size', new THREE.BufferAttribute(bgSizes, 1));
 
@@ -334,14 +341,18 @@ function initHeroScene(){
       uAccent: { value: accentC },
       uDim: { value: dimC },
       uFogDensity: { value: 0.00022 },
+      uSpread: { value: 0 },
     },
     vertexShader: [
       'attribute float binaryFlag;',
       'attribute float size;',
+      'attribute vec3 spreadPos;',
+      'uniform float uSpread;',
       'varying float vFlag;',
       'varying float vDepth;',
       'void main() {',
-      '  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);',
+      '  vec3 mixedPos = mix(position, spreadPos, uSpread);',
+      '  vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);',
       '  vFlag = binaryFlag;',
       '  vDepth = -mvPosition.z;',
       '  gl_PointSize = size * (280.0 / -mvPosition.z);',
@@ -414,13 +425,13 @@ function initHeroScene(){
 
   /* ---- cluster positions (where words appear in 3D space) ---- */
   const clusterCenters = [
-    new THREE.Vector3(-5,  3,  0),
-    new THREE.Vector3( 4, -2, -1),
-    new THREE.Vector3(-3, -1,  2),
-    new THREE.Vector3( 5,  2, -2),
-    new THREE.Vector3( 0, -3,  1),
-    new THREE.Vector3(-4,  0, -1),
-    new THREE.Vector3( 2,  1,  0),
+    new THREE.Vector3( 4.5,  3,  0),
+    new THREE.Vector3( 5.5, -1,  1),
+    new THREE.Vector3( 3.5,  0, -1),
+    new THREE.Vector3( 6,    2,  1),
+    new THREE.Vector3( 4,   -2,  0),
+    new THREE.Vector3( 5,    1, -1),
+    new THREE.Vector3( 3.5, -1,  1),
   ];
 
   /* ---- timing: modulo state machine ---- */
@@ -470,6 +481,10 @@ function initHeroScene(){
     camera.position.x = smX * 2.5;
     camera.position.y = 0.5 + smY * 1.8;
     camera.lookAt(0, 0, 0);
+
+    // gradual dispersal: 0→1 over 30s — cluster spreads across full screen
+    var spread = Math.min(t / 30, 1);
+    bgMat.uniforms.uSpread.value = spread;
 
     // gentle rotation of binary field
     bgPoints.rotation.y += dt * 0.015;
