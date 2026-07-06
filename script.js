@@ -314,7 +314,6 @@ function initHeroScene(){
   const matBeige   = new THREE.MeshStandardMaterial({ color: 0xd4c8b0, roughness: 0.55, metalness: 0.02 });
   const matDark    = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.5,  metalness: 0.1 });
   const matScreen  = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.3,  metalness: 0.2, emissive: 0x0a1a0a, emissiveIntensity: 0.5 });
-  const matPaper   = new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.9,  metalness: 0 });
   const matMug     = new THREE.MeshStandardMaterial({ color: 0x3d3025, roughness: 0.55, metalness: 0.05 });
   const matLamp    = new THREE.MeshStandardMaterial({ color: 0x8a7a60, roughness: 0.5,  metalness: 0.4 });
   const matBookR   = new THREE.MeshStandardMaterial({ color: 0x6b2d2d, roughness: 0.6,  metalness: 0.02 });
@@ -499,9 +498,9 @@ function initHeroScene(){
   // right column: ASCII tree diagram
   [
     '    (root)    ',
-    '    /    \\   ',
+    '    /    \   ',
     '  (a)    (b)  ',
-    '  / \\    / \\  ',
+    '  / \    / \  ',
     '(c)(d) (e)(f) '
   ].forEach(function(l, i){ pctx.save(); pctx.translate(132, 18 + i*14); pctx.rotate((Math.random()-0.5)*0.02); pctx.fillText(l, 0, 0); pctx.restore(); });
   var paperTex = new THREE.CanvasTexture(paperCanvas);
