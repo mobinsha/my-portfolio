@@ -570,8 +570,15 @@ function initAboutBgText(){
   var progress = 0;
   var targetProgress = 0;
   var rafId = null;
+  var needsUpdate = true;
 
   function updateProgress(){
+    needsUpdate = true;
+    // restart RAF if it was paused at a boundary
+    if (!rafId) rafId = requestAnimationFrame(applyProgress);
+  }
+
+  function computeTarget(){
     var rect = section.getBoundingClientRect();
     var vh = window.innerHeight;
     var raw = (vh - rect.top) / (vh + rect.height);
@@ -579,18 +586,30 @@ function initAboutBgText(){
   }
 
   function applyProgress(){
+    if (needsUpdate){
+      computeTarget();
+      needsUpdate = false;
+    }
+
     // smooth lerp toward target — bidirectional, no snapping
-    progress += (targetProgress - progress) * 0.08;
+    progress += (targetProgress - progress) * 0.12;
     if (Math.abs(targetProgress - progress) < 0.0005) progress = targetProgress;
 
     chars.forEach(function(ch, i){
-      var threshold = 0.04 + i * 0.03; // 0.04, 0.07, 0.10, 0.13, 0.16, 0.19, 0.22
+      var threshold = 0.04 + i * 0.03;
       if (progress > threshold){
         ch.classList.add('in-place');
       } else {
         ch.classList.remove('in-place');
       }
     });
+
+    // pause RAF when settled at boundaries to save CPU
+    var settled = Math.abs(targetProgress - progress) < 0.0005 && (targetProgress < 0.001 || targetProgress > 0.999);
+    if (settled){
+      rafId = null;
+      return;
+    }
 
     rafId = requestAnimationFrame(applyProgress);
   }
