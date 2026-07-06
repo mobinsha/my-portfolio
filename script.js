@@ -707,15 +707,29 @@ function injectContactLinks(){
 function initContactForm(){
   const form = document.getElementById('contactForm');
   const status = document.getElementById('formStatus');
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', function(e) {
     e.preventDefault();
-    status.textContent = 'Sending…';
+    var name = encodeURIComponent(form.querySelector('[name="name"]').value.trim());
+    var email = encodeURIComponent(form.querySelector('[name="email"]').value.trim());
+    var subject = encodeURIComponent(form.querySelector('[name="subject"]').value.trim());
+    var message = encodeURIComponent(form.querySelector('[name="message"]').value.trim());
+
+    var body = 'From: ' + name + '%0D%0A' +
+               'Email: ' + email + '%0D%0A%0D%0A' +
+               message;
+
+    var mailto = 'mailto:mobinshakeri.dev@gmail.com' +
+                 '?subject=' + subject +
+                 '&body=' + body;
+
+    status.textContent = 'Opening your email client…';
     status.style.color = getVar('--text-muted');
-    setTimeout(() => {
-      status.textContent = 'Message sent — I\'ll get back to you soon.';
-      status.style.color = getVar('--success');
+    window.location.href = mailto;
+
+    setTimeout(function() {
+      status.textContent = '';
       form.reset();
-    }, 900);
+    }, 1200);
   });
 }
 
