@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Mobin Shakeri — Backend Engineer | Distributed Systems &amp; APIs</title>
-<meta name="description" content="Mobin Shakeri — Backend Engineer building scalable APIs, distributed systems, and event-driven architectures. Based in Mashhad, Iran." />
+<title>Mobin Shakeri — Full-Stack Developer | AI Engineering</title>
+<meta name="description" content="Mobin Shakeri — full-stack developer building web products end to end: React and Next.js front ends, Django, FastAPI and Node back ends, and LLM features with retrieval, tooling and evaluation. Based in Mashhad, Iran." />
 
-<link rel="icon" type="image/png" href="img/logo.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon-512.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png" />
+<meta name="theme-color" content="#09090B" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -45,6 +50,10 @@
   <div class="nav-inner">
     <a href="#hero" class="nav-logo" id="navLogo" data-cursor="hover">
       <img src="img/logo.png" alt="M.S" />
+      <span class="nav-brand-text">
+        <span class="nav-name">Mobin Shakeri</span>
+        <span class="nav-role" data-i18n="nav.role">Full-Stack Developer · AI Engineering</span>
+      </span>
     </a>
     <ul class="nav-links">
       <li><a href="#about" data-nav="about" data-cursor="hover" data-i18n="nav.about">About</a></li>
@@ -54,8 +63,10 @@
       <li><a href="#experience" data-nav="experience" data-cursor="hover" data-i18n="nav.experience">Experience</a></li>
       <li><a href="#contact" data-nav="contact" data-cursor="hover" data-i18n="nav.contact">Contact</a></li>
     </ul>
-    <button class="lang-toggle" id="langToggle" onclick="switchLang()" data-cursor="hover" aria-label="Switch language" data-i18n="lang_toggle">FA</button>
-    <a href="#contact" class="nav-cta" data-cursor="hover" data-i18n="nav.cta">Let's talk</a>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="switchLang()" data-cursor="hover" aria-label="Switch language" data-i18n="lang_toggle">FA</button>
+      <a href="#contact" class="nav-cta" data-cursor="hover" data-i18n="nav.cta">Let's talk</a>
+    </div>
     <button class="nav-burger" id="navBurger" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </div>
 </nav>
@@ -75,13 +86,13 @@
   <section id="hero" class="section hero">
     <canvas id="hero-canvas"></canvas>
     <div class="hero-content">
-      <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> <span data-i18n="hero.eyebrow">SENIOR BACKEND ENGINEER</span></p>
+      <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> <span data-i18n="hero.eyebrow">FULL-STACK DEVELOPER · AI ENGINEER</span></p>
       <h1 class="hero-title reveal-up">
         <span class="line">Mobin Shakeri</span>
-        <span class="line hero-title-accent" data-i18n="hero.tagline">architecting resilient<br/>backend infrastructure.</span>
+        <span class="line hero-title-accent" data-i18n="hero.tagline">interfaces, APIs,<br/>and models —<br/>end to end.</span>
       </h1>
       <p class="hero-sub reveal-up" data-i18n="hero.sub">
-        Backend Engineer specializing in distributed systems, high-throughput APIs,<br/>and event-driven architectures — the quiet infrastructure that powers products at scale.
+        I build web products across the whole stack — React and Next.js front ends, Django, FastAPI and Node back ends, and LLM features wired in with retrieval and evaluation.
       </p>
       <div class="hero-cta reveal-up">
         <a href="#projects" class="btn btn-primary magnetic" data-cursor="hover"><span data-i18n="hero.btn_projects">View Projects</span></a>
@@ -89,8 +100,8 @@
       </div>
       <div class="hero-stats reveal-up">
         <div class="hero-stat"><span class="stat-num" data-count="4">0</span><span class="stat-label" data-i18n="hero.stat_exp">Years Experience</span></div>
-        <div class="hero-stat"><span class="stat-num" data-count="30">0</span><span class="stat-label" data-i18n="hero.stat_proj">Projects Shipped</span></div>
-        <div class="hero-stat"><span class="stat-num" data-count="99">0</span><span class="stat-label" data-i18n="hero.stat_uptime">% Uptime Mindset</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="6" data-stat="projects">0</span><span class="stat-label" data-i18n="hero.stat_proj">Featured Projects</span></div>
+        <div class="hero-stat"><span class="stat-num" data-count="38" data-stat="stack">0</span><span class="stat-label" data-i18n="hero.stat_stack">Technologies in Stack</span></div>
       </div>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span> <span data-i18n="hero.scroll">Scroll</span></div>
@@ -99,14 +110,7 @@
   <!-- ============ ABOUT ============ -->
   <section id="about" class="section about">
     <div class="about-bg-text" id="aboutBgText" aria-hidden="true">
-      <div class="about-bg-top" data-i18n="about.bg_text">
-        <span class="abt-char" data-dir="top">A</span>
-        <span class="abt-char" data-dir="bot">B</span>
-        <span class="abt-char" data-dir="top">O</span>
-        <span class="abt-char" data-dir="bot">U</span>
-        <span class="abt-char" data-dir="top">T</span>
-      </div>
-
+      <div class="about-bg-top" id="aboutBgTop"></div>
     </div>
     <div class="container about-grid">
       <div class="about-visual">
@@ -117,34 +121,32 @@
         </div>
       </div>
       <div class="about-copy">
-        <h2 class="section-title reveal-up" data-i18n="about.title">The engine behind the interface.</h2>
+        <h2 class="section-title reveal-up" data-i18n="about.title">I build the whole product.</h2>
         <p class="about-text reveal-up" data-i18n="about.p1">
-          I'm Mobin Shakeri — a 17-year-old backend developer and CS student at
-          Sampad Amirkabir High School in Mashhad, Iran. For over three years I've
-          worked deep in the backend stack, shipping production systems across
-          remote and in-person teams — designing APIs, modeling databases, and
-          debugging race conditions at 2am.
+          I'm Mobin Shakeri — a full-stack developer in Mashhad, Iran. I started out writing
+          Django back ends for school platforms and admin panels, and the work kept pulling me
+          toward the front end and, later, toward putting language models inside products people
+          actually use.
         </p>
         <p class="about-text reveal-up" data-i18n="about.p2">
-          Beyond writing code, I'm obsessed with understanding how things actually
-          work under the hood — the computer science fundamentals, the software
-          architecture decisions, and the internals of the tools I use every day.
-          I believe the best developer isn't the one who memorizes the most
-          frameworks, but the one who knows why a database chooses one index over
-          another, why a message queue beats a cron job, and when not to microservice.
+          Most of what I build has real users: a high-school portal with a full Persian admin, a
+          teacher's site with events and downloadable booklets, a payroll tool that issues PDF
+          slips, an internal channel for anonymous feedback, and a retrieval service for Persian
+          documents. The framework is rarely the hard part — permissions, upload limits, Jalali
+          dates, caching, SEO, and a deployment that holds up under real traffic are.
         </p>
         <p class="about-text reveal-up" data-i18n="about.p3">
-          I love building. Taking a raw idea and turning it into something real —
-          something that runs, scales, and solves a problem — that's what gets me
-          excited. Every project is a chance to learn something new, break something
-          old, and build it back better.
+          The AI side is where I put the extra hours: hybrid retrieval over Persian documents,
+          embeddings, Elasticsearch kNN next to BM25, OCR for scanned pages, and tool-using agents.
+          I care about the part most demos skip — evaluation, prompt versioning, latency budgets.
+          A feature that works on a clean PDF and collapses on a scanned one isn't finished.
         </p>
         <blockquote class="about-philosophy reveal-up" data-i18n="about.quote">
-          My philosophy — "Programming is understanding."
+          Programming is understanding.
         </blockquote>
         <div class="about-meta reveal-up">
           <div class="meta-item"><span class="meta-label" data-i18n="about.meta_based">Based in</span><span class="meta-value" data-i18n="about.meta_loc">Mashhad, Iran</span></div>
-          <div class="meta-item"><span class="meta-label" data-i18n="about.meta_focus">Focus</span><span class="meta-value" data-i18n="about.meta_focus_val">APIs · Databases · Infra</span></div>
+          <div class="meta-item"><span class="meta-label" data-i18n="about.meta_focus">Focus</span><span class="meta-value" data-i18n="about.meta_focus_val">Full-Stack · AI Engineering</span></div>
           <div class="meta-item"><span class="meta-label" data-i18n="about.meta_status">Status</span><span class="meta-value"><i class="status-dot"></i> <span data-i18n="about.meta_status_val">Open to work</span></span></div>
         </div>
       </div>
@@ -155,7 +157,7 @@
   <section id="techstack" class="section stack">
     <div class="container">
       <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="stack.eyebrow">TECH STACK</span></p>
-      <h2 class="section-title reveal-up center" data-i18n="stack.title">Tools that run in production.</h2>
+      <h2 class="section-title reveal-up center" data-i18n="stack.title">The tools I actually reach for.</h2>
       <div class="stack-grid" id="tech-grid"><!-- injected by JS --></div>
     </div>
   </section>
@@ -164,7 +166,7 @@
   <section id="skills" class="section skills">
     <div class="container">
       <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="skills.eyebrow">SKILLS</span></p>
-      <h2 class="section-title reveal-up center" data-i18n="skills.title">Organized by layer, not by hype.</h2>
+      <h2 class="section-title reveal-up center" data-i18n="skills.title">Grouped by layer, not by hype.</h2>
       <div class="skills-grid" id="skillsGrid"><!-- injected by JS --></div>
     </div>
   </section>
@@ -172,8 +174,8 @@
   <!-- ============ FEATURED PROJECTS ============ -->
   <section id="projects" class="section projects">
     <div class="container">
-      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="projects.eyebrow">FEATURED PROJECTS</span></p>
-      <h2 class="section-title reveal-up center" data-i18n="projects.title">Systems, not just screens.</h2>
+      <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="projects.eyebrow">PROJECTS</span></p>
+      <h2 class="section-title reveal-up center" data-i18n="projects.title">Products that are live.</h2>
       <div class="projects-list" id="projectsList"><!-- injected by JS --></div>
     </div>
   </section>
@@ -182,7 +184,7 @@
   <section id="experience" class="section experience">
     <div class="container">
       <p class="eyebrow reveal-up center"><span class="eyebrow-dot"></span> <span data-i18n="experience.eyebrow">EXPERIENCE</span></p>
-      <h2 class="section-title reveal-up center" data-i18n="experience.title">A timeline of shipped systems.</h2>
+      <h2 class="section-title reveal-up center" data-i18n="experience.title">Where the work happened.</h2>
       <div class="timeline" id="timeline"><!-- injected by JS --></div>
     </div>
   </section>
@@ -190,7 +192,21 @@
   <!-- ============ CONTACT ============ -->
   <section id="contact" class="section contact section-alt">
     <div class="container contact-grid">
-      <!-- Left: terminal + social links -->
+      <!-- Right: copy + contact methods -->
+      <div class="contact-copy">
+        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> <span data-i18n="contact.eyebrow">CONTACT</span></p>
+        <h2 class="section-title reveal-up" data-i18n="contact.title">Let's build something that works.</h2>
+        <p class="contact-desc reveal-up" data-i18n="contact.desc">
+          Need both sides of the stack — a React interface, a Django or FastAPI service, a Persian
+          admin panel, or an LLM feature that has to hold up on real documents? Tell me what you are
+          building and where it is stuck. A quick consultation and a long build are both fine.
+        </p>
+        <p class="contact-note reveal-up" data-i18n="contact.note">
+          I usually reply within 24 hours. If it is urgent, say so in the subject line and I will get to it first.
+        </p>
+        <div class="contact-channels reveal-up" id="contactChannels"><!-- injected by JS --></div>
+      </div>
+      <!-- Left: terminal visual -->
       <div class="contact-visual reveal-up">
         <div class="contact-frame">
           <div class="contact-terminal">
@@ -199,52 +215,14 @@
               <span class="term-title" data-i18n="contact.term_title">contact.sh</span>
             </div>
             <div class="term-body">
-              <p class="term-line" data-i18n="contact.term_line1"><span class="term-prompt">$</span> ssh mobin@backend.dev</p>
-              <p class="term-line" data-i18n="contact.term_line2"><span class="term-prompt">$</span> echo <span class="term-cmd">"Let's collaborate"</span> &gt; proposal.md</p>
+              <p class="term-line" data-i18n="contact.term_line1"><span class="term-prompt">$</span> ssh mobin@mobin.dev</p>
+              <p class="term-line" data-i18n="contact.term_line2"><span class="term-prompt">$</span> echo <span class="term-cmd">"Let's build it"</span> &gt; proposal.md</p>
               <p class="term-line" data-i18n="contact.term_line3"><span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span></p>
-              <p class="term-line term-wait" data-i18n="contact.term_line4"><span class="term-blink">▌</span> Ready for your message...</p>
+              <p class="term-line term-wait" data-i18n="contact.term_line4"><span class="term-blink">▌</span> Ready when you are...</p>
             </div>
           </div>
           <div class="contact-frame-tag"><span class="online-dot"></span><span data-i18n="contact.term_tag">inbox.open</span></div>
         </div>
-
-        <div class="contact-links" id="contactLinks"><!-- injected by JS --></div>
-      </div>
-      <!-- Right: text + form -->
-      <div class="contact-copy">
-        <p class="eyebrow reveal-up"><span class="eyebrow-dot"></span> <span data-i18n="contact.eyebrow">CONTACT</span></p>
-        <h2 class="section-title reveal-up" data-i18n="contact.title">Let's build something that scales.</h2>
-        <p class="contact-desc reveal-up" data-i18n="contact.desc">
-          Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch?
-          I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a
-          long-term build, I'll bring the same energy to both.
-        </p>
-        <p class="contact-note reveal-up" data-i18n="contact.note">
-          I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.
-        </p>
-
-        <form class="contact-form reveal-up" id="contactForm">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="cf-name" data-i18n="contact.form_name">Name</label>
-              <input type="text" id="cf-name" name="name" data-i18n-ph="contact.ph_name" placeholder="Your name" required />
-            </div>
-            <div class="form-group">
-              <label for="cf-email" data-i18n="contact.form_email">Email</label>
-              <input type="email" id="cf-email" name="email" data-i18n-ph="contact.ph_email" placeholder="you@email.com" required />
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="cf-subject" data-i18n="contact.form_subject">Subject</label>
-            <input type="text" id="cf-subject" name="subject" data-i18n-ph="contact.ph_subject" placeholder="What's this about?" required />
-          </div>
-          <div class="form-group">
-            <label for="cf-message" data-i18n="contact.form_message">Message</label>
-            <textarea id="cf-message" name="message" rows="5" data-i18n-ph="contact.ph_message" placeholder="Tell me about your project..." required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary magnetic" data-cursor="hover"><span data-i18n="contact.btn_send">Send Message</span></button>
-          <p class="form-status" id="formStatus" aria-live="polite"></p>
-        </form>
       </div>
     </div>
   </section>
@@ -254,20 +232,38 @@
     <canvas id="footer-canvas"></canvas>
     <div class="footer-card reveal-up">
       <div class="footer-top">
-        <a href="#hero" class="footer-logo"><img src="img/logo.png" alt="M.S" /></a>
+        <div class="footer-brand">
+          <a href="#hero" class="footer-logo" data-cursor="hover"><img src="img/logo.png" alt="M.S" /></a>
+          <div class="footer-brand-text">
+            <span class="footer-name">Mobin Shakeri</span>
+            <span class="footer-role" data-i18n="footer.role">Full-Stack Developer · AI Engineering</span>
+          </div>
+        </div>
+
         <nav class="footer-nav">
-          <a href="#about" data-cursor="hover" data-i18n="nav.about">About</a>
-          <a href="#techstack" data-cursor="hover" data-i18n="nav.stack">Stack</a>
-          <a href="#skills" data-cursor="hover" data-i18n="nav.skills">Skills</a>
-          <a href="#projects" data-cursor="hover" data-i18n="nav.projects">Projects</a>
-          <a href="#experience" data-cursor="hover" data-i18n="nav.experience">Experience</a>
-          <a href="#contact" data-cursor="hover" data-i18n="nav.contact">Contact</a>
+          <span class="footer-heading" data-i18n="footer.nav_title">Sections</span>
+          <div class="footer-nav-list">
+            <a href="#about" data-cursor="hover" data-i18n="nav.about">About</a>
+            <a href="#techstack" data-cursor="hover" data-i18n="nav.stack">Stack</a>
+            <a href="#skills" data-cursor="hover" data-i18n="nav.skills">Skills</a>
+            <a href="#projects" data-cursor="hover" data-i18n="nav.projects">Projects</a>
+            <a href="#experience" data-cursor="hover" data-i18n="nav.experience">Experience</a>
+            <a href="#contact" data-cursor="hover" data-i18n="nav.contact">Contact</a>
+          </div>
         </nav>
+
+        <div class="footer-elsewhere">
+          <span class="footer-heading" data-i18n="footer.elsewhere_title">Elsewhere</span>
+          <div class="footer-social" id="footerSocial"><!-- injected by JS --></div>
+        </div>
       </div>
       <div class="footer-divider"></div>
       <div class="footer-bottom">
         <p class="footer-copy" id="footerCopy" data-i18n="footer.copy">© {year} Mobin Shakeri. All systems operational.</p>
-        <p class="footer-built" data-i18n="footer.built">Designed &amp; Built by <strong>Mobin</strong></p>
+        <div class="footer-meta">
+          <span class="footer-status"><i class="footer-pulse"></i><span data-i18n="footer.status">Open to work</span></span>
+          <p class="footer-built" data-i18n="footer.built">Designed &amp; built by <strong>Mobin</strong></p>
+        </div>
       </div>
     </div>
   </footer>

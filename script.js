@@ -16,102 +16,126 @@ if (LANG === 'fa') {
 
 var T = {
   en: {
-    nav: { about:'About', stack:'Stack', skills:'Skills', projects:'Projects', experience:'Experience', contact:'Contact', cta:"Let's talk" },
+    nav: { about:'About', stack:'Stack', skills:'Skills', projects:'Projects', experience:'Experience', contact:'Contact', cta:"Let's talk", role:'Full-Stack Developer · AI Engineering' },
     contact_links: { mail:'Email', linkedin:'LinkedIn', gitlab:'GitLab', telegram:'Telegram', discord:'Discord', instagram:'Instagram', facebook:'Facebook' },
-    hero: { eyebrow:'SENIOR BACKEND ENGINEER', tagline:'architecting resilient<br/>backend infrastructure.', sub:'Backend Engineer specializing in distributed systems, high-throughput APIs,<br/>and event-driven architectures — the quiet infrastructure that powers products at scale.', btn_projects:'View Projects', btn_cv:'Download CV', stat_exp:'Years Experience', stat_proj:'Projects Shipped', stat_uptime:'% Uptime Mindset', scroll:'Scroll' },
-    about: { title:'The engine behind the interface.',
-      p1:"I'm Mobin Shakeri — a 17-year-old backend developer and CS student at Sampad Amirkabir High School in Mashhad, Iran. For over three years I've worked deep in the backend stack, shipping production systems across remote and in-person teams — designing APIs, modeling databases, and debugging race conditions at 2am.",
-      p2:"Beyond writing code, I'm obsessed with understanding how things actually work under the hood — the computer science fundamentals, the software architecture decisions, and the internals of the tools I use every day. I believe the best developer isn't the one who memorizes the most frameworks, but the one who knows why a database chooses one index over another, why a message queue beats a cron job, and when not to microservice.",
-      p3:"I love building. Taking a raw idea and turning it into something real — something that runs, scales, and solves a problem — that's what gets me excited. Every project is a chance to learn something new, break something old, and build it back better.",
-      quote:'My philosophy — "Programming is understanding."',
+    hero: { eyebrow:'FULL-STACK DEVELOPER · AI ENGINEER',
+      tagline:'interfaces, APIs,<br/>and models —<br/>end to end.',
+      sub:'I build web products across the whole stack — React and Next.js front ends, Django, FastAPI and Node back ends, and LLM features wired in with retrieval and evaluation.',
+      btn_projects:'View Projects', btn_cv:'Download CV',
+      stat_exp:'Years Experience', stat_proj:'Featured Projects', stat_stack:'Technologies in Stack', scroll:'Scroll' },
+    about: { title:'I build the whole product.',
+      p1:"I'm Mobin Shakeri — a full-stack developer in Mashhad, Iran. I started out writing Django back ends for school platforms and admin panels, and the work kept pulling me toward the front end and, later, toward putting language models inside products people actually use.",
+      p2:"Most of what I build has real users: a high-school portal with a full Persian admin, a teacher's site with events and downloadable booklets, a payroll tool that issues PDF slips, an internal channel for anonymous feedback, and a retrieval service for Persian documents. The framework is rarely the hard part — permissions, upload limits, Jalali dates, caching, SEO, and a deployment that holds up under real traffic are.",
+      p3:"The AI side is where I put the extra hours: hybrid retrieval over Persian documents, embeddings, Elasticsearch kNN next to BM25, OCR for scanned pages, and tool-using agents. I care about the part most demos skip — evaluation, prompt versioning, latency budgets. A feature that works on a clean PDF and collapses on a scanned one isn't finished.",
+      quote:'Programming is understanding.',
       meta_based:'Based in', meta_focus:'Focus', meta_status:'Status',
-      meta_loc:'Mashhad, Iran', meta_focus_val:'APIs · Databases · Infra', meta_status_val:'Open to work',
+      meta_loc:'Mashhad, Iran', meta_focus_val:'Full-Stack · AI Engineering', meta_status_val:'Open to work',
       tag:'system.online',
-      bg_text:'<span class="abt-char" data-dir="top">A</span><span class="abt-char" data-dir="bot">B</span><span class="abt-char" data-dir="top">O</span><span class="abt-char" data-dir="bot">U</span><span class="abt-char" data-dir="top">T</span>' },
-    stack: { eyebrow:'TECH STACK', title:'Tools that run in production.' },
-    skills: { eyebrow:'SKILLS', title:'Organized by layer, not by hype.',
+      bg_words:['A','B','O','U','T'] },
+    stack: { eyebrow:'TECH STACK', title:'The tools I actually reach for.' },
+    skills: { eyebrow:'SKILLS', title:'Grouped by layer, not by hype.',
       english:'English', eng_sub:'Upper Intermediate — CEFR', eng_items:['B2 — Upper Intermediate'],
-      cat_lang:'Languages', cat_be:'Backend Frameworks', cat_db:'Databases', cat_devops:'DevOps & Infrastructure', cat_sys:'System Design', cat_vc:'Version Control', cat_tools:'Tools', cat_design:'Design',
-      lang_items:['Python','JavaScript','TypeScript','C#','Java'],
-      be_items:['Django','Django REST Framework','Express.js','NestJS','Node.js'],
-      db_items:['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'],
-      devops_items:['Docker','Linux','RabbitMQ'],
-      sys_items:['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'],
-      vc_items:['Git','GitHub','GitLab'],
-      tools_items:['npm','Yarn','Socket.IO','n8n'],
-      design_items:['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'],
+      cat_lang:'Programming Languages', cat_fe:'Front-End', cat_be:'Back-End & APIs', cat_db:'Data Stores',
+      cat_ai:'AI & LLM Engineering', cat_bot:'Chatbots & Agents', cat_devops:'DevOps & Infrastructure',
+      cat_qa:'Testing & Quality',
+      cat_sys:'Architecture', cat_vc:'Version Control', cat_tools:'Tooling', cat_design:'Design',
       reading:'Reading', writing:'Writing', speaking:'Speaking', listening:'Listening', grammar:'Grammar' },
-    projects: { eyebrow:'FEATURED PROJECTS', title:'Systems, not just screens.',
-      idx_fmt:'0{idx} / 0{total}', github_btn:'GitHub →', demo_btn:'Live Demo',
-      p1_title:'Sampad Amirkabir — School Portal', p1_desc:"Official website for Iran's first independent Sampad vocational school, featuring news, events, galleries, and an admin dashboard — deployed with Docker on a production VPS.",
-      p2_title:'Distributed Task Queue Platform', p2_desc:'Production-grade job processing platform leveraging RabbitMQ for message brokering and Redis for caching — with automatic retries, dead-letter queues, and real-time monitoring.',
-      p3_title:'Multi-Tenant SaaS API', p3_desc:'Multi-tenant REST and WebSocket API with row-level security, per-tenant rate limiting, and unified authentication supporting both SSO and API key access patterns.',
-      p4_title:'Real-Time Analytics Pipeline', p4_desc:'High-throughput event ingestion pipeline processing millions of daily events into Elasticsearch, backed by a Redis caching layer that keeps dashboard queries under 50ms.' },
-    experience: { eyebrow:'EXPERIENCE', title:'A timeline of shipped systems.',
-      e1_date:'Mar 2026', e1_role:'1st Place — Hamtatec Exhibition', e1_company:'Sampad Amirkabir Technical School', e1_desc:'Won first place at the school-wide tech exhibition with my team, showcasing a full-stack project built from the ground up.',
-      e2_date:'Aug — Dec 2025', e2_role:'Backend Developer (Remote)', e2_company:'Arico B2B — Trading Platform', e2_desc:'Worked remotely with an experienced professional team on a B2B trading platform for 4 months. Contributed to real production features before the collaboration window closed.',
-      e3_date:'Sep 2024 — Present', e3_role:'CS Student & Team Lead', e3_company:'Sampad Amirkabir Technical School', e3_desc:'Where I started building my own teams. Led my first group projects, gained hands-on experience, and turned classroom concepts into working software.',
-      e4_date:'Mar 2023 — Mar 2024', e4_role:'Intern', e4_company:'Lotus Technology', e4_desc:'Where it all started. Spent a year learning web fundamentals, databases, and core development concepts alongside a supportive engineering team — the foundation everything else was built on.' },
-    contact: { eyebrow:'CONTACT', title:"Let's build something that scales.",
-      desc:"Got a backend challenge, an API that needs rescuing, or a system waiting to be designed from scratch? I'm always open to interesting problems and collaborative projects — whether it's a quick consultation or a long-term build, I'll bring the same energy to both.",
-      note:"I typically respond within 24 hours. If your message is urgent, mention it in the subject — I'll prioritize it.",
-      term_title:'contact.sh',      term_line1:'<span class="term-prompt">$</span> ssh mobin@backend.dev', term_line2:'<span class="term-prompt">$</span> echo <span class="term-cmd">"Let\'s collaborate"</span> &gt; proposal.md', term_line3:'<span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span>', term_line4:'<span class="term-blink">▌</span> Ready for your message...',
+    projects: { eyebrow:'PROJECTS', title:'Products that are live.',
+      idx_fmt:'0{idx} / 0{total}', github_btn:'Source code →', demo_btn:'Visit site',
+      p1_title:'Shokooh Family — Payroll & Feedback',
+      p1_desc:"Two internal tools for a manufacturing company: a payroll-slip system that issues PDF payslips with JWT auth, rate limiting and audit-safe uploads, plus an anonymous channel for sending suggestions straight to the CEO.",
+      p2_title:'Armine Mosalanejad — School Platform',
+      p2_desc:"A girls' high-school platform built for NouraTec: news, events, gallery, staff and alumni, a Persian admin with drag-and-drop ordering, auto-generated English slugs, Open Graph and Schema.org markup, and a custom 404.",
+      p3_title:'Hamed Amiri — Teacher Platform',
+      p3_desc:"A personal platform for an English teacher — event archive, searchable booklets with PDF downloads, photo gallery, student testimonials, FAQ, and an admin that reorders content by drag and drop.",
+      p4_title:'Hamavard Innovation Center',
+      p4_desc:"A marketing site for an innovation centre — courses, products, services, news and events as a multi-page front end with smooth scrolling and carousels, built to load fast and stay editable without a CMS.",
+      p5_title:'Sampad Amirkabir — School Portal',
+      p5_desc:"Official site of the independent Sampad Amirkabir technical school in Mashhad — news, events, gallery, staff and graduate directories, with a full Persian admin panel, Jalali calendar and built-in SEO.",
+      p6_title:'Ragfa — Persian Retrieval Platform',
+      p6_desc:"Retrieval-augmented Q&A over Persian documents. PDF, DOCX and scanned images are extracted (OCR fallback), chunked, embedded and indexed in Elasticsearch, then answered with hybrid kNN + BM25 retrieval and an LLM that cites its sources." },
+    experience: { eyebrow:'EXPERIENCE', title:'Where the work happened.',
+      e1_date:'Oct 2026 — Present', e1_role:'Backend Developer & AI Engineering', e1_company:'VsVesam — IT Company',
+      e1_desc:'Hybrid role on the back end and the AI side of VsVesam products: a Persian RTL medical platform (NestJS, Prisma, PostgreSQL) and a retrieval service for Persian documents (FastAPI, Elasticsearch, LangChain) — with OpenAPI contracts between services, Docker-based infrastructure, and LLM features inside real user flows.',
+      e2_date:'Mar 2026', e2_role:'1st Place — Hamtatec Exhibition', e2_company:'Sampad Amirkabir Technical School',
+      e2_desc:'Built a complete product with my team from scratch and took first place at the school-wide technology exhibition.',
+      e3_date:'Aug — Dec 2025', e3_role:'Backend Developer (Remote)', e3_company:'Arico B2B — Trading Platform',
+      e3_desc:'Four months on the back end of a B2B trading platform with a professional remote team — NestJS, TypeORM and Elasticsearch against code that was already running in production.',
+      e4_date:'Sep 2024 — Present', e4_role:'CS Student & Team Lead', e4_company:'Sampad Amirkabir Technical School',
+      e4_desc:'Where I started leading my own teams — running group projects, reviewing code, and turning what we covered in class into software that actually ships.',
+      e5_date:'Mar 2023 — Mar 2024', e5_role:'Intern', e5_company:'Lotus Technology',
+      e5_desc:'Where it started. A year learning web fundamentals, databases and core development concepts next to a supportive engineering team — the base everything else was built on.' },
+    contact: { eyebrow:'CONTACT', title:"Let's build something that works.",
+      desc:"Need both sides of the stack — a React interface, a Django or FastAPI service, a Persian admin panel, or an LLM feature that has to hold up on real documents? Tell me what you are building and where it is stuck. A quick consultation and a long build are both fine.",
+      note:"I usually reply within 24 hours. If it is urgent, say so in the subject line and I will get to it first.",
+      term_title:'contact.sh',      term_line1:'<span class="term-prompt">$</span> ssh mobin@mobin.dev', term_line2:'<span class="term-prompt">$</span> echo <span class="term-cmd">"Let\'s build it"</span> &gt; proposal.md', term_line3:'<span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span>', term_line4:'<span class="term-blink">▌</span> Ready when you are...',
       term_tag:'inbox.open',
-      form_name:'Name', form_email:'Email', form_subject:'Subject', form_message:'Message',
-      ph_name:'Your name', ph_email:'you@email.com', ph_subject:"What's this about?", ph_message:'Tell me about your project...',
-      btn_send:'Send Message', form_sending:'Opening your email client…' },
-    footer: { copy:'© {year} Mobin Shakeri. All systems operational.', built:'Designed & Built by <strong>Mobin</strong>' },
-    loader: { l1:'<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev', l2:'Connecting...', l3:'Access granted.', l4:'All systems operational. Welcome, Mobin Shakeri.' },
+      copy:'Copy', copied:'Copied!' },
+    footer: { copy:'© {year} Mobin Shakeri. All systems operational.', built:'Designed &amp; built by <strong>Mobin</strong>',
+      role:'Full-Stack Developer · AI Engineering', nav_title:'Sections', elsewhere_title:'Elsewhere', status:'Open to work' },
+    loader: { l1:'<span class="term-prompt">$</span> <span class="term-ltr">ssh mobin@resume.shakeri.dev</span>', l2:'Connecting...', l3:'Access granted.', l4:'All systems operational. Welcome, Mobin Shakeri.' },
     lang_toggle:'FA'
   },
 
   fa: {
-    nav: { about:'درباره من', stack:'تکنولوژی‌ها', skills:'مهارت‌ها', projects:'پروژه‌ها', experience:'تجربیات', contact:'تماس', cta:'ارتباط با من' },
+    nav: { about:'درباره من', stack:'تکنولوژی‌ها', skills:'مهارت‌ها', projects:'پروژه‌ها', experience:'سوابق', contact:'تماس', cta:'ارتباط با من', role:'توسعه‌دهنده فول‌استک · مهندس هوش مصنوعی' },
     contact_links: { mail:'ایمیل', linkedin:'لینکدین', gitlab:'گیت‌لب', telegram:'تلگرام', discord:'دیسکورد', instagram:'اینستاگرام', facebook:'فیسبوک' },
-    hero: { eyebrow:'توسعه‌دهنده بک‌اند', tagline:'زیرساختی که روش حساب کنی<br/>حتی ساعت ۳ نصف شب.', sub:'عاشق سیستم‌های توزیع‌شده و APIهای پرترافیکم —<br/>همون چیزایی که کاربر نمی‌بینه ولی بدون اونا همه چی می‌خوابه.', btn_projects:'پروژه‌ها', btn_cv:'دانلود رزومه', stat_exp:'سال سابقه', stat_proj:'پروژه ساخته‌شده', stat_uptime:'٪ وسواس آپتایم', scroll:'برو پایین' },
-    about: { title:'چیزی که کاربر نمی‌بینه.',
-      p1:'مبین شاکری هستم، ۱۷ سالمه و تو هنرستان سمپاد امیرکبیر مشهد درس می‌خونم. سه ساله که عاشق بک‌اندم — از طراحی API و مدل‌سازی دیتابیس گرفته تا دیباگ ریس‌کاندیشن ساعت ۲ نصف شب. با تیم‌های دورکار و حضوری کار کردم و چیزایی ساختم که الان رو سرور واقعی دارن کار می‌کنن.',
-      p2:'ولی فقط کد زدن نیست که منو روشن می‌کنه — عاشق اینم که بفهمم زیر کاپوت واقعاً چه خبره. مبانی علوم کامپیوتر، معماری نرم‌افزار، internals ابزارایی که هر روز استفاده می‌کنم... به نظرم بهترین برنامه‌نویس اون نیست که صد تا فریم‌ورک حفظ کرده، اونیه که می‌دونه چرا یه دیتابیس فلان ایندکس رو انتخاب می‌کنه، کی message queue از cron job بهتر جواب می‌ده، و کجا نباید میکروسرویس ساخت.',
-      p3:'راستش من عاشق ساختنم. اینکه یه ایده خام رو بگیری و تبدیلش کنی به یه چیزی که واقعاً کار می‌کنه، scale می‌گیره و یه مشکلی رو حل می‌کنه — اینو هیچی برام عوض نمی‌کنه. هر پروژه یه بهونه‌ست واسه یاد گرفتن یه چیز تازه، خراب کردن یه چیز کهنه و ساختن یه نسخه بهتر.',
-      quote:'خلاصه حرفم — "برنامه‌نویسی یعنی واقعاً بفهمی."',
-      meta_based:'ساکن', meta_focus:'تمرکزم', meta_status:'وضعیت',
-      meta_loc:'مشهد، ایران', meta_focus_val:'APIها · دیتابیس‌ها · زیرساخت', meta_status_val:'باز به همکاری',
+    hero: { eyebrow:'توسعه‌دهنده فول‌استک · مهندس هوش مصنوعی',
+      tagline:'رابط، API و مدل؛<br/>از سر تا ته محصول.',
+      sub:'محصولات وب را از رابط کاربری تا بک‌اند می‌سازم — فرانت‌اند با React و Next.js، بک‌اند با Django و FastAPI و Node، و قابلیت‌های مبتنی بر مدل زبانی با بازیابی و ارزیابی.',
+      btn_projects:'دیدن پروژه‌ها', btn_cv:'دانلود رزومه',
+      stat_exp:'سال سابقه', stat_proj:'پروژه‌های منتخب', stat_stack:'تکنولوژی در استک', scroll:'اسکرول' },
+    about: { title:'کل محصول را می‌سازم.',
+      p1:'من مبین شاکری هستم، توسعه‌دهنده فول‌استک در مشهد. کارم را با نوشتن بک‌اندهای Django برای سایت مدرسه‌ها و پنل‌های مدیریتی شروع کردم و پروژه‌ها به‌مرور من را به سمت فرانت‌اند و بعد به سمت قرار دادن مدل‌های زبانی داخل محصولاتی که واقعاً استفاده می‌شوند کشاند.',
+      p2:'بیشتر چیزهایی که می‌سازم کاربر واقعی دارد: پنل یک دبیرستان با مدیریت کامل فارسی، سایت یک مدرس با رویداد و جزوه‌های قابل دانلود، سامانه فیش حقوقی با خروجی PDF، کانال ارتباط ناشناس با مدیرعامل و یک سرویس بازیابی برای اسناد فارسی. بخش سخت کار معمولاً فریم‌ورک نیست؛ دسترسی‌ها، محدودیت آپلود، تاریخ جلالی، کش، سئو و دیپلویی است که زیر بار واقعی دوام بیاورد.',
+      p3:'در بخش هوش مصنوعی وقت اضافه‌ام را می‌گذرانم: بازیابی ترکیبی روی اسناد فارسی، امبدینگ، kNN کنار BM25 در Elasticsearch، OCR برای صفحات اسکن‌شده و ایجنت‌های ابزارمحور. برایم بخشی مهم است که بیشتر دموها از رویش رد می‌شوند — ارزیابی، نسخه‌بندی پرامپت و بودجه تاخیر. قابلیتی که روی PDF تمیز کار می‌کند و روی فایل اسکن‌شده می‌شکند، هنوز تمام نشده است.',
+      quote:'برنامه‌نویسی یعنی واقعاً بفهمی.',
+      meta_based:'سکونت', meta_focus:'تمرکز', meta_status:'وضعیت',
+      meta_loc:'مشهد، ایران', meta_focus_val:'فول‌استک · مهندسی هوش مصنوعی', meta_status_val:'آماده همکاری',
       tag:'system.online',
-      bg_text:'<span class="abt-char" data-dir="top">د</span><span class="abt-char" data-dir="bot">ر</span><span class="abt-char" data-dir="top">ب</span><span class="abt-char" data-dir="bot">ا</span><span class="abt-char" data-dir="top">ر</span><span class="abt-char" data-dir="bot">ه</span><span class="abt-char" data-dir="top"> </span><span class="abt-char" data-dir="bot">م</span><span class="abt-char" data-dir="top">ن</span>' },
-    stack: { eyebrow:'تکنولوژی‌ها', title:'چیزایی که توی جنگ واقعی جواب دادن.' },
-    skills: { eyebrow:'مهارت‌ها', title:'بر اساس لایه، نه ترند روز.',
+      bg_words:['درباره','من'] },
+    stack: { eyebrow:'تکنولوژی‌ها', title:'ابزارهایی که واقعاً با آن‌ها کار کرده‌ام.' },
+    skills: { eyebrow:'مهارت‌ها', title:'بر اساس لایه، نه بر اساس ترند.',
       english:'زبان انگلیسی', eng_sub:'سطح Upper Intermediate — CEFR', eng_items:['B2 — Upper Intermediate'],
-      cat_lang:'زبان‌های برنامه‌نویسی', cat_be:'فریم‌ورک‌های بک‌اند', cat_db:'دیتابیس‌ها', cat_devops:'دواپس و زیرساخت', cat_sys:'طراحی سیستم', cat_vc:'کنترل نسخه', cat_tools:'ابزارها', cat_design:'طراحی',
-      lang_items:['Python','JavaScript','TypeScript','C#','Java'],
-      be_items:['Django','Django REST Framework','Express.js','NestJS','Node.js'],
-      db_items:['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'],
-      devops_items:['Docker','Linux','RabbitMQ'],
-      sys_items:['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'],
-      vc_items:['Git','GitHub','GitLab'],
-      tools_items:['npm','Yarn','Socket.IO','n8n'],
-      design_items:['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'],
+      cat_lang:'زبان‌های برنامه‌نویسی', cat_fe:'فرانت‌اند', cat_be:'بک‌اند و API', cat_db:'پایگاه داده',
+      cat_ai:'مهندسی هوش مصنوعی و LLM', cat_bot:'چت‌بات و ایجنت', cat_devops:'زیرساخت و DevOps',
+      cat_qa:'تست و کیفیت',
+      cat_sys:'معماری', cat_vc:'کنترل نسخه', cat_tools:'ابزار', cat_design:'طراحی',
       reading:'درک مطلب', writing:'نوشتن', speaking:'مکالمه', listening:'شنیداری', grammar:'گرامر' },
-    projects: { eyebrow:'پروژه‌ها', title:'سیستم‌هایی که واقعاً کار می‌کنن.',
-      idx_fmt:'0{idx} / 0{total}', github_btn:'گیت‌هاب →', demo_btn:'مشاهده آنلاین',
-      p1_title:'پرتال هنرستان سمپاد امیرکبیر', p1_desc:'سایت رسمی اولین هنرستان سمپاد مستقل کشور — اخبار، رویدادها، گالری و پنل ادمین، همه با داکر روی VPS بالا اومده.',
-      p2_title:'پلتفرم صف وظایف توزیع‌شده', p2_desc:'یه سیستم پردازش job با RabbitMQ و Redis که خودش retry می‌کنه، صف dead-letter داره و می‌تونی real-time ببینی چه خبره.',
-      p3_title:'API چندمستاجری SaaS', p3_desc:'یه API با REST و WebSocket که داده هر مشتری رو جدا نگه می‌داره، rate limit داره، و هم SSO پشتیبانی می‌کنه هم API key.',
-      p4_title:'پایپلاین آنالیتیکس real-time', p4_desc:'سیستمی که روزی میلیون‌ها event رو می‌گیره، می‌ریزه تو Elasticsearch و با کش Redis کاری می‌کنه که کوئری‌ها زیر ۵۰ میلی‌ثانیه جواب بدن.' },
-    experience: { eyebrow:'تجربیات', title:'مسیری که تا اینجا اومدم.',
-      e1_date:'اسفند ۱۴۰۴', e1_role:'مقام اول — نمایشگاه همتاتک', e1_company:'هنرستان فنی سمپاد امیرکبیر', e1_desc:'با تیمم توی نمایشگاه فناوری مدرسه اول شدیم. یه پروژه فول‌استک که از صفر خودمون ساخته بودیم رو بردیم رو استیج.',
-      e2_date:'مرداد تا آذر ۱۴۰۴', e2_role:'توسعه‌دهنده بک‌اند (دورکار)', e2_company:'پلتفرم معاملاتی Arico B2B', e2_desc:'۴ ماه با یه تیم حرفه‌ای دورکار کار کردم روی یه پلتفرم معاملاتی B2B. تجربه کار رو فیچرهای واقعی و پروداکشن رو توی این مدت به دست آوردم.',
-      e3_date:'مهر ۱۴۰۳ تا الان', e3_role:'دانشجوی CS و Team Lead', e3_company:'هنرستان فنی سمپاد امیرکبیر', e3_desc:'اینجا یاد گرفتم چطور تیم بسازم. اولین پروژه‌های گروهی رو رهبری کردم، دستم حسابی توی کد رفت، و چیزایی که سر کلاس یاد گرفتم رو کردم نرم‌افزار واقعی.',
-      e4_date:'اسفند ۱۴۰۱ تا اسفند ۱۴۰۲', e4_role:'کارآموز', e4_company:'شرکت لوتوس تکنولوژی', e4_desc:'همه چی از اینجا شروع شد. یه سال کنار یه تیم مهندسی خوب، مبانی وب و دیتابیس و مفاهیم پایه رو یاد گرفتم — همون زیربنایی که بعداً همه چی روش سوار شد.' },
-    contact: { eyebrow:'تماس', title:'یه چیزی بسازیم با هم.',
-      desc:'یه چالش بک‌اند داری؟ یه API که دردسر شده؟ یا یه سیستمی که هنوز فقط تو کله‌ته؟ من عاشق مسئله‌های سخت و پروژه‌های مشارکتی‌ام — فرقی نداره یه مشورت نیم‌ساعته باشه یا یه همکاری بلندمدت، پای کارم.',
-      note:'معمولاً زیر ۲۴ ساعت جواب می‌دم. اگه کارت فوریه، تو موضوع اشاره کن تا زودتر برسم.',
-      term_title:'contact.sh',      term_line1:'<span class="term-prompt">$</span> ssh mobin@backend.dev', term_line2:'<span class="term-prompt">$</span> echo <span class="term-cmd">"بیا یه کاری بکنیم"</span> &gt; proposal.md', term_line3:'<span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span>', term_line4:'<span class="term-blink">▌</span> منتظر پیامت هستم...',
+    projects: { eyebrow:'پروژه‌ها', title:'محصولاتی که در پروداکشن هستند.',
+      idx_fmt:'0{idx} / 0{total}', github_btn:'کد منبع →', demo_btn:'مشاهده سایت',
+      p1_title:'سامانه فیش حقوقی و ارتباط شکوه',
+      p1_desc:'دو ابزار داخلی برای یک شرکت تولیدی: سامانه فیش حقوقی با خروجی PDF، ورود با JWT، محدودیت درخواست و آپلود امن، به‌علاوه کانالی ناشناس برای رساندن پیشنهاد مستقیم به مدیرعامل.',
+      p2_title:'پلتفرم دبیرستان آرمینه مصلی‌نژاد',
+      p2_desc:'پلتفرم دبیرستان دخترانه برای شرکت نورا‌تک: اخبار، رویدادها، گالری، کادر آموزشی و فارغ‌التحصیلان، پنل فارسی با مرتب‌سازی کشیدنی، اسلاگ انگلیسی خودکار، داده‌های ساخت‌یافته برای گوگل و صفحه ۴۰۴ اختصاصی.',
+      p3_title:'پلتفرم مدرس — حامد امیری',
+      p3_desc:'پلتفرم شخصی یک مدرس زبان — آرشیو رویداد، جزوه‌های قابل جست‌وجو با دانلود PDF، گالری تصاویر، نظر دانش‌آموزان، سوالات متداول و پنل مدیریتی که محتوا را با کشیدن و رها کردن مرتب می‌کند.',
+      p4_title:'مرکز نوآوری همآورد',
+      p4_desc:'سایت معرفی یک مرکز نوآوری — دوره‌ها، محصولات، خدمات، اخبار و رویدادها در قالب یک فرانت‌اند چندصفحه‌ای با اسکرول نرم و اسلایدر، سبک و قابل ویرایش بدون نیاز به CMS.',
+      p5_title:'پرتال هنرستان سمپاد امیرکبیر',
+      p5_desc:'سایت رسمی هنرستان مستقل سمپاد امیرکبیر مشهد — اخبار، رویدادها، گالری، کادر آموزشی و فارغ‌التحصیلان، با پنل مدیریت کامل فارسی، تقویم جلالی و سئوی داخلی.',
+      p6_title:'رگفا — پلتفرم بازیابی اسناد فارسی',
+      p6_desc:'پاسخ‌گویی مبتنی بر بازیابی روی اسناد فارسی. فایل‌های PDF، DOCX و تصاویر اسکن‌شده استخراج، تکه‌بندی، امبد و در Elasticsearch ایندکس می‌شوند و پاسخ با بازیابی ترکیبی kNN و BM25 داده می‌شود؛ همراه با ذکر منبع.' },
+    experience: { eyebrow:'سوابق', title:'مسیر کاری من.',
+      e1_date:'آبان ۱۴۰۵ تا الان', e1_role:'توسعه‌دهنده بک‌اند و مهندس هوش مصنوعی', e1_company:'VsVesam — شرکت فناوری اطلاعات',
+      e1_desc:'حضوری و دورکار، روی بک‌اند و بخش هوش مصنوعی محصولات VsVesam کار می‌کنم: یک پلتفرم درمانی فارسی و راست‌چین با NestJS، Prisma و PostgreSQL، و یک سرویس بازیابی برای اسناد فارسی با FastAPI، Elasticsearch و LangChain. قرارداد OpenAPI بین سرویس‌ها، زیرساخت داکری و قابلیت‌های مدل زبانی در جریان واقعی کاربر.',
+      e2_date:'اسفند ۱۴۰۴', e2_role:'مقام اول — نمایشگاه همتاتک', e2_company:'هنرستان فنی سمپاد امیرکبیر',
+      e2_desc:'با تیم خودمان یک محصول کامل را از صفر ساختیم و در نمایشگاه فناوری مدرسه مقام اول را گرفتیم.',
+      e3_date:'مرداد تا آذر ۱۴۰۴', e3_role:'توسعه‌دهنده بک‌اند (دورکار)', e3_company:'پلتفرم معاملاتی Arico B2B',
+      e3_desc:'چهار ماه روی بک‌اند یک پلتفرم معاملاتی B2B با یک تیم حرفه‌ای و به‌صورت دورکار — با NestJS و TypeORM و Elasticsearch، روی کدی که همین حالا در پروداکشن اجرا می‌شد.',
+      e4_date:'مهر ۱۴۰۳ تا الان', e4_role:'دانشجوی CS و رهبر تیم', e4_company:'هنرستان فنی سمپاد امیرکبیر',
+      e4_desc:'اینجا یاد گرفتم چطور تیم ببرم؛ پروژه‌های گروهی را رهبری کردم، کدها را بازبینی کردم و چیزهایی که در کلاس یاد می‌گرفتیم را به نرم‌افزارِ در حال اجرا تبدیل کردم.',
+      e5_date:'اسفند ۱۴۰۱ تا اسفند ۱۴۰۲', e5_role:'کارآموز', e5_company:'شرکت لوتوس تکنولوژی',
+      e5_desc:'همه‌چیز از اینجا شروع شد؛ یک سال کنار یک تیم مهندسی، مبانی وب، دیتابیس و مفاهیم پایه را یاد گرفتم — پایه‌ای که بقیه کارها روی آن ساخته شد.' },
+    contact: { eyebrow:'تماس', title:'بیایید چیزی بسازیم که کار کند.',
+      desc:'به هر دو طرف محصول نیاز دارید؟ یک رابط کاربری با React، یک سرویس با Django یا FastAPI، یک پنل مدیریت فارسی، یا یک قابلیت مبتنی بر مدل زبانی که باید روی اسناد واقعی جواب بدهد؟ بنویسید چه چیزی می‌سازید و کجا گیر کرده‌اید. مشاوره کوتاه و همکاری بلندمدت، هر دو خوب است.',
+      note:'معمولاً ظرف ۲۴ ساعت جواب می‌دهم. اگر کار فوری است، در موضوع پیام بنویسید تا زودتر برسم.',
+      term_title:'contact.sh',      term_line1:'<span class="term-prompt">$</span> ssh mobin@mobin.dev', term_line2:'<span class="term-prompt">$</span> echo <span class="term-cmd">"بیا بسازیم"</span> &gt; proposal.md', term_line3:'<span class="term-prompt">$</span> <span class="term-cmd">./ship.sh --production</span>', term_line4:'<span class="term-blink">▌</span> هر وقت آماده‌اید...',
       term_tag:'inbox.open',
-      form_name:'اسم', form_email:'ایمیل', form_subject:'موضوع', form_message:'پیامت',
-      ph_name:'اسمت چیه؟', ph_email:'you@email.com', ph_subject:'راجع به چی می‌خوای حرف بزنی؟', ph_message:'درباره پروژه‌ات بگو...',
-      btn_send:'ارسال پیام', form_sending:'در حال باز کردن ایمیل…' },
-    footer: { copy:'© {year} مبین شاکری. همه چی آماده‌ست.', built:'ساخته شده با ❤️ توسط <strong>مبین</strong>' },
-    loader: { l1:'<span class="term-prompt">$</span> ssh mobin@resume.shakeri.dev', l2:'در حال اتصال...', l3:'دسترسی granted.', l4:'همه چی آماده‌ست. خوش اومدی مبین جان! :)' },
+      copy:'کپی', copied:'کپی شد!' },
+    footer: { copy:'© {year} مبین شاکری. همه‌چیز آماده است.', built:'طراحی و توسعه: <strong>مبین</strong>',
+      role:'توسعه‌دهنده فول‌استک · مهندس هوش مصنوعی', nav_title:'بخش‌ها', elsewhere_title:'در جاهای دیگر', status:'آماده همکاری' },
+    loader: { l1:'<span class="term-prompt">$</span> <span class="term-ltr">ssh mobin@resume.shakeri.dev</span>', l2:'در حال اتصال...', l3:'دسترسی مجاز.', l4:'همه‌چیز آماده است. خوش آمدید.' },
     lang_toggle:'EN'
   }
 };
@@ -124,6 +148,14 @@ function t(key) {
     val = val[keys[i]];
   }
   return val !== undefined ? val : key;
+}
+
+/* Persian digits for the Farsi build — the font already renders them,
+   but the counters and indexes are written in latin digits in the DOM. */
+var FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function localizeDigits(str){
+  if (LANG !== 'fa') return str;
+  return String(str).replace(/\d/g, function(d){ return FA_DIGITS[+d]; });
 }
 
 function i18nPage() {
@@ -145,9 +177,9 @@ function i18nPage() {
   }
   // page title + meta
   if (LANG === 'fa') {
-    document.title = 'مبین شاکری — بک‌اند دولوپر | سیستم‌های توزیع‌شده و API';
+    document.title = 'مبین شاکری — توسعه‌دهنده فول‌استک | مهندسی هوش مصنوعی';
     var metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute('content', 'مبین شاکری — توسعه‌دهنده بک‌اند. عاشق APIهای مقیاس‌پذیر، سیستم‌های توزیع‌شده، و معماری‌های رویدادمحور. ساکن مشهد، ایران.');
+    if (metaDesc) metaDesc.setAttribute('content', 'مبین شاکری — توسعه‌دهنده فول‌استک. محصولات وب از رابط کاربری تا API، همراه با قابلیت‌های مبتنی بر مدل زبانی. ساکن مشهد.');
   }
 }
 
@@ -329,19 +361,32 @@ function initScrollReveal(){
     var staggerIdx = 0;
     entries.forEach(function(entry){
       if (!entry.isIntersecting) return;
-      var delay = staggerIdx++ * 150;
-      setTimeout(function(){
+      // cascade the batch, but never wait long for the last card in a long list
+      var delay = Math.min(staggerIdx++, 7) * 80;
+      entry.target.style.transitionDelay = delay + 'ms';
+      requestAnimationFrame(function(){
         entry.target.classList.add('in-view');
-      }, delay);
+      });
       io.unobserve(entry.target);
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
   items.forEach(i => io.observe(i));
 }
 
 /* ==========================================================================
    6. STAT COUNTERS
    ========================================================================== */
+/* counts that must stay true: how many projects are listed, how many
+   technologies are in the stack — read from the data, never hard-coded */
+function initStatCounts(){
+  var stats = document.querySelectorAll('[data-stat]');
+  var values = { projects: PROJECTS.length, stack: TECH_STACK.length };
+  for (var i = 0; i < stats.length; i++){
+    var key = stats[i].getAttribute('data-stat');
+    if (values[key] !== undefined) stats[i].setAttribute('data-count', values[key]);
+  }
+}
+
 function initCounters(){
   const nums = document.querySelectorAll('.stat-num');
   const io = new IntersectionObserver((entries) => {
@@ -354,7 +399,7 @@ function initCounters(){
       function step(now){
         const p = Math.min((now - start) / duration, 1);
         const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(eased * target);
+        el.textContent = localizeDigits(Math.round(eased * target));
         if (p < 1) requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -557,13 +602,26 @@ function initHeroTextEntrance(){
 
 /* ==========================================================================
    9. ABOUT — BACKGROUND "ABOUT ME" TEXT ANIMATION
-   Large semi-transparent text in the background. Each letter flies in
-   from alternating top/bottom directions on scroll, and flies out on exit.
+   Large semi-transparent text in the background. Each piece flies in from
+   alternating top/bottom directions on scroll, and flies out on exit.
+
+   Persian is split by WORD, never by letter: every character of a Persian
+   word has to stay in the same shaping context or the browser renders it in
+   its isolated form and the word falls apart.
    ========================================================================== */
 function initAboutBgText(){
   const section = document.getElementById('about');
   const container = document.getElementById('aboutBgText');
   if (!section || !container) return;
+
+  var pieces = t('about.bg_words');
+  if (!pieces || !pieces.length) return;
+
+  var row = document.getElementById('aboutBgTop');
+  if (row) row.innerHTML = pieces.map(function(piece, i){
+    var dir = (i % 2 === 0) ? 'top' : 'bot';
+    return '<span class="abt-char" data-dir="' + dir + '">' + piece + '</span>';
+  }).join('');
 
   var chars = container.querySelectorAll('.abt-char');
   if (!chars.length) return;
@@ -690,33 +748,70 @@ function initFooterScene(){
 const SI = (name) => `https://cdn.simpleicons.org/${name}/${COLORS.accent.replace('#','')}`;
 
 const TECH_STACK = [
+  // languages
   { name: 'Python', icon: 'python' },
   { name: 'JavaScript', icon: 'javascript' },
   { name: 'TypeScript', icon: 'typescript' },
   { name: 'C#', icon: 'dotnet' },
-  { name: 'Java', icon: 'openjdk' },
+  // front-end
+  { name: 'React', icon: 'react' },
+  { name: 'Next.js', icon: 'nextdotjs' },
+  { name: 'Tailwind CSS', icon: 'tailwindcss' },
+  { name: 'Vite', icon: 'vite' },
+  { name: 'HTML5', icon: 'html5' },
+  { name: 'CSS3', icon: 'css' },
+  { name: 'jQuery', icon: 'jquery' },
+  { name: 'Three.js', icon: 'threedotjs' },
+  // back-end
   { name: 'Django', icon: 'django' },
+  { name: 'FastAPI', icon: 'fastapi' },
   { name: 'Node.js', icon: 'nodedotjs' },
   { name: 'NestJS', icon: 'nestjs' },
   { name: 'Express', icon: 'express' },
+  // data
   { name: 'PostgreSQL', icon: 'postgresql' },
-  { name: 'MongoDB', icon: 'mongodb' },
   { name: 'MySQL', icon: 'mysql' },
+  { name: 'SQLite', icon: 'sqlite' },
+  { name: 'MongoDB', icon: 'mongodb' },
   { name: 'Redis', icon: 'redis' },
   { name: 'Elasticsearch', icon: 'elasticsearch' },
+  { name: 'Qdrant', icon: 'qdrant' },
+  // ai
+  { name: 'LangChain', icon: 'langchain' },
+  { name: 'RAG', icon: 'pytorch' },
+  // infra
   { name: 'Docker', icon: 'docker' },
   { name: 'Linux', icon: 'linux' },
+  { name: 'Nginx', icon: 'nginx' },
   { name: 'RabbitMQ', icon: 'rabbitmq' },
+  { name: 'Celery', icon: 'celery' },
+  // vcs & tooling
   { name: 'Git', icon: 'git' },
   { name: 'GitHub', icon: 'github' },
   { name: 'GitLab', icon: 'gitlab' },
-  { name: 'HTML5', icon: 'html5' },
-  { name: 'CSS3', icon: 'css' },
+  { name: 'npm', icon: 'npm' },
+  { name: 'Yarn', icon: 'yarn' },
   { name: 'n8n', icon: 'n8n' },
+  { name: 'Swagger', icon: 'swagger' },
+  { name: 'Postman', icon: 'postman' },
   { name: 'Socket.IO', icon: 'socketdotio' }
 ];
 
-var SKILL_CATEGORIES = ['lang','lang_items','be_items','db_items','devops_items','sys_items','vc_items','tools_items','design_items'];
+/* skill groups — technology names stay latin in both languages */
+const SKILL_ITEMS = {
+  lang:   ['Python','JavaScript','TypeScript','C#','Java','SQL'],
+  fe:     ['React','Next.js','Tailwind CSS','Vite','HTML5','CSS3','jQuery','Three.js'],
+  be:     ['Django','Django REST Framework','FastAPI','Node.js','Express.js','NestJS'],
+  db:     ['PostgreSQL','MySQL','SQLite','MongoDB','Redis','Elasticsearch'],
+  ai:     ['RAG','Hybrid Retrieval','Embeddings','Vector Search','LangChain','Prompt Engineering','LLM Evaluation','OCR & Parsing'],
+  bot:    ['Chatbot Architecture','Multi-turn Memory','Tool Calling','Streaming Responses','MCP','Guardrails'],
+  devops: ['Docker','Linux','Nginx','RabbitMQ','Celery','Gunicorn'],
+  qa:     ['Vitest','Playwright','Jest','Testing Library','axe-core','ESLint'],
+  sys:    ['REST API Design','Event-Driven Architecture','Async Job Queues','Microservices','Domain-Driven Design','Caching & Rate Limiting'],
+  vc:     ['Git','GitHub','GitLab'],
+  tools:  ['npm','Yarn','n8n','Swagger / OpenAPI','Postman','Socket.IO'],
+  design: ['Adobe Photoshop','Adobe Illustrator','Figma']
+};
 
 function getSkillsData(){
   return [
@@ -727,31 +822,40 @@ function getSkillsData(){
       { label: t('skills.listening'), value: 4.0 },
       { label: t('skills.grammar'), value: 3.5 },
     ]},
-    { title: t('skills.cat_lang'), icon: '⌘', items: ['Python','JavaScript','TypeScript','C#','Java'] },
-    { title: t('skills.cat_be'), icon: '⚙', items: ['Django','Django REST Framework','Express.js','NestJS','Node.js'] },
-    { title: t('skills.cat_db'), icon: '◈', items: ['PostgreSQL','MongoDB','MySQL','Redis','Elasticsearch'] },
-    { title: t('skills.cat_devops'), icon: '⌬', items: ['Docker','Linux','RabbitMQ'] },
-    { title: t('skills.cat_sys'), icon: '⬡', items: ['Microservices','Event-Driven','CQRS & Event Sourcing','RESTful API Design','Domain-Driven Design','Message Queues'] },
-    { title: t('skills.cat_vc'), icon: '⎇', items: ['Git','GitHub','GitLab'] },
-    { title: t('skills.cat_tools'), icon: '✦', items: ['npm','Yarn','Socket.IO','n8n'] },
-    { title: t('skills.cat_design'), icon: '◐', items: ['Adobe Photoshop','Adobe Illustrator','Adobe Premiere Pro'] },
+    { title: t('skills.cat_lang'),   icon: '⌘', items: SKILL_ITEMS.lang },
+    { title: t('skills.cat_fe'),     icon: '◐', items: SKILL_ITEMS.fe },
+    { title: t('skills.cat_be'),     icon: '⚙', items: SKILL_ITEMS.be },
+    { title: t('skills.cat_db'),     icon: '◈', items: SKILL_ITEMS.db },
+    { title: t('skills.cat_ai'),     icon: '✧', items: SKILL_ITEMS.ai },
+    { title: t('skills.cat_bot'),    icon: '⌬', items: SKILL_ITEMS.bot },
+    { title: t('skills.cat_devops'), icon: '⛭', items: SKILL_ITEMS.devops },
+    { title: t('skills.cat_qa'),     icon: '✓', items: SKILL_ITEMS.qa },
+    { title: t('skills.cat_sys'),    icon: '⬡', items: SKILL_ITEMS.sys },
+    { title: t('skills.cat_vc'),     icon: '⎇', items: SKILL_ITEMS.vc },
+    { title: t('skills.cat_tools'),  icon: '✦', items: SKILL_ITEMS.tools },
+    { title: t('skills.cat_design'), icon: '❖', items: SKILL_ITEMS.design }
   ];
 }
 
-var PROJECT_URLS = [
-  { tech: ['Django','PostgreSQL','Docker'], github: '#', demo: 'https://amirkabirvtsch.ir/' },
-  { tech: ['Node.js','NestJS','RabbitMQ','Redis','Docker'], github: '#', demo: '#' },
-  { tech: ['Django','Django REST Framework','PostgreSQL','Socket.IO'], github: '#', demo: '#' },
-  { tech: ['Express.js','Elasticsearch','Redis','Docker','Linux'], github: '#', demo: '#' },
+/* live, shipped work — every entry points at something that actually runs */
+const PROJECTS = [
+  { key:'p1', tech:['Express.js','MySQL','JWT','PDF','Helmet'], demo:'https://shokoohfamily.ir/' },
+  { key:'p2', tech:['Django','CKEditor','Jalali','SEO','WhiteNoise'], demo:'https://arminemossalanejad.ir/' },
+  { key:'p3', tech:['Django','SQLite','CKEditor','Gunicorn','SEO'], demo:'https://hamed-amiri.ir/' },
+  { key:'p4', tech:['HTML5','CSS3','JavaScript','jQuery','Slick'], demo:'http://haamavard.ir/' },
+  { key:'p5', tech:['Django','SQLite','CKEditor','Jalali','Docker'], demo:'https://amirkabirvtsch.ir/' },
+  { key:'p6', tech:['FastAPI','LangChain','Elasticsearch','Celery','RabbitMQ','React'], demo:'' }
 ];
 
 function getProjectsData(){
-  return [
-    { title: t('projects.p1_title'), desc: t('projects.p1_desc'), tech: PROJECT_URLS[0].tech, github: PROJECT_URLS[0].github, demo: PROJECT_URLS[0].demo },
-    { title: t('projects.p2_title'), desc: t('projects.p2_desc'), tech: PROJECT_URLS[1].tech, github: PROJECT_URLS[1].github, demo: PROJECT_URLS[1].demo },
-    { title: t('projects.p3_title'), desc: t('projects.p3_desc'), tech: PROJECT_URLS[2].tech, github: PROJECT_URLS[2].github, demo: PROJECT_URLS[2].demo },
-    { title: t('projects.p4_title'), desc: t('projects.p4_desc'), tech: PROJECT_URLS[3].tech, github: PROJECT_URLS[3].github, demo: PROJECT_URLS[3].demo },
-  ];
+  return PROJECTS.map(function(p){
+    return {
+      title: t('projects.' + p.key + '_title'),
+      desc: t('projects.' + p.key + '_desc'),
+      tech: p.tech,
+      demo: p.demo
+    };
+  });
 }
 
 function getExperienceData(){
@@ -760,12 +864,15 @@ function getExperienceData(){
     { date: t('experience.e2_date'), role: t('experience.e2_role'), company: t('experience.e2_company'), desc: t('experience.e2_desc') },
     { date: t('experience.e3_date'), role: t('experience.e3_role'), company: t('experience.e3_company'), desc: t('experience.e3_desc') },
     { date: t('experience.e4_date'), role: t('experience.e4_role'), company: t('experience.e4_company'), desc: t('experience.e4_desc') },
+    { date: t('experience.e5_date'), role: t('experience.e5_role'), company: t('experience.e5_company'), desc: t('experience.e5_desc') },
   ];
 }
 
 
+const CONTACT_EMAIL = 'mobinshakeri.dev@gmail.com';
+
 const CONTACT_LINKS = [
-  { label: 'Email', value: 'mobinshakeri.dev@gmail.com', href: 'mailto:mobinshakeri.dev@gmail.com', icon: 'mail' },
+  { label: 'Email', value: CONTACT_EMAIL, href: 'mailto:' + CONTACT_EMAIL, icon: 'mail' },
   { label: 'LinkedIn', value: 'linkedin.com/in/mobinshakeri', href: 'https://www.linkedin.com/in/mobinshakeri', icon: 'linkedin' },
   { label: 'GitLab', value: 'gitlab.com/mobin.skr', href: 'https://gitlab.com/mobin.skr', icon: 'gitlab' },
   { label: 'Telegram', value: 't.me/Onelittleboy', href: 'https://t.me/Onelittleboy', icon: 'telegram' },
@@ -788,7 +895,7 @@ function injectStack(){
   const grid = document.getElementById('tech-grid');
   if (!grid) return;
   grid.innerHTML = TECH_STACK.map(t => `
-    <div class="stack-card" data-cursor="hover">
+    <div class="stack-card reveal-up" data-cursor="hover">
       <div class="stack-icon"><img src="${SI(t.icon)}" alt="${t.name}" loading="lazy" /></div>
       <div class="stack-name">${t.name}</div>
     </div>
@@ -805,7 +912,7 @@ function injectSkills(){
         return '<div class="lang-bar-row">' +
           '<span class="lang-bar-label">' + s.label + '</span>' +
           '<div class="lang-bar-track"><div class="lang-bar-fill" style="width:' + pct + '%"></div></div>' +
-          '<span class="lang-bar-score">' + s.value.toFixed(1) + '/5</span>' +
+          '<span class="lang-bar-score">' + localizeDigits(s.value.toFixed(1)) + '/5</span>' +
           '</div>';
       }).join('');
       return '<div class="skill-card skill-lang reveal-up">' +
@@ -836,19 +943,25 @@ function injectProjects(){
   var total = projects.length;
   list.innerHTML = projects.map(function(p, idx){
     var idxStr = t('projects.idx_fmt').replace('{idx}', idx+1).replace('{total}', total);
+    idxStr = localizeDigits(idxStr);
+    // preview line: the live domain, or the leading technology when there is no domain yet
+    var preview = p.demo
+      ? p.demo.replace(/^https?:\/\//, '').replace(/\/$/, '')
+      : String(p.tech[0]).toLowerCase();
+    var links = '';
+    if (p.demo){
+      links += '<a href="' + p.demo + '" class="demo" data-cursor="hover" target="_blank" rel="noopener">' + t('projects.demo_btn') + '</a>';
+    }
     return '<div class="project-card reveal-up">' +
       '<div class="project-media">' +
-        '<div class="project-media-inner">// ' + p.title.toLowerCase().replace(/\s+/g,'_') + '.preview</div>' +
+        '<div class="project-media-inner">// ' + preview + '</div>' +
       '</div>' +
       '<div class="project-body">' +
         '<div class="project-index">' + idxStr + '</div>' +
         '<h3 class="project-title">' + p.title + '</h3>' +
         '<p class="project-desc">' + p.desc + '</p>' +
         '<div class="project-tech">' + p.tech.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>' +
-        '<div class="project-links">' +
-          '<a href="' + p.github + '" data-cursor="hover" target="_blank" rel="noopener">' + t('projects.github_btn') + '</a>' +
-          (p.demo && p.demo !== '#' ? '<a href="' + p.demo + '" class="demo" data-cursor="hover" target="_blank" rel="noopener">' + t('projects.demo_btn') + '</a>' : '') +
-        '</div>' +
+        (links ? '<div class="project-links">' + links + '</div>' : '') +
       '</div>' +
     '</div>';
   }).join('');
@@ -869,45 +982,78 @@ function injectTimeline(){
 }
 
 
-function injectContactLinks(){
-  var el = document.getElementById('contactLinks');
+function injectContactChannels(){
+  var el = document.getElementById('contactChannels');
+  if (!el) return;
   el.innerHTML = CONTACT_LINKS.map(function(c){
     var labelKey = 'contact_links.' + c.icon;
-    return '<a class="contact-link-card reveal-up" href="' + c.href + '" target="_blank" rel="noopener" data-cursor="hover">' +
-      '<div class="contact-link-icon"><svg viewBox="0 0 24 24">' + CONTACT_ICONS[c.icon] + '</svg></div>' +
-      '<div class="contact-link-text">' +
-        '<span class="contact-link-label">' + t(labelKey) + '</span>' +
-        '<span class="contact-link-value">' + c.value + '</span>' +
-      '</div>' +
+    var arrow = '<span class="channel-arrow"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>';
+    var inner =
+      '<span class="channel-icon"><svg viewBox="0 0 24 24">' + CONTACT_ICONS[c.icon] + '</svg></span>' +
+      '<span class="channel-text">' +
+        '<span class="channel-label">' + t(labelKey) + '</span>' +
+        '<span class="channel-value">' + c.value + '</span>' +
+      '</span>';
+    if (c.icon === 'mail'){
+      // primary tile: the address itself is the link, plus a copy button
+      return '<div class="channel-card is-primary">' +
+        '<a class="channel-hit" href="' + c.href + '" data-cursor="hover">' + inner + '</a>' +
+        '<button class="channel-copy" type="button" id="copyEmail" data-cursor="hover">' + t('contact.copy') + '</button>' +
+      '</div>';
+    }
+    return '<a class="channel-card" href="' + c.href + '" target="_blank" rel="noopener" data-cursor="hover">' + inner + arrow + '</a>';
+  }).join('');
+}
+
+/* copy the address to the clipboard — no backend needed for a static site */
+function initCopyEmail(){
+  var btn = document.getElementById('copyEmail');
+  if (!btn) return;
+  if (!navigator.clipboard || !window.isSecureContext){ initCopyEmailFallback(); return; }
+  btn.addEventListener('click', function(){
+    navigator.clipboard.writeText(CONTACT_EMAIL).then(function(){
+      btn.classList.add('copied');
+      btn.textContent = t('contact.copied');
+      setTimeout(function(){
+        btn.classList.remove('copied');
+        btn.textContent = t('contact.copy');
+      }, 1800);
+    }).catch(function(){ initCopyEmailFallback(); });
+  });
+}
+
+function injectFooterSocial(){
+  var el = document.getElementById('footerSocial');
+  if (!el) return;
+  var keys = ['mail','linkedin','gitlab','telegram','instagram'];
+  var items = CONTACT_LINKS.filter(function(c){ return keys.indexOf(c.icon) !== -1; });
+  el.innerHTML = items.map(function(c){
+    return '<a href="' + c.href + '" target="_blank" rel="noopener" data-cursor="hover" aria-label="' + c.value + '" title="' + c.value + '">' +
+      '<svg viewBox="0 0 24 24">' + CONTACT_ICONS[c.icon] + '</svg>' +
     '</a>';
   }).join('');
 }
 
-function initContactForm(){
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('formStatus');
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    var name = encodeURIComponent(form.querySelector('[name="name"]').value.trim());
-    var email = encodeURIComponent(form.querySelector('[name="email"]').value.trim());
-    var subject = encodeURIComponent(form.querySelector('[name="subject"]').value.trim());
-    var message = encodeURIComponent(form.querySelector('[name="message"]').value.trim());
-
-    var body = 'From: ' + name + '%0D%0A' +
-               'Email: ' + email + '%0D%0A%0D%0A' +
-               message;
-
-    var mailto = 'mailto:mobinshakeri.dev@gmail.com' +
-                 '?subject=' + subject +
-                 '&body=' + body;
-
-    status.textContent = t('contact.form_sending');
-    status.style.color = getVar('--text-muted');
-    window.location.href = mailto;
-
-    setTimeout(function() {
-      status.textContent = '';
-    }, 2000);
+function initCopyEmailFallback(){
+  // no clipboard API (older browsers / http): fall back to selecting the address
+  var btn = document.getElementById('copyEmail');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var tmp = document.createElement('textarea');
+    tmp.value = CONTACT_EMAIL;
+    tmp.setAttribute('readonly', '');
+    tmp.style.position = 'fixed';
+    tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(tmp);
+    btn.classList.add('copied');
+    btn.textContent = t('contact.copied');
+    setTimeout(function(){
+      btn.classList.remove('copied');
+      btn.textContent = t('contact.copy');
+    }, 1800);
   });
 }
 
@@ -917,7 +1063,7 @@ function initContactForm(){
 function initFooterYear(){
   var el = document.getElementById('footerCopy');
   if (!el) return;
-  el.innerHTML = el.innerHTML.replace('{year}', new Date().getFullYear());
+  el.innerHTML = el.innerHTML.replace('{year}', localizeDigits(String(new Date().getFullYear())));
 }
 
 /* ==========================================================================
@@ -927,8 +1073,10 @@ function flyLoaderLogoIntoNav(){
   const loaderLogo = document.getElementById('loaderLogo');
   const navLogo = document.getElementById('navLogo');
   if (!loaderLogo || !navLogo || prefersReducedMotion) return;
+  // measure the image inside the anchor — the anchor also carries the brand text
+  const navImg = navLogo.querySelector('img') || navLogo;
   const loaderRect = loaderLogo.getBoundingClientRect();
-  const navRect = navLogo.getBoundingClientRect();
+  const navRect = navImg.getBoundingClientRect();
   const dx = navRect.left - loaderRect.left;
   const dy = navRect.top - loaderRect.top;
   const scale = navRect.width / loaderRect.width;
@@ -942,12 +1090,14 @@ function flyLoaderLogoIntoNav(){
 document.addEventListener('DOMContentLoaded', function(){
   i18nPage();
   initFooterYear();
+  initStatCounts();
   injectStack();
   injectSkills();
   injectProjects();
   injectTimeline();
-  injectContactLinks();
-  initContactForm();
+  injectContactChannels();
+  initCopyEmail();
+  injectFooterSocial();
   initCursor();
   initNavbar();
   initMagneticButtons();
